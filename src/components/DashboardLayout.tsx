@@ -2,30 +2,31 @@ import { ReactNode, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  LayoutDashboard,
-  Users,
-  CreditCard,
-  Receipt,
-  MessageSquare,
-  Brain,
-  Settings,
-  LogOut,
-  Dumbbell,
-  Menu,
-  X,
-  ChevronLeft,
-  Building2,
+  LayoutDashboard, Users, CreditCard, Receipt, MessageSquare,
+  Brain, Settings, LogOut, Dumbbell, Menu, ChevronLeft, Building2,
+  UserCheck, Apple, Activity, HeartPulse, GraduationCap, Crown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const allNavItems = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, roles: ['master_admin', 'gym_admin', 'trainer', 'member'] },
+  // Master Admin
   { label: 'Gyms', path: '/dashboard/gyms', icon: Building2, roles: ['master_admin'] },
+  { label: 'Subscriptions', path: '/dashboard/subscriptions', icon: Crown, roles: ['master_admin'] },
+  // Gym Admin
   { label: 'Members', path: '/dashboard/members', icon: Users, roles: ['master_admin', 'gym_admin', 'trainer'] },
+  { label: 'Trainers', path: '/dashboard/trainers', icon: GraduationCap, roles: ['gym_admin'] },
   { label: 'Memberships', path: '/dashboard/memberships', icon: CreditCard, roles: ['gym_admin'] },
   { label: 'Payments', path: '/dashboard/payments', icon: Receipt, roles: ['gym_admin'] },
   { label: 'Inquiries', path: '/dashboard/inquiries', icon: MessageSquare, roles: ['gym_admin'] },
   { label: 'AI Plans', path: '/dashboard/ai-plans', icon: Brain, roles: ['gym_admin', 'trainer', 'member'] },
+  // Member
+  { label: 'Workout Plans', path: '/dashboard/workouts', icon: Dumbbell, roles: ['member'] },
+  { label: 'Meal Plans', path: '/dashboard/meals', icon: Apple, roles: ['member'] },
+  { label: 'Fitness Tracker', path: '/dashboard/fitness', icon: Activity, roles: ['member'] },
+  { label: 'Health & Wellness', path: '/dashboard/health', icon: HeartPulse, roles: ['member'] },
+  { label: 'My Trainer', path: '/dashboard/my-trainer', icon: UserCheck, roles: ['member'] },
+  // Settings
   { label: 'Settings', path: '/dashboard/settings', icon: Settings, roles: ['master_admin', 'gym_admin'] },
 ];
 
@@ -43,6 +44,13 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     navigate('/login');
   };
 
+  const roleLabel: Record<string, string> = {
+    master_admin: 'Master Admin',
+    gym_admin: 'Gym Admin',
+    trainer: 'Trainer',
+    member: 'Member',
+  };
+
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       {/* Logo */}
@@ -53,8 +61,17 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         {!collapsed && <span className="font-display text-lg font-bold text-sidebar-foreground">FitGenius</span>}
       </div>
 
+      {/* Role badge */}
+      {!collapsed && user && (
+        <div className="px-4 py-3 border-b border-sidebar-border">
+          <span className="text-[10px] uppercase tracking-wider font-bold text-sidebar-primary">
+            {roleLabel[user.role] || user.role}
+          </span>
+        </div>
+      )}
+
       {/* Nav */}
-      <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
+      <nav className="flex-1 py-3 px-3 space-y-0.5 overflow-y-auto">
         {navItems.map((item) => {
           const active = location.pathname === item.path;
           return (
@@ -113,7 +130,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top bar */}
         <header className="h-16 border-b border-border bg-card flex items-center justify-between px-4 md:px-6">
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileOpen(true)}>
@@ -132,8 +148,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-
-        {/* Content */}
         <main className="flex-1 p-4 md:p-6 overflow-y-auto">{children}</main>
       </div>
     </div>

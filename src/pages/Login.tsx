@@ -10,20 +10,36 @@ import { useToast } from '@/hooks/use-toast';
 
 const demoAccounts = [
   {
-    label: 'Admin Demo',
-    description: 'Full gym admin access — members, payments, AI plans, settings',
+    label: 'Master Admin',
+    description: 'Platform owner — manage all gyms, subscriptions, global settings',
+    icon: Shield,
+    email: 'master@fitgenius.com',
+    password: 'master123',
+    user: { id: 1, name: 'Master Admin', email: 'master@fitgenius.com', role: 'master_admin' as const, gym_id: undefined },
+  },
+  {
+    label: 'Gym Admin',
+    description: 'Gym owner — members, trainers, payments, AI plans, settings',
     icon: Shield,
     email: 'admin@fitgenius.com',
     password: 'admin123',
-    user: { id: 1, name: 'Demo Admin', email: 'admin@fitgenius.com', role: 'gym_admin' as const, gym_id: 1 },
+    user: { id: 2, name: 'FitZone Admin', email: 'admin@fitgenius.com', role: 'gym_admin' as const, gym_id: 1 },
   },
   {
-    label: 'Member Demo',
-    description: 'Member view — AI plans, progress tracking, membership info',
+    label: 'Trainer',
+    description: 'Trainer view — assigned members, workout plans, AI tools',
+    icon: User,
+    email: 'trainer@fitgenius.com',
+    password: 'trainer123',
+    user: { id: 3, name: 'Rajesh Kumar', email: 'trainer@fitgenius.com', role: 'trainer' as const, gym_id: 1 },
+  },
+  {
+    label: 'Member',
+    description: 'Member view — workouts, meals, fitness tracker, health, trainer',
     icon: User,
     email: 'member@fitgenius.com',
     password: 'member123',
-    user: { id: 2, name: 'Demo Member', email: 'member@fitgenius.com', role: 'member' as const, gym_id: 1 },
+    user: { id: 4, name: 'Rahul Sharma', email: 'member@fitgenius.com', role: 'member' as const, gym_id: 1 },
   },
 ];
 
