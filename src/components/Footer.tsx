@@ -22,6 +22,7 @@ export default function Footer() {
             <div className="flex flex-col gap-2 text-sm text-muted-foreground">
               <Link to="/pricing" className="hover:text-primary transition-colors">Pricing</Link>
               <Link to="/about" className="hover:text-primary transition-colors">Features</Link>
+              <Link to="/blog" className="hover:text-primary transition-colors">Blog</Link>
               <span>API Docs</span>
             </div>
           </div>
@@ -29,15 +30,15 @@ export default function Footer() {
             <h4 className="font-display font-semibold text-foreground mb-4">Company</h4>
             <div className="flex flex-col gap-2 text-sm text-muted-foreground">
               <Link to="/about" className="hover:text-primary transition-colors">About</Link>
+              <Link to="/careers" className="hover:text-primary transition-colors">Careers</Link>
               <Link to="/contact" className="hover:text-primary transition-colors">Contact</Link>
-              <span>Careers</span>
             </div>
           </div>
           <div>
             <h4 className="font-display font-semibold text-foreground mb-4">Legal</h4>
             <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-              <span>Privacy Policy</span>
-              <span>Terms of Service</span>
+              <Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
+              <Link to="/terms" className="hover:text-primary transition-colors">Terms of Service</Link>
             </div>
           </div>
         </div>
