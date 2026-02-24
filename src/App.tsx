@@ -28,6 +28,13 @@ import Inquiries from "./pages/dashboard/Inquiries";
 import AIPlans from "./pages/dashboard/AIPlans";
 import Gyms from "./pages/dashboard/Gyms";
 import SettingsPage from "./pages/dashboard/Settings";
+import Trainers from "./pages/dashboard/Trainers";
+import Subscriptions from "./pages/dashboard/Subscriptions";
+import WorkoutPlans from "./pages/dashboard/WorkoutPlans";
+import MealPlans from "./pages/dashboard/MealPlans";
+import FitnessTracker from "./pages/dashboard/FitnessTracker";
+import HealthCare from "./pages/dashboard/HealthCare";
+import MyTrainer from "./pages/dashboard/MyTrainer";
 
 const queryClient = new QueryClient();
 
@@ -59,12 +66,21 @@ const App = () => {
               {/* Protected dashboard */}
               <Route path="/dashboard" element={<ProtectedRoute><DashboardOverview /></ProtectedRoute>} />
               <Route path="/dashboard/members" element={<ProtectedRoute allowedRoles={['master_admin', 'gym_admin', 'trainer']}><Members /></ProtectedRoute>} />
+              <Route path="/dashboard/trainers" element={<ProtectedRoute allowedRoles={['gym_admin']}><Trainers /></ProtectedRoute>} />
               <Route path="/dashboard/memberships" element={<ProtectedRoute allowedRoles={['gym_admin']}><Memberships /></ProtectedRoute>} />
               <Route path="/dashboard/payments" element={<ProtectedRoute allowedRoles={['gym_admin']}><Payments /></ProtectedRoute>} />
               <Route path="/dashboard/inquiries" element={<ProtectedRoute allowedRoles={['gym_admin']}><Inquiries /></ProtectedRoute>} />
               <Route path="/dashboard/ai-plans" element={<ProtectedRoute allowedRoles={['gym_admin', 'trainer', 'member']}><AIPlans /></ProtectedRoute>} />
               <Route path="/dashboard/gyms" element={<ProtectedRoute allowedRoles={['master_admin']}><Gyms /></ProtectedRoute>} />
+              <Route path="/dashboard/subscriptions" element={<ProtectedRoute allowedRoles={['master_admin']}><Subscriptions /></ProtectedRoute>} />
               <Route path="/dashboard/settings" element={<ProtectedRoute allowedRoles={['master_admin', 'gym_admin']}><SettingsPage /></ProtectedRoute>} />
+
+              {/* Member-specific */}
+              <Route path="/dashboard/workouts" element={<ProtectedRoute allowedRoles={['member']}><WorkoutPlans /></ProtectedRoute>} />
+              <Route path="/dashboard/meals" element={<ProtectedRoute allowedRoles={['member']}><MealPlans /></ProtectedRoute>} />
+              <Route path="/dashboard/fitness" element={<ProtectedRoute allowedRoles={['member']}><FitnessTracker /></ProtectedRoute>} />
+              <Route path="/dashboard/health" element={<ProtectedRoute allowedRoles={['member']}><HealthCare /></ProtectedRoute>} />
+              <Route path="/dashboard/my-trainer" element={<ProtectedRoute allowedRoles={['member']}><MyTrainer /></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
