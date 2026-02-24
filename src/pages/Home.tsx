@@ -66,7 +66,7 @@ export default function Home() {
                 <ChevronRight className="w-3 h-3" />
               </div>
 
-              <h1 className="font-display text-5xl md:text-7xl lg:text-8xl font-bold text-primary-foreground mb-8 leading-[0.95] tracking-tight" style={{ animation: 'reveal-up 0.8s ease-out 0.4s both' }}>
+              <h1 className="font-display text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-primary-foreground mb-8 leading-[0.95] tracking-tight" style={{ animation: 'reveal-up 0.8s ease-out 0.4s both' }}>
                 Transform Your<br />
                 Gym with{' '}
                 <span className="text-shimmer relative">
@@ -90,7 +90,7 @@ export default function Home() {
                 </Button>
               </div>
 
-              <div className="mt-16 flex flex-wrap justify-center gap-8 text-primary-foreground/30 text-sm" style={{ animation: 'reveal-up 0.8s ease-out 1s both' }}>
+              <div className="mt-10 md:mt-16 flex flex-wrap justify-center gap-4 md:gap-8 text-primary-foreground/30 text-xs sm:text-sm" style={{ animation: 'reveal-up 0.8s ease-out 1s both' }}>
                 <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary/60" />No credit card required</span>
                 <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary/60" />14-day free trial</span>
                 <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary/60" />Cancel anytime</span>
@@ -238,8 +238,8 @@ export default function Home() {
                 { src: 'https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=400&q=80', alt: 'Gym class' },
                 { src: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=400&q=80', alt: 'Stretching exercise' },
               ].map((img, i) => (
-                <div key={img.alt} className={`group relative overflow-hidden rounded-2xl ${i === 0 || i === 5 ? 'row-span-2' : ''}`}>
-                  <img src={img.src} alt={img.alt} className={`w-full object-cover group-hover:scale-110 transition-transform duration-700 ${i === 0 || i === 5 ? 'h-full' : 'h-48 md:h-56'}`} loading="lazy" />
+                <div key={img.alt} className={`group relative overflow-hidden rounded-2xl ${i === 0 || i === 5 ? 'md:row-span-2' : ''}`}>
+                  <img src={img.src} alt={img.alt} className={`w-full object-cover group-hover:scale-110 transition-transform duration-700 ${i === 0 || i === 5 ? 'h-48 md:h-full' : 'h-48 md:h-56'}`} loading="lazy" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <div className="absolute bottom-3 left-3 text-primary-foreground text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">{img.alt}</div>
                 </div>

@@ -71,7 +71,7 @@ export default function MealPlans() {
       </div>
 
       {/* Macro tracker */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+      <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-5 gap-3 mb-6">
         {Object.entries(macros).map(([key, m]) => {
           const pct = Math.round((m.current / m.target) * 100);
           return (
@@ -98,7 +98,7 @@ export default function MealPlans() {
               meal.done ? 'border-primary/30 bg-accent/20' : 'border-border'
             }`}
           >
-            <div className="flex items-start justify-between mb-3">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
               <div className="flex items-center gap-3">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                   meal.done ? 'gradient-primary text-primary-foreground' : 'bg-accent text-accent-foreground'
@@ -110,7 +110,7 @@ export default function MealPlans() {
                   <p className="text-xs text-muted-foreground">{meal.time}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 ml-13 sm:ml-0">
                 <Badge variant="secondary">{meal.calories} kcal</Badge>
                 <Badge variant="outline">{meal.protein}g protein</Badge>
                 {meal.done && <Badge className="gradient-primary border-0 text-primary-foreground">Done</Badge>}

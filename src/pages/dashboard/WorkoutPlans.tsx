@@ -41,11 +41,11 @@ export default function WorkoutPlans() {
       </div>
 
       {/* Weekly overview */}
-      <div className="grid grid-cols-7 gap-2 mb-6">
+      <div className="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
         {weeklyPlan.map((d) => (
           <div
             key={d.day}
-            className={`rounded-xl p-3 text-center border transition-all ${
+            className={`rounded-xl p-3 text-center border transition-all min-w-[4.5rem] flex-1 ${
               d.active
                 ? 'gradient-primary text-primary-foreground border-transparent shadow-neon'
                 : 'bg-card border-border text-foreground'
@@ -61,9 +61,9 @@ export default function WorkoutPlans() {
         {/* Today's workout */}
         <div className="lg:col-span-2 bg-card border border-border rounded-xl shadow-card">
           <div className="p-6 border-b border-border">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="font-display text-lg font-semibold text-foreground">{todayWorkout.title}</h3>
-              <Button size="sm" className="gradient-primary border-0 text-primary-foreground">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <h3 className="font-display text-base sm:text-lg font-semibold text-foreground">{todayWorkout.title}</h3>
+              <Button size="sm" className="gradient-primary border-0 text-primary-foreground w-fit">
                 <Play className="w-4 h-4 mr-1" /> Start
               </Button>
             </div>
