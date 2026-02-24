@@ -3,24 +3,59 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
+import { AuthProvider } from "@/contexts/AuthContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
+
+import Home from "./pages/Home";
+import About from "./pages/About";
+import Pricing from "./pages/Pricing";
+import Contact from "./pages/Contact";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
+
+import DashboardOverview from "./pages/dashboard/Overview";
+import Members from "./pages/dashboard/Members";
+import Memberships from "./pages/dashboard/Memberships";
+import Payments from "./pages/dashboard/Payments";
+import Inquiries from "./pages/dashboard/Inquiries";
+import AIPlans from "./pages/dashboard/AIPlans";
+import Gyms from "./pages/dashboard/Gyms";
+import SettingsPage from "./pages/dashboard/Settings";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            {/* Public pages */}
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+
+            {/* Protected dashboard */}
+            <Route path="/dashboard" element={<ProtectedRoute><DashboardOverview /></ProtectedRoute>} />
+            <Route path="/dashboard/members" element={<ProtectedRoute allowedRoles={['master_admin', 'gym_admin', 'trainer']}><Members /></ProtectedRoute>} />
+            <Route path="/dashboard/memberships" element={<ProtectedRoute allowedRoles={['gym_admin']}><Memberships /></ProtectedRoute>} />
+            <Route path="/dashboard/payments" element={<ProtectedRoute allowedRoles={['gym_admin']}><Payments /></ProtectedRoute>} />
+            <Route path="/dashboard/inquiries" element={<ProtectedRoute allowedRoles={['gym_admin']}><Inquiries /></ProtectedRoute>} />
+            <Route path="/dashboard/ai-plans" element={<ProtectedRoute allowedRoles={['gym_admin', 'trainer', 'member']}><AIPlans /></ProtectedRoute>} />
+            <Route path="/dashboard/gyms" element={<ProtectedRoute allowedRoles={['master_admin']}><Gyms /></ProtectedRoute>} />
+            <Route path="/dashboard/settings" element={<ProtectedRoute allowedRoles={['master_admin', 'gym_admin']}><SettingsPage /></ProtectedRoute>} />
+
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 
