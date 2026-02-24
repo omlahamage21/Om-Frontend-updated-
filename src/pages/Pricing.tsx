@@ -69,12 +69,12 @@ const plans = [
 ];
 
 const faqs = [
-  { q: 'Can I switch plans later?', a: 'Yes! Upgrades take effect immediately, and downgrades apply at your next billing cycle. No penalties for switching.' },
-  { q: 'What happens after the 14-day trial?', a: 'You\'ll be prompted to choose a plan. No automatic charges — you won\'t be billed without explicitly subscribing.' },
-  { q: 'Do you offer discounts for annual billing?', a: 'Yes, annual billing saves you 17% compared to monthly billing across all plans.' },
-  { q: 'Is there a setup fee?', a: 'No. All plans are completely free to set up. You only pay the monthly or annual subscription fee.' },
-  { q: 'Can I get a refund?', a: 'We offer a 7-day refund policy from the date of purchase if you haven\'t had significant usage.' },
-  { q: 'What payment methods do you accept?', a: 'We accept UPI, credit/debit cards, net banking, and wire transfers for Enterprise plans.' },
+  { q: 'Can I switch plans later?', a: 'Yes! Upgrades take effect immediately, and downgrades apply at your next billing cycle.' },
+  { q: 'What happens after the 14-day trial?', a: 'You\'ll be prompted to choose a plan. No automatic charges.' },
+  { q: 'Do you offer discounts for annual billing?', a: 'Yes, annual billing saves you 17% compared to monthly billing.' },
+  { q: 'Is there a setup fee?', a: 'No. All plans are completely free to set up.' },
+  { q: 'Can I get a refund?', a: 'We offer a 7-day refund policy from the date of purchase.' },
+  { q: 'What payment methods do you accept?', a: 'We accept UPI, credit/debit cards, net banking, and wire transfers.' },
 ];
 
 export default function Pricing() {
@@ -89,19 +89,18 @@ export default function Pricing() {
         <section className="relative overflow-hidden py-24 md:py-28">
           <div className="absolute inset-0 gradient-hero" />
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute top-20 left-[20%] w-72 h-72 bg-primary/15 rounded-full blur-[120px] floating" />
+            <div className="absolute top-20 left-[20%] w-72 h-72 bg-primary/15 rounded-full blur-[120px] floating" data-parallax="0.15" />
           </div>
           <div className="container mx-auto px-4 relative z-10 text-center">
-            <div className="reveal inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-6">
+            <div className="reveal-scale inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-6">
               <Sparkles className="w-3.5 h-3.5" /> Pricing
             </div>
-            <h1 className="reveal font-display text-4xl md:text-6xl font-bold text-primary-foreground mb-4">
-              Simple, Transparent <span className="text-gradient-neon">Pricing</span>
+            <h1 className="reveal-blur font-display text-4xl md:text-6xl font-bold text-primary-foreground mb-4">
+              Simple, Transparent <span className="text-shimmer">Pricing</span>
             </h1>
             <p className="reveal text-lg text-primary-foreground/60 max-w-2xl mx-auto mb-8">
               Choose the plan that fits your gym. All plans include a 14-day free trial — no credit card required.
             </p>
-            {/* Billing toggle */}
             <div className="reveal flex items-center justify-center gap-3">
               <span className={`text-sm font-medium ${!annual ? 'text-primary-foreground' : 'text-primary-foreground/40'}`}>Monthly</span>
               <button
@@ -120,16 +119,15 @@ export default function Pricing() {
         {/* Plans */}
         <section className="py-16 md:py-20 bg-background relative -mt-8">
           <div className="container mx-auto px-4">
-            <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {plans.map((plan, i) => (
+            <div className="stagger-children grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+              {plans.map((plan) => (
                 <div
                   key={plan.name}
-                  className={`reveal rounded-2xl p-8 border transition-all duration-500 ${
+                  className={`tilt-hover rounded-2xl p-8 border transition-all duration-500 ${
                     plan.featured
                       ? 'bg-card border-primary shadow-neon scale-[1.02] relative'
-                      : 'bg-card border-border shadow-card hover:shadow-elevated hover:-translate-y-1'
+                      : 'bg-card border-border shadow-card hover:shadow-elevated'
                   }`}
-                  style={{ transitionDelay: `${i * 0.1}s` }}
                 >
                   {plan.featured && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 gradient-primary text-primary-foreground text-xs font-bold px-4 py-1 rounded-full shadow-neon">
@@ -174,12 +172,12 @@ export default function Pricing() {
         {/* Comparison table */}
         <section className="py-16 bg-background">
           <div className="container mx-auto px-4">
-            <div className="reveal text-center mb-12">
+            <div className="reveal-scale text-center mb-12">
               <h2 className="font-display text-3xl font-bold text-foreground mb-4">
                 Feature <span className="text-gradient">Comparison</span>
               </h2>
             </div>
-            <div className="reveal max-w-4xl mx-auto overflow-x-auto">
+            <div className="reveal-flip max-w-4xl mx-auto overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
@@ -220,7 +218,7 @@ export default function Pricing() {
         {/* FAQ */}
         <section className="py-16 md:py-20 bg-background">
           <div className="container mx-auto px-4">
-            <div className="reveal text-center mb-12">
+            <div className="reveal-blur text-center mb-12">
               <h2 className="font-display text-3xl font-bold text-foreground mb-4">
                 <HelpCircle className="inline w-7 h-7 text-primary mr-2" />
                 Pricing FAQ
@@ -228,7 +226,7 @@ export default function Pricing() {
             </div>
             <div className="max-w-3xl mx-auto space-y-3">
               {faqs.map((faq, i) => (
-                <div key={i} className="reveal bg-card border border-border rounded-xl overflow-hidden">
+                <div key={i} className="reveal bg-card border border-border rounded-xl overflow-hidden" style={{ transitionDelay: `${i * 0.05}s` }}>
                   <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full flex items-center justify-between p-5 text-left">
                     <span className="font-medium text-foreground">{faq.q}</span>
                     {openFaq === i ? <ChevronUp className="w-5 h-5 text-muted-foreground shrink-0" /> : <ChevronDown className="w-5 h-5 text-muted-foreground shrink-0" />}
@@ -242,16 +240,18 @@ export default function Pricing() {
 
         {/* CTA */}
         <section className="py-16 gradient-hero">
-          <div className="container mx-auto px-4 text-center reveal">
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-              Ready to Transform Your Gym?
-            </h2>
-            <p className="text-primary-foreground/60 max-w-xl mx-auto mb-8">
-              Start your 14-day free trial today. No credit card required.
-            </p>
-            <Button size="lg" asChild className="gradient-primary border-0 text-primary-foreground rounded-xl shadow-neon">
-              <Link to="/register">Get Started Free <ArrowRight className="ml-2 w-4 h-4" /></Link>
-            </Button>
+          <div className="container mx-auto px-4 text-center">
+            <div className="reveal-zoom">
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
+                Ready to Transform Your Gym?
+              </h2>
+              <p className="text-primary-foreground/60 max-w-xl mx-auto mb-8">
+                Start your 14-day free trial today. No credit card required.
+              </p>
+              <Button size="lg" asChild className="gradient-primary border-0 text-primary-foreground rounded-xl shadow-neon">
+                <Link to="/register">Get Started Free <ArrowRight className="ml-2 w-4 h-4" /></Link>
+              </Button>
+            </div>
           </div>
         </section>
       </div>
