@@ -1,3 +1,4 @@
+import { useState, useCallback } from 'react';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -5,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import PageLoader from "@/components/PageLoader";
 
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -25,38 +27,44 @@ import SettingsPage from "./pages/dashboard/Settings";
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            {/* Public pages */}
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/pricing" element={<Pricing />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+const App = () => {
+  const [loading, setLoading] = useState(true);
+  const handleLoaded = useCallback(() => setLoading(false), []);
 
-            {/* Protected dashboard */}
-            <Route path="/dashboard" element={<ProtectedRoute><DashboardOverview /></ProtectedRoute>} />
-            <Route path="/dashboard/members" element={<ProtectedRoute allowedRoles={['master_admin', 'gym_admin', 'trainer']}><Members /></ProtectedRoute>} />
-            <Route path="/dashboard/memberships" element={<ProtectedRoute allowedRoles={['gym_admin']}><Memberships /></ProtectedRoute>} />
-            <Route path="/dashboard/payments" element={<ProtectedRoute allowedRoles={['gym_admin']}><Payments /></ProtectedRoute>} />
-            <Route path="/dashboard/inquiries" element={<ProtectedRoute allowedRoles={['gym_admin']}><Inquiries /></ProtectedRoute>} />
-            <Route path="/dashboard/ai-plans" element={<ProtectedRoute allowedRoles={['gym_admin', 'trainer', 'member']}><AIPlans /></ProtectedRoute>} />
-            <Route path="/dashboard/gyms" element={<ProtectedRoute allowedRoles={['master_admin']}><Gyms /></ProtectedRoute>} />
-            <Route path="/dashboard/settings" element={<ProtectedRoute allowedRoles={['master_admin', 'gym_admin']}><SettingsPage /></ProtectedRoute>} />
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          {loading && <PageLoader onComplete={handleLoaded} />}
+          <BrowserRouter>
+            <Routes>
+              {/* Public pages */}
+              <Route path="/" element={<Home />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/pricing" element={<Pricing />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-    </AuthProvider>
-  </QueryClientProvider>
-);
+              {/* Protected dashboard */}
+              <Route path="/dashboard" element={<ProtectedRoute><DashboardOverview /></ProtectedRoute>} />
+              <Route path="/dashboard/members" element={<ProtectedRoute allowedRoles={['master_admin', 'gym_admin', 'trainer']}><Members /></ProtectedRoute>} />
+              <Route path="/dashboard/memberships" element={<ProtectedRoute allowedRoles={['gym_admin']}><Memberships /></ProtectedRoute>} />
+              <Route path="/dashboard/payments" element={<ProtectedRoute allowedRoles={['gym_admin']}><Payments /></ProtectedRoute>} />
+              <Route path="/dashboard/inquiries" element={<ProtectedRoute allowedRoles={['gym_admin']}><Inquiries /></ProtectedRoute>} />
+              <Route path="/dashboard/ai-plans" element={<ProtectedRoute allowedRoles={['gym_admin', 'trainer', 'member']}><AIPlans /></ProtectedRoute>} />
+              <Route path="/dashboard/gyms" element={<ProtectedRoute allowedRoles={['master_admin']}><Gyms /></ProtectedRoute>} />
+              <Route path="/dashboard/settings" element={<ProtectedRoute allowedRoles={['master_admin', 'gym_admin']}><SettingsPage /></ProtectedRoute>} />
+
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;
