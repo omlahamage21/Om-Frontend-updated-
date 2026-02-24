@@ -51,7 +51,7 @@ export default function HealthCare() {
       </div>
 
       {/* Health score + vitals */}
-      <div className="grid lg:grid-cols-5 gap-4 mb-6">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
         <div className="bg-card border border-border rounded-xl p-6 shadow-card flex flex-col items-center justify-center">
           <div className="relative w-28 h-28 mb-3">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
