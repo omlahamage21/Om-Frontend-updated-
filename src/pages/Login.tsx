@@ -83,7 +83,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex overflow-hidden">
       {/* Left side - branding */}
       <div className="hidden lg:flex lg:w-1/2 gradient-hero items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0">
@@ -107,8 +107,8 @@ export default function Login() {
       </div>
 
       {/* Right side - form */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-background">
-        <div className="w-full max-w-md">
+      <div className="flex-1 flex items-start sm:items-center justify-center p-4 sm:p-8 bg-background overflow-y-auto">
+        <div className="w-full max-w-md py-6 sm:py-0">
           <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold text-foreground mb-8 lg:hidden">
             <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center">
               <Dumbbell className="w-5 h-5 text-primary-foreground" />
@@ -153,10 +153,10 @@ export default function Login() {
                 <button
                   key={demo.label}
                   onClick={() => handleDemoLogin(demo)}
-                  className="w-full flex items-center gap-4 p-4 rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-card transition-all duration-300 text-left group"
+                  className="w-full flex items-center gap-3 p-3 sm:p-4 rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-card transition-all duration-300 text-left group"
                 >
-                  <div className="w-10 h-10 rounded-lg gradient-primary flex items-center justify-center shrink-0 group-hover:shadow-neon transition-shadow duration-300">
-                    <demo.icon className="w-5 h-5 text-primary-foreground" />
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg gradient-primary flex items-center justify-center shrink-0 group-hover:shadow-neon transition-shadow duration-300">
+                    <demo.icon className="w-4 h-4 sm:w-5 sm:h-5 text-primary-foreground" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-display text-sm font-semibold text-foreground">{demo.label}</div>
