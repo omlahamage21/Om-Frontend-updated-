@@ -5,7 +5,7 @@ import { useScrollReveal } from '@/hooks/useScrollReveal';
 import {
   Dumbbell, Brain, Users, CreditCard, BarChart3, Shield,
   ArrowRight, Sparkles, Target, Zap, Star, ChevronRight,
-  Play, CheckCircle2, TrendingUp, Heart,
+  Play, CheckCircle2, TrendingUp, Heart, Building2, MapPin,
 } from 'lucide-react';
 
 const features = [
@@ -35,6 +35,25 @@ const stats = [
   { value: '50K+', label: 'Active Members', icon: Users },
   { value: '1M+', label: 'AI Plans Generated', icon: Brain },
   { value: '99.9%', label: 'Uptime', icon: TrendingUp },
+];
+
+const clientGyms = [
+  { name: 'FitZone Mumbai', city: 'Mumbai', members: '248+' },
+  { name: 'PowerHouse Delhi', city: 'Delhi', members: '520+' },
+  { name: 'Iron Gym Pune', city: 'Pune', members: '185+' },
+  { name: 'Flex Fitness Bangalore', city: 'Bangalore', members: '340+' },
+  { name: 'Alpha Gym Hyderabad', city: 'Hyderabad', members: '290+' },
+  { name: 'Titan Fitness Chennai', city: 'Chennai', members: '410+' },
+  { name: 'Beast Mode Jaipur', city: 'Jaipur', members: '155+' },
+  { name: 'CrossFit Ahmedabad', city: 'Ahmedabad', members: '220+' },
+  { name: 'MuscleMania Kolkata', city: 'Kolkata', members: '195+' },
+  { name: 'FitLife Lucknow', city: 'Lucknow', members: '130+' },
+  { name: 'Power Play Chandigarh', city: 'Chandigarh', members: '175+' },
+  { name: 'GymNation Kochi', city: 'Kochi', members: '160+' },
+  { name: 'Pump House Indore', city: 'Indore', members: '140+' },
+  { name: 'Elite Fitness Surat', city: 'Surat', members: '205+' },
+  { name: 'The Gym Club Nagpur', city: 'Nagpur', members: '115+' },
+  { name: 'Core Strength Bhopal', city: 'Bhopal', members: '95+' },
 ];
 
 export default function Home() {
@@ -242,6 +261,73 @@ export default function Home() {
                   <img src={img.src} alt={img.alt} className={`w-full object-cover group-hover:scale-110 transition-transform duration-700 ${i === 0 || i === 5 ? 'h-48 md:h-full' : 'h-48 md:h-56'}`} loading="lazy" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <div className="absolute bottom-3 left-3 text-primary-foreground text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">{img.alt}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ───── OUR CLIENTS - MARQUEE ───── */}
+        <section className="py-20 md:py-28 bg-background relative overflow-hidden">
+          <div className="container mx-auto px-4 mb-12">
+            <div className="reveal-blur text-center">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4">
+                <Building2 className="w-3.5 h-3.5" /> Our Clients
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4">
+                Trusted by <span className="text-shimmer">500+ Gyms</span> Across India
+              </h2>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                From single studios to multi-location franchises, gyms of all sizes trust FitGenius.
+              </p>
+            </div>
+          </div>
+
+          {/* Row 1 — Left to Right */}
+          <div className="relative mb-4 overflow-hidden">
+            <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-background to-transparent z-10" />
+            <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-background to-transparent z-10" />
+            <div className="flex scroll-marquee w-max">
+              {[...clientGyms, ...clientGyms].map((gym, i) => (
+                <div key={`r1-${i}`} className="flex-shrink-0 mx-3">
+                  <div className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-card border border-border shadow-card hover:shadow-elevated hover:border-primary/30 transition-all duration-300 min-w-[260px]">
+                    <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center shrink-0">
+                      <Dumbbell className="w-6 h-6 text-primary-foreground" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-display font-semibold text-foreground text-sm truncate">{gym.name}</p>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <MapPin className="w-3 h-3 shrink-0" />
+                        <span>{gym.city}</span>
+                        <span className="text-primary font-semibold">· {gym.members} members</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Row 2 — Right to Left */}
+          <div className="relative overflow-hidden">
+            <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-background to-transparent z-10" />
+            <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-background to-transparent z-10" />
+            <div className="flex scroll-marquee-reverse w-max">
+              {[...clientGyms.slice(8), ...clientGyms.slice(0, 8), ...clientGyms.slice(8), ...clientGyms.slice(0, 8)].map((gym, i) => (
+                <div key={`r2-${i}`} className="flex-shrink-0 mx-3">
+                  <div className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-card border border-border shadow-card hover:shadow-elevated hover:border-primary/30 transition-all duration-300 min-w-[260px]">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-secondary to-blue-400 flex items-center justify-center shrink-0">
+                      <Building2 className="w-6 h-6 text-primary-foreground" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-display font-semibold text-foreground text-sm truncate">{gym.name}</p>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <MapPin className="w-3 h-3 shrink-0" />
+                        <span>{gym.city}</span>
+                        <span className="text-primary font-semibold">· {gym.members} members</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
