@@ -104,7 +104,7 @@ export default function Home() {
                 <Button size="lg" asChild className="gradient-primary border-0 text-primary-foreground text-base px-8 py-6 text-lg rounded-xl shadow-neon hover:scale-105 transition-transform duration-300">
                   <Link to="/register">Start Free Trial <ArrowRight className="ml-2 w-5 h-5" /></Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10 text-base px-8 py-6 text-lg rounded-xl backdrop-blur-sm">
+                <Button size="lg" variant="ghost" asChild className="border border-white/20 text-white hover:bg-white/10 hover:text-white text-base px-8 py-6 text-lg rounded-xl backdrop-blur-sm">
                   <Link to="/about" className="flex items-center gap-2"><Play className="w-4 h-4" />Watch Demo</Link>
                 </Button>
               </div>
