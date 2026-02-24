@@ -3,10 +3,29 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Dumbbell, Eye, EyeOff } from 'lucide-react';
+import { Dumbbell, Eye, EyeOff, Shield, User } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { authService } from '@/services/endpoints';
 import { useToast } from '@/hooks/use-toast';
+
+const demoAccounts = [
+  {
+    label: 'Admin Demo',
+    description: 'Full gym admin access — members, payments, AI plans, settings',
+    icon: Shield,
+    email: 'admin@fitgenius.com',
+    password: 'admin123',
+    user: { id: 1, name: 'Demo Admin', email: 'admin@fitgenius.com', role: 'gym_admin' as const, gym_id: 1 },
+  },
+  {
+    label: 'Member Demo',
+    description: 'Member view — AI plans, progress tracking, membership info',
+    icon: User,
+    email: 'member@fitgenius.com',
+    password: 'member123',
+    user: { id: 2, name: 'Demo Member', email: 'member@fitgenius.com', role: 'member' as const, gym_id: 1 },
+  },
+];
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -41,20 +60,31 @@ export default function Login() {
     }
   };
 
+  const handleDemoLogin = (demo: typeof demoAccounts[0]) => {
+    login('demo_token', demo.user);
+    toast({ title: `${demo.label}`, description: `Logged in as ${demo.user.name} (${demo.user.role})` });
+    navigate('/dashboard');
+  };
+
   return (
     <div className="min-h-screen flex">
       {/* Left side - branding */}
       <div className="hidden lg:flex lg:w-1/2 gradient-hero items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-primary/30 rounded-full blur-[100px]" />
-          <div className="absolute bottom-20 right-20 w-96 h-96 bg-secondary/20 rounded-full blur-[120px]" />
+        <div className="absolute inset-0">
+          <img
+            src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&q=80"
+            alt="Gym interior"
+            className="absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-luminosity"
+          />
+          <div className="absolute top-20 left-10 w-72 h-72 bg-primary/20 rounded-full blur-[100px] floating" />
+          <div className="absolute bottom-20 right-20 w-96 h-96 bg-secondary/15 rounded-full blur-[120px] floating-delayed" />
         </div>
         <div className="relative z-10 text-center p-12">
-          <div className="w-20 h-20 rounded-2xl gradient-primary flex items-center justify-center mx-auto mb-8">
+          <div className="w-20 h-20 rounded-2xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon">
             <Dumbbell className="w-10 h-10 text-primary-foreground" />
           </div>
           <h2 className="font-display text-4xl font-bold text-primary-foreground mb-4">Welcome Back</h2>
-          <p className="text-primary-foreground/70 text-lg max-w-md">
+          <p className="text-primary-foreground/60 text-lg max-w-md">
             Access your gym dashboard, manage members, and leverage AI-powered health plans.
           </p>
         </div>
@@ -91,6 +121,36 @@ export default function Login() {
               {loading ? 'Signing in...' : 'Sign In'}
             </Button>
           </form>
+
+          {/* Demo Login Buttons */}
+          <div className="mt-8">
+            <div className="relative mb-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-border" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-3 text-muted-foreground font-medium">Quick Demo Access</span>
+              </div>
+            </div>
+            <div className="space-y-3">
+              {demoAccounts.map((demo) => (
+                <button
+                  key={demo.label}
+                  onClick={() => handleDemoLogin(demo)}
+                  className="w-full flex items-center gap-4 p-4 rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-card transition-all duration-300 text-left group"
+                >
+                  <div className="w-10 h-10 rounded-lg gradient-primary flex items-center justify-center shrink-0 group-hover:shadow-neon transition-shadow duration-300">
+                    <demo.icon className="w-5 h-5 text-primary-foreground" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-display text-sm font-semibold text-foreground">{demo.label}</div>
+                    <div className="text-xs text-muted-foreground truncate">{demo.description}</div>
+                  </div>
+                  <div className="text-xs text-primary font-medium shrink-0">Login →</div>
+                </button>
+              ))}
+            </div>
+          </div>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
             Don't have an account?{' '}
