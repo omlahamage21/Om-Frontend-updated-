@@ -1,9 +1,10 @@
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { Dumbbell } from 'lucide-react';
 
-export default function Footer() {
+const Footer = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>((props, ref) => {
   return (
-    <footer className="border-t border-border bg-card">
+    <footer ref={ref} className="border-t border-border bg-card">
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div>
@@ -48,4 +49,7 @@ export default function Footer() {
       </div>
     </footer>
   );
-}
+});
+Footer.displayName = 'Footer';
+Footer.displayName = 'Footer';
+export default Footer;

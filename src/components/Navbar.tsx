@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Menu, X, Dumbbell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -12,7 +12,7 @@ const navLinks = [
   { label: 'Contact', path: '/contact' },
 ];
 
-export default function Navbar() {
+const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>((props, ref) => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -24,7 +24,7 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'glass border-b border-border/50 shadow-card' : 'bg-transparent'}`}>
+    <nav ref={ref} className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'glass border-b border-border/50 shadow-card' : 'bg-transparent'}`}>
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
         <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold text-foreground group">
           <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center group-hover:shadow-neon transition-shadow duration-300">
@@ -93,4 +93,6 @@ export default function Navbar() {
       )}
     </nav>
   );
-}
+});
+Navbar.displayName = 'Navbar';
+export default Navbar;
