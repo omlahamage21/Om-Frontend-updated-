@@ -1,8 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
 import React, { useState } from 'react';
-import { Menu, X, Dumbbell } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
+import gymPointLogo from '@/assets/gympoint-logo.png';
 
 const navLinks = [
   { label: 'Home', path: '/' },
@@ -19,13 +20,11 @@ const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
   return (
     <nav
       ref={ref}
-      className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-xl border-b border-border/50 shadow-sm"
+      className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-border/50 shadow-sm"
     >
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
         <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold group">
-          <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center group-hover:shadow-neon transition-shadow duration-300">
-            <Dumbbell className="w-5 h-5 text-primary-foreground" />
-          </div>
+          <img src={gymPointLogo} alt="GymPoint Logo" className="w-9 h-9 rounded-lg object-contain" />
           <span className="text-foreground">
             Gym<span className="text-gradient">Point</span>
           </span>
@@ -75,41 +74,57 @@ const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
         </button>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile menu - slides from right */}
       <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="md:hidden border-t border-border bg-background/95 backdrop-blur-xl px-4 pb-4 overflow-hidden"
-          >
-            {navLinks.map((link, i) => (
-              <motion.div
-                key={link.path}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.05 }}
-              >
-                <Link
-                  to={link.path}
-                  onClick={() => setOpen(false)}
-                  className="block py-3 text-sm font-medium text-foreground hover:text-primary transition-colors"
-                >
-                  {link.label}
-                </Link>
-              </motion.div>
-            ))}
-            <div className="flex flex-col gap-2 pt-3">
-              <Button variant="outline" asChild>
-                <Link to="/login">Log In</Link>
-              </Button>
-              <Button asChild className="gradient-primary border-0 text-primary-foreground">
-                <Link to="/register">Get Started</Link>
-              </Button>
-            </div>
-          </motion.div>
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="md:hidden fixed inset-0 top-16 bg-foreground/30 z-40"
+              onClick={() => setOpen(false)}
+            />
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className="md:hidden fixed top-16 right-0 bottom-0 w-72 bg-background border-l border-border shadow-elevated z-50 flex flex-col"
+            >
+              <div className="flex-1 px-6 py-6 space-y-1">
+                {navLinks.map((link, i) => (
+                  <motion.div
+                    key={link.path}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                  >
+                    <Link
+                      to={link.path}
+                      onClick={() => setOpen(false)}
+                      className={`block py-3 px-3 rounded-lg text-sm font-medium transition-colors ${
+                        location.pathname === link.path
+                          ? 'bg-primary/10 text-primary'
+                          : 'text-foreground hover:bg-muted hover:text-primary'
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
+              <div className="px-6 pb-8 flex flex-col gap-2">
+                <Button variant="outline" asChild className="w-full">
+                  <Link to="/login" onClick={() => setOpen(false)}>Log In</Link>
+                </Button>
+                <Button asChild className="w-full gradient-primary border-0 text-primary-foreground">
+                  <Link to="/register" onClick={() => setOpen(false)}>Get Started</Link>
+                </Button>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </nav>

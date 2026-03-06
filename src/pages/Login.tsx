@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Dumbbell, Eye, EyeOff, Shield, User, Mail, Lock, ArrowRight, Loader2, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, Shield, User, Mail, Lock, ArrowRight, Loader2, Sparkles } from 'lucide-react';
+import gymPointLogo from '@/assets/gympoint-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
 import { authService } from '@/services/endpoints';
 import { toast } from 'sonner';
@@ -96,7 +97,7 @@ export default function Login() {
         </div>
         <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }} className="relative z-10 text-center p-12">
           <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="w-24 h-24 rounded-3xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon">
-            <Dumbbell className="w-12 h-12 text-primary-foreground" />
+            <img src={gymPointLogo} alt="GymPoint" className="w-14 h-14 object-contain" />
           </motion.div>
           <h2 className="font-display text-5xl font-bold text-white mb-4">Welcome Back</h2>
           <p className="text-white/50 text-lg max-w-md">Access your gym dashboard, manage members, and leverage AI-powered health plans.</p>
@@ -115,9 +116,7 @@ export default function Login() {
       <div className="flex-1 flex items-start sm:items-center justify-center p-4 sm:p-8 bg-background overflow-y-auto">
         <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} className="w-full max-w-md py-6 sm:py-0">
           <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold text-foreground mb-8 lg:hidden">
-            <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center">
-              <Dumbbell className="w-5 h-5 text-primary-foreground" />
-            </div>
+            <img src={gymPointLogo} alt="GymPoint" className="w-9 h-9 rounded-lg object-contain" />
             GymPoint
           </Link>
 

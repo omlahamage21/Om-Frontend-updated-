@@ -1,17 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Dumbbell } from 'lucide-react';
+import gymPointLogo from '@/assets/gympoint-logo.png';
 
 const Footer = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>((props, ref) => {
   return (
     <footer ref={ref} className="border-t border-border bg-card">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div className="container mx-auto px-4 py-10 md:py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
             <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold text-foreground mb-4">
-              <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-                <Dumbbell className="w-4 h-4 text-primary-foreground" />
-              </div>
+              <img src={gymPointLogo} alt="GymPoint Logo" className="w-8 h-8 rounded-lg object-contain" />
               GymPoint
             </Link>
             <p className="text-sm text-muted-foreground">
@@ -42,7 +40,7 @@ const Footer = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
             </div>
           </div>
         </div>
-        <div className="mt-10 pt-6 border-t border-border text-center text-sm text-muted-foreground">
+        <div className="mt-8 pt-6 border-t border-border text-center text-sm text-muted-foreground">
           © {new Date().getFullYear()} GymPoint. All rights reserved.
         </div>
       </div>
