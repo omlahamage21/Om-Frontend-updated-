@@ -3,31 +3,28 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   LayoutDashboard, Users, CreditCard, Receipt, MessageSquare,
-  Brain, Settings, LogOut, Dumbbell, Menu, ChevronLeft, Building2,
-  UserCheck, Apple, Activity, HeartPulse, GraduationCap, Crown, Camera,
+  Brain, Settings, LogOut, Menu, ChevronLeft, Building2,
+  UserCheck, Apple, Activity, HeartPulse, GraduationCap, Crown, Camera, X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import gymPointLogo from '@/assets/gympoint-logo.png';
 
 const allNavItems = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, roles: ['master_admin', 'gym_admin', 'trainer', 'member'] },
-  // Master Admin
   { label: 'Gyms', path: '/dashboard/gyms', icon: Building2, roles: ['master_admin'] },
   { label: 'Subscriptions', path: '/dashboard/subscriptions', icon: Crown, roles: ['master_admin'] },
-  // Gym Admin
   { label: 'Members', path: '/dashboard/members', icon: Users, roles: ['master_admin', 'gym_admin', 'trainer'] },
   { label: 'Trainers', path: '/dashboard/trainers', icon: GraduationCap, roles: ['gym_admin'] },
   { label: 'Memberships', path: '/dashboard/memberships', icon: CreditCard, roles: ['gym_admin'] },
   { label: 'Payments', path: '/dashboard/payments', icon: Receipt, roles: ['gym_admin'] },
   { label: 'Inquiries', path: '/dashboard/inquiries', icon: MessageSquare, roles: ['gym_admin'] },
   { label: 'AI Plans', path: '/dashboard/ai-plans', icon: Brain, roles: ['gym_admin', 'trainer', 'member'] },
-  // Member
-  { label: 'Workout Plans', path: '/dashboard/workouts', icon: Dumbbell, roles: ['member'] },
+  { label: 'Workout Plans', path: '/dashboard/workouts', icon: Activity, roles: ['member'] },
   { label: 'Meal Plans', path: '/dashboard/meals', icon: Apple, roles: ['member'] },
   { label: 'Meal Scanner', path: '/dashboard/meal-scanner', icon: Camera, roles: ['member'] },
   { label: 'Fitness Tracker', path: '/dashboard/fitness', icon: Activity, roles: ['member'] },
   { label: 'Health & Wellness', path: '/dashboard/health', icon: HeartPulse, roles: ['member'] },
   { label: 'My Trainer', path: '/dashboard/my-trainer', icon: UserCheck, roles: ['member'] },
-  // Settings
   { label: 'Settings', path: '/dashboard/settings', icon: Settings, roles: ['master_admin', 'gym_admin'] },
 ];
 
@@ -54,15 +51,17 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
-      {/* Logo */}
-      <div className="flex items-center gap-2 px-4 h-16 border-b border-sidebar-border">
-        <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center shrink-0">
-          <Dumbbell className="w-4 h-4 text-primary-foreground" />
+      <div className="flex items-center justify-between gap-2 px-4 h-16 border-b border-sidebar-border">
+        <div className="flex items-center gap-2">
+          <img src={gymPointLogo} alt="GymPoint" className="w-8 h-8 rounded-lg object-contain shrink-0" />
+          {!collapsed && <span className="font-display text-lg font-bold text-sidebar-foreground">GymPoint</span>}
         </div>
-        {!collapsed && <span className="font-display text-lg font-bold text-sidebar-foreground">GymPoint</span>}
+        {/* Close button for mobile */}
+        <button onClick={() => setMobileOpen(false)} className="md:hidden text-sidebar-foreground/60 hover:text-sidebar-foreground">
+          <X className="w-5 h-5" />
+        </button>
       </div>
 
-      {/* Role badge */}
       {!collapsed && user && (
         <div className="px-4 py-3 border-b border-sidebar-border">
           <span className="text-[10px] uppercase tracking-wider font-bold text-sidebar-primary">
@@ -71,7 +70,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      {/* Nav */}
       <nav className="flex-1 py-3 px-3 space-y-0.5 overflow-y-auto">
         {navItems.map((item) => {
           const active = location.pathname === item.path;
@@ -93,7 +91,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         })}
       </nav>
 
-      {/* User + Logout */}
       <div className="p-3 border-t border-sidebar-border">
         {!collapsed && user && (
           <div className="px-3 py-2 mb-2">
@@ -122,7 +119,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       {/* Mobile overlay */}
       {mobileOpen && (
         <div className="md:hidden fixed inset-0 z-50 flex">
-          <div className="w-60 bg-sidebar shadow-elevated">
+          <div className="w-64 max-w-[80vw] bg-sidebar shadow-elevated">
             <SidebarContent />
           </div>
           <div className="flex-1 bg-foreground/30" onClick={() => setMobileOpen(false)} />
@@ -131,7 +128,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-border bg-card flex items-center justify-between px-4 md:px-6">
+        <header className="h-14 md:h-16 border-b border-border bg-card flex items-center justify-between px-3 md:px-6">
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileOpen(true)}>
               <Menu className="w-5 h-5" />
@@ -139,7 +136,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <Button variant="ghost" size="icon" className="hidden md:flex" onClick={() => setCollapsed(!collapsed)}>
               <ChevronLeft className={`w-5 h-5 transition-transform ${collapsed ? 'rotate-180' : ''}`} />
             </Button>
-            <h1 className="font-display text-lg font-semibold text-foreground">
+            <h1 className="font-display text-base md:text-lg font-semibold text-foreground truncate">
               {navItems.find((n) => n.path === location.pathname)?.label || 'Dashboard'}
             </h1>
           </div>
@@ -149,7 +146,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-        <main className="flex-1 p-4 md:p-6 overflow-y-auto">{children}</main>
+        <main className="flex-1 p-3 md:p-6 overflow-y-auto">{children}</main>
       </div>
     </div>
   );
