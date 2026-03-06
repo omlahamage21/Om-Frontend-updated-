@@ -12,7 +12,7 @@ const Footer = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
               <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
                 <Dumbbell className="w-4 h-4 text-primary-foreground" />
               </div>
-              FitGenius
+              GymPoint
             </Link>
             <p className="text-sm text-muted-foreground">
               AI-powered gym management platform for modern fitness businesses.
@@ -43,7 +43,7 @@ const Footer = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
           </div>
         </div>
         <div className="mt-10 pt-6 border-t border-border text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} FitGenius. All rights reserved.
+          © {new Date().getFullYear()} GymPoint. All rights reserved.
         </div>
       </div>
     </footer>

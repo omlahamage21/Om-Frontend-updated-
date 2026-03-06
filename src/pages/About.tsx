@@ -8,13 +8,13 @@ const values = [
   { icon: Brain, title: 'AI-First Approach', description: 'We believe AI can revolutionize personalized fitness, making expert-level guidance accessible to everyone.', color: 'from-primary to-emerald-400' },
   { icon: Heart, title: 'Health Focused', description: 'Every feature is designed with member health outcomes in mind, from BMI tracking to smart nutrition plans.', color: 'from-rose-500 to-pink-400' },
   { icon: Shield, title: 'Data Security', description: 'Multi-tenant architecture ensures complete data isolation. Your gym data stays yours — always.', color: 'from-secondary to-blue-400' },
-  { icon: TrendingUp, title: 'Scalable Growth', description: 'From a single gym to a franchise chain, FitGenius scales seamlessly with your business.', color: 'from-amber-500 to-orange-400' },
+  { icon: TrendingUp, title: 'Scalable Growth', description: 'From a single gym to a franchise chain, GymPoint scales seamlessly with your business.', color: 'from-amber-500 to-orange-400' },
   { icon: Users, title: 'Community Driven', description: 'Built by fitness enthusiasts for fitness entrepreneurs. We understand the gym business inside out.', color: 'from-purple-500 to-violet-400' },
   { icon: Globe, title: 'India-First, Global Ready', description: 'Designed for the Indian fitness market with support for INR, regional preferences, and local compliance.', color: 'from-cyan-500 to-teal-400' },
 ];
 
 const milestones = [
-  { year: '2023', title: 'Founded', description: 'FitGenius was born from the frustration of managing a gym with spreadsheets and WhatsApp groups.' },
+  { year: '2023', title: 'Founded', description: 'GymPoint was born from the frustration of managing a gym with spreadsheets and WhatsApp groups.' },
   { year: '2024', title: 'AI Launch', description: 'Integrated OpenAI for personalized diet & workout plan generation. 100 gyms onboarded in 3 months.' },
   { year: '2025', title: 'Scale Up', description: 'Crossed 500+ gyms and 50K active members. Launched multi-gym management for franchise owners.' },
   { year: '2026', title: 'The Future', description: 'Mobile app, wearable integration, AI chat assistant, and expansion to Southeast Asian markets.' },
@@ -40,7 +40,6 @@ export default function About() {
   return (
     <PublicLayout>
       <div ref={revealRef}>
-        {/* Hero */}
         <section className="relative overflow-hidden py-24 md:py-32">
           <div className="absolute inset-0 gradient-hero" />
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -53,7 +52,7 @@ export default function About() {
                 <Award className="w-3.5 h-3.5" /> Our Story
               </div>
               <h1 className="reveal-blur font-display text-4xl md:text-6xl font-bold text-primary-foreground mb-6">
-                About <span className="text-shimmer">FitGenius</span>
+                About <span className="text-shimmer">GymPoint</span>
               </h1>
               <p className="reveal text-lg md:text-xl text-primary-foreground/60 leading-relaxed">
                 We're building the future of gym management — where artificial intelligence meets fitness expertise to transform how gyms operate and how members achieve their health goals.
@@ -62,13 +61,12 @@ export default function About() {
           </div>
         </section>
 
-        {/* Stats */}
         <section className="relative -mt-12 z-20">
           <div className="container mx-auto px-4">
             <div className="reveal-flip glass-card rounded-2xl p-8 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
               {stats.map((s) => (
                 <div key={s.label} className="text-center">
-                  <div className="font-display text-3xl md:text-4xl font-bold text-foreground" data-count={s.value.replace(/[^0-9.]/g, '')}>{s.value}</div>
+                  <div className="font-display text-3xl md:text-4xl font-bold text-foreground">{s.value}</div>
                   <div className="text-sm text-muted-foreground mt-1">{s.label}</div>
                 </div>
               ))}
@@ -76,7 +74,6 @@ export default function About() {
           </div>
         </section>
 
-        {/* Origin Story */}
         <section className="py-20 md:py-28 bg-background">
           <div className="container mx-auto px-4">
             <div className="grid md:grid-cols-2 gap-12 items-center max-w-5xl mx-auto">
@@ -84,31 +81,20 @@ export default function About() {
                 <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&q=80" alt="Modern gym interior" className="w-full h-[400px] object-cover" loading="lazy" />
               </div>
               <div className="reveal-right">
-                <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-6">
-                  Born from <span className="text-gradient">Real Struggle</span>
-                </h2>
-                <p className="text-muted-foreground leading-relaxed mb-4">
-                  FitGenius was born in 2023 when our founder, Aarav Patel — a software engineer and gym owner — realized that most gym management tools were outdated, expensive, and disconnected from the modern fitness experience.
-                </p>
-                <p className="text-muted-foreground leading-relaxed mb-4">
-                  He was managing 200+ members using spreadsheets, WhatsApp groups, and manual follow-ups. Diet plans were generic PDFs downloaded from the internet. Payment tracking was a nightmare.
-                </p>
-                <p className="text-muted-foreground leading-relaxed">
-                  So he built FitGenius — an AI-powered, all-in-one platform that automates everything from personalized health plans to payment reminders.
-                </p>
+                <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-6">Born from <span className="text-gradient">Real Struggle</span></h2>
+                <p className="text-muted-foreground leading-relaxed mb-4">GymPoint was born in 2023 when our founder, Aarav Patel — a software engineer and gym owner — realized that most gym management tools were outdated, expensive, and disconnected from the modern fitness experience.</p>
+                <p className="text-muted-foreground leading-relaxed mb-4">He was managing 200+ members using spreadsheets, WhatsApp groups, and manual follow-ups. Diet plans were generic PDFs downloaded from the internet. Payment tracking was a nightmare.</p>
+                <p className="text-muted-foreground leading-relaxed">So he built GymPoint — an AI-powered, all-in-one platform that automates everything from personalized health plans to payment reminders.</p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Values */}
         <section className="py-20 md:py-28 gradient-hero relative overflow-hidden">
           <div className="absolute inset-0 mesh-gradient opacity-30" />
           <div className="container mx-auto px-4 relative">
             <div className="reveal-blur text-center mb-16">
-              <h2 className="font-display text-3xl md:text-5xl font-bold text-primary-foreground mb-4">
-                Our <span className="text-shimmer">Core Values</span>
-              </h2>
+              <h2 className="font-display text-3xl md:text-5xl font-bold text-primary-foreground mb-4">Our <span className="text-shimmer">Core Values</span></h2>
               <p className="text-primary-foreground/60 text-lg max-w-2xl mx-auto">The principles that guide every decision we make.</p>
             </div>
             <div className="stagger-children grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
@@ -125,7 +111,6 @@ export default function About() {
           </div>
         </section>
 
-        {/* Timeline */}
         <section className="py-20 md:py-28 bg-background">
           <div className="container mx-auto px-4">
             <div className="reveal-scale text-center mb-16">
@@ -157,12 +142,11 @@ export default function About() {
           </div>
         </section>
 
-        {/* Team */}
         <section className="py-20 md:py-28 bg-background">
           <div className="container mx-auto px-4">
             <div className="reveal-blur text-center mb-16">
               <h2 className="font-display text-3xl md:text-5xl font-bold text-foreground mb-4">Meet the <span className="text-shimmer">Team</span></h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">The passionate people behind FitGenius.</p>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">The passionate people behind GymPoint.</p>
             </div>
             <div className="stagger-children grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
               {team.map((member) => (
@@ -179,7 +163,6 @@ export default function About() {
           </div>
         </section>
 
-        {/* Mission CTA */}
         <section className="py-20 gradient-hero relative overflow-hidden">
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <div className="absolute top-10 right-[20%] w-64 h-64 bg-primary/10 rounded-full blur-[100px]" data-parallax="0.15" />
@@ -195,7 +178,7 @@ export default function About() {
                   <Link to="/register">Join Us Today <ArrowRight className="ml-2 w-4 h-4" /></Link>
                 </Button>
                 <Button size="lg" variant="outline" asChild className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10 rounded-xl">
-                  <Link to="/careers">We're Hiring <Zap className="ml-2 w-4 h-4" /></Link>
+                  <Link to="/contact">Contact Us <Zap className="ml-2 w-4 h-4" /></Link>
                 </Button>
               </div>
             </div>

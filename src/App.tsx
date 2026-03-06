@@ -32,6 +32,7 @@ import Trainers from "./pages/dashboard/Trainers";
 import Subscriptions from "./pages/dashboard/Subscriptions";
 import WorkoutPlans from "./pages/dashboard/WorkoutPlans";
 import MealPlans from "./pages/dashboard/MealPlans";
+import MealScanner from "./pages/dashboard/MealScanner";
 import FitnessTracker from "./pages/dashboard/FitnessTracker";
 import HealthCare from "./pages/dashboard/HealthCare";
 import MyTrainer from "./pages/dashboard/MyTrainer";
@@ -80,6 +81,7 @@ const App = () => {
               <Route path="/dashboard/meals" element={<ProtectedRoute allowedRoles={['member']}><MealPlans /></ProtectedRoute>} />
               <Route path="/dashboard/fitness" element={<ProtectedRoute allowedRoles={['member']}><FitnessTracker /></ProtectedRoute>} />
               <Route path="/dashboard/health" element={<ProtectedRoute allowedRoles={['member']}><HealthCare /></ProtectedRoute>} />
+              <Route path="/dashboard/meal-scanner" element={<ProtectedRoute allowedRoles={['member']}><MealScanner /></ProtectedRoute>} />
               <Route path="/dashboard/my-trainer" element={<ProtectedRoute allowedRoles={['member']}><MyTrainer /></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />

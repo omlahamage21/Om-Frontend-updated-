@@ -25,8 +25,8 @@ const steps = [
 ];
 
 const testimonials = [
-  { name: 'Rajesh Kumar', role: 'Gym Owner, PowerFit', text: 'FitGenius transformed how I manage my gym. The AI plans are a game-changer — members love the personalized experience!', rating: 5, image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face' },
-  { name: 'Priya Sharma', role: 'Fitness Trainer', text: 'I can now focus on training while FitGenius handles everything from diet plans to payment tracking. Absolutely brilliant!', rating: 5, image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face' },
+  { name: 'Rajesh Kumar', role: 'Gym Owner, PowerFit', text: 'GymPoint transformed how I manage my gym. The AI plans are a game-changer — members love the personalized experience!', rating: 5, image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face' },
+  { name: 'Priya Sharma', role: 'Fitness Trainer', text: 'I can now focus on training while GymPoint handles everything from diet plans to payment tracking. Absolutely brilliant!', rating: 5, image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face' },
   { name: 'Arjun Patel', role: 'Gym Chain Manager', text: 'Managing 5 gym locations from one dashboard is incredible. The analytics help me make data-driven decisions every day.', rating: 5, image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face' },
 ];
 
@@ -149,7 +149,7 @@ export default function Home() {
               <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">
                 Everything You Need to Run<br />a <span className="text-gradient">Modern Gym</span>
               </h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">From AI-generated plans to payment tracking, FitGenius covers every aspect of gym management.</p>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">From AI-generated plans to payment tracking, GymPoint covers every aspect of gym management.</p>
             </div>
             <div className="stagger-children grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {features.map((f) => (
@@ -175,11 +175,11 @@ export default function Home() {
           <div className="container mx-auto px-4 relative z-10">
             <div className="grid lg:grid-cols-2 gap-16 items-center">
               <div className="reveal-left">
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-6">Why FitGenius</span>
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-6">Why GymPoint</span>
                 <h2 className="font-display text-4xl md:text-5xl font-bold text-primary-foreground mb-6 leading-tight">
                   Built for<br /><span className="text-gradient-neon">Modern Gyms</span>
                 </h2>
-                <p className="text-primary-foreground/60 text-lg mb-8 leading-relaxed">Whether you run a single studio or a chain of fitness centers, FitGenius scales with your ambition.</p>
+                <p className="text-primary-foreground/60 text-lg mb-8 leading-relaxed">Whether you run a single studio or a chain of fitness centers, GymPoint scales with your ambition.</p>
                 <div className="space-y-4 mb-8">
                   {['Multi-location management from one dashboard', 'AI generates plans in under 10 seconds', 'Real-time revenue & member analytics', 'Automated membership renewal reminders'].map((item) => (
                     <div key={item} className="flex items-center gap-3">
@@ -243,7 +243,7 @@ export default function Home() {
         <section className="py-24 md:py-32 bg-muted/30 relative overflow-hidden">
           <div className="container mx-auto px-4">
             <div className="reveal-rotate text-center mb-16">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4">Powered by FitGenius</span>
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4">Powered by GymPoint</span>
               <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">Empowering <span className="text-gradient">Fitness Everywhere</span></h2>
             </div>
             <div className="stagger-children grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -281,7 +281,7 @@ export default function Home() {
                 <span className="text-muted-foreground text-2xl sm:text-3xl md:text-4xl font-medium">Across India</span>
               </h2>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
-                From boutique studios to multi-location franchises, fitness businesses of all sizes rely on FitGenius to power their growth.
+                From boutique studios to multi-location franchises, fitness businesses of all sizes rely on GymPoint to power their growth.
               </p>
               {/* Trust indicators */}
               <div className="flex flex-wrap justify-center gap-6 mt-8">
@@ -437,7 +437,7 @@ export default function Home() {
               <h2 className="font-display text-4xl md:text-6xl font-bold text-foreground mb-6">
                 Ready to Transform<br />Your <span className="text-shimmer">Gym?</span>
               </h2>
-              <p className="text-muted-foreground text-lg max-w-xl mx-auto mb-10">Join hundreds of gym owners already using FitGenius to grow their business with AI. Start your free trial today — no credit card required.</p>
+              <p className="text-muted-foreground text-lg max-w-xl mx-auto mb-10">Join hundreds of gym owners already using GymPoint to grow their business with AI. Start your free trial today — no credit card required.</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button size="lg" asChild className="gradient-primary border-0 text-primary-foreground text-lg px-10 py-6 rounded-xl shadow-neon hover:scale-105 transition-transform duration-300">
                   <Link to="/register">Start Free Trial <ArrowRight className="ml-2 w-5 h-5" /></Link>

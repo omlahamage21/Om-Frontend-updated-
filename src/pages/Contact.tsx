@@ -7,7 +7,7 @@ import { Mail, Phone, MapPin, ChevronDown, ChevronUp, Sparkles } from 'lucide-re
 import { useState } from 'react';
 
 const faqs = [
-  { q: 'What is FitGenius?', a: 'FitGenius is an AI-powered gym management SaaS platform that helps gym owners manage members, generate personalized diet and workout plans, track payments, and grow their business.' },
+  { q: 'What is GymPoint?', a: 'GymPoint is an AI-powered gym management SaaS platform that helps gym owners manage members, generate personalized diet and workout plans, track payments, and grow their business.' },
   { q: 'How does the AI plan generation work?', a: 'Members enter their health stats and our AI generates a personalized 7-day diet plan, workout plan, and supplement suggestions.' },
   { q: 'Can I manage multiple gyms?', a: 'Yes! Our Enterprise plan supports multi-gym management with isolated data per gym.' },
   { q: 'Is my data secure?', a: 'Absolutely. We use JWT authentication, bcrypt password hashing, role-based access control, and multi-tenant data isolation.' },
@@ -21,7 +21,6 @@ export default function Contact() {
   return (
     <PublicLayout>
       <div ref={revealRef}>
-        {/* Hero */}
         <section className="relative overflow-hidden py-24 md:py-28">
           <div className="absolute inset-0 gradient-hero" />
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -31,19 +30,14 @@ export default function Contact() {
             <div className="reveal-scale inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-6">
               <Sparkles className="w-3.5 h-3.5" /> Contact Us
             </div>
-            <h1 className="reveal-blur font-display text-4xl md:text-5xl font-bold text-primary-foreground mb-4">
-              Get in <span className="text-shimmer">Touch</span>
-            </h1>
-            <p className="reveal text-lg text-primary-foreground/60 max-w-2xl mx-auto">
-              Have questions? We'd love to hear from you. Send us a message and we'll respond within 24 hours.
-            </p>
+            <h1 className="reveal-blur font-display text-4xl md:text-5xl font-bold text-primary-foreground mb-4">Get in <span className="text-shimmer">Touch</span></h1>
+            <p className="reveal text-lg text-primary-foreground/60 max-w-2xl mx-auto">Have questions? We'd love to hear from you. Send us a message and we'll respond within 24 hours.</p>
           </div>
         </section>
 
         <section className="py-20 md:py-28 bg-background">
           <div className="container mx-auto px-4">
             <div className="grid lg:grid-cols-2 gap-12 max-w-5xl mx-auto">
-              {/* Contact Form */}
               <div className="reveal-left bg-card border border-border rounded-2xl p-8 shadow-card">
                 <h2 className="font-display text-2xl font-bold text-foreground mb-6">Send a Message</h2>
                 <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
@@ -56,12 +50,10 @@ export default function Contact() {
                   <Button className="w-full gradient-primary border-0 text-primary-foreground">Send Message</Button>
                 </form>
               </div>
-
-              {/* Contact Info + Map */}
               <div className="space-y-6">
                 <div className="reveal-right bg-card border border-border rounded-2xl p-8 shadow-card space-y-5">
                   <h2 className="font-display text-2xl font-bold text-foreground mb-2">Contact Info</h2>
-                  <div className="flex items-start gap-3"><Mail className="w-5 h-5 text-primary mt-0.5" /><div><p className="text-sm font-medium text-foreground">Email</p><p className="text-sm text-muted-foreground">support@fitgenius.com</p></div></div>
+                  <div className="flex items-start gap-3"><Mail className="w-5 h-5 text-primary mt-0.5" /><div><p className="text-sm font-medium text-foreground">Email</p><p className="text-sm text-muted-foreground">support@gympoint.com</p></div></div>
                   <div className="flex items-start gap-3"><Phone className="w-5 h-5 text-primary mt-0.5" /><div><p className="text-sm font-medium text-foreground">Phone</p><p className="text-sm text-muted-foreground">+91 98765 43210</p></div></div>
                   <div className="flex items-start gap-3"><MapPin className="w-5 h-5 text-primary mt-0.5" /><div><p className="text-sm font-medium text-foreground">Address</p><p className="text-sm text-muted-foreground">Mumbai, Maharashtra, India</p></div></div>
                 </div>
@@ -70,8 +62,6 @@ export default function Contact() {
                 </div>
               </div>
             </div>
-
-            {/* FAQ */}
             <div className="max-w-3xl mx-auto mt-20">
               <h2 className="reveal-blur font-display text-3xl font-bold text-foreground text-center mb-8">Frequently Asked Questions</h2>
               <div className="space-y-3">

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Menu, X, Dumbbell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -14,31 +14,20 @@ const navLinks = [
 
 const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>((props, ref) => {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   return (
     <nav
       ref={ref}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? 'bg-background/95 backdrop-blur-xl border-b border-border/50 shadow-lg'
-          : 'bg-black/20 backdrop-blur-sm'
-      }`}
+      className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-xl border-b border-border/50 shadow-sm"
     >
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
         <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold group">
           <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center group-hover:shadow-neon transition-shadow duration-300">
             <Dumbbell className="w-5 h-5 text-primary-foreground" />
           </div>
-          <span className={scrolled ? 'text-foreground' : 'text-white'}>
-            Fit<span className="text-gradient">Genius</span>
+          <span className="text-foreground">
+            Gym<span className="text-gradient">Point</span>
           </span>
         </Link>
 
@@ -51,9 +40,7 @@ const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
               className={`text-sm font-medium transition-colors relative group ${
                 location.pathname === link.path
                   ? 'text-primary'
-                  : scrolled
-                  ? 'text-foreground/70 hover:text-primary'
-                  : 'text-white/80 hover:text-white'
+                  : 'text-foreground/70 hover:text-primary'
               }`}
             >
               {link.label}
@@ -70,11 +57,7 @@ const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
           <Button
             variant="ghost"
             asChild
-            className={
-              scrolled
-                ? 'text-foreground hover:text-primary'
-                : 'text-white hover:text-white hover:bg-white/10'
-            }
+            className="text-foreground hover:text-primary"
           >
             <Link to="/login">Log In</Link>
           </Button>
@@ -86,7 +69,7 @@ const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
         {/* Mobile toggle */}
         <button
           onClick={() => setOpen(!open)}
-          className={`md:hidden ${scrolled ? 'text-foreground' : 'text-white'}`}
+          className="md:hidden text-foreground"
         >
           {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
