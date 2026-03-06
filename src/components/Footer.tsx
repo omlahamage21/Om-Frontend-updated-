@@ -31,7 +31,6 @@ const Footer = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
             <h4 className="font-display font-semibold text-foreground mb-4">Company</h4>
             <div className="flex flex-col gap-2 text-sm text-muted-foreground">
               <Link to="/about" className="hover:text-primary transition-colors">About</Link>
-              <Link to="/careers" className="hover:text-primary transition-colors">Careers</Link>
               <Link to="/contact" className="hover:text-primary transition-colors">Contact</Link>
             </div>
           </div>
@@ -50,6 +49,5 @@ const Footer = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
     </footer>
   );
 });
-Footer.displayName = 'Footer';
 Footer.displayName = 'Footer';
 export default Footer;

@@ -268,38 +268,55 @@ export default function Home() {
         </section>
 
         {/* ───── OUR CLIENTS - MARQUEE ───── */}
-        <section className="py-20 md:py-28 bg-background relative overflow-hidden">
-          <div className="container mx-auto px-4 mb-12">
+        <section className="py-24 md:py-32 bg-background relative overflow-hidden">
+          <div className="absolute inset-0 mesh-gradient opacity-30" />
+          <div className="container mx-auto px-4 mb-16 relative z-10">
             <div className="reveal-blur text-center">
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4">
-                <Building2 className="w-3.5 h-3.5" /> Our Clients
+                <Building2 className="w-3.5 h-3.5" /> Trusted Partners
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4">
-                Trusted by <span className="text-shimmer">500+ Gyms</span> Across India
+              <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-foreground mb-6">
+                Trusted by <span className="text-shimmer">500+ Gyms</span>
+                <br />
+                <span className="text-muted-foreground text-2xl sm:text-3xl md:text-4xl font-medium">Across India</span>
               </h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                From single studios to multi-location franchises, gyms of all sizes trust FitGenius.
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
+                From boutique studios to multi-location franchises, fitness businesses of all sizes rely on FitGenius to power their growth.
               </p>
+              {/* Trust indicators */}
+              <div className="flex flex-wrap justify-center gap-6 mt-8">
+                {[
+                  { icon: Star, label: '4.9/5 Rating' },
+                  { icon: Shield, label: 'Enterprise Security' },
+                  { icon: TrendingUp, label: '99.9% Uptime' },
+                ].map((item) => (
+                  <div key={item.label} className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <item.icon className="w-4 h-4 text-primary" />
+                    <span>{item.label}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
           {/* Row 1 — Left to Right */}
-          <div className="relative mb-4 overflow-hidden">
-            <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-background to-transparent z-10" />
-            <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-background to-transparent z-10" />
+          <div className="relative mb-6 overflow-hidden">
+            <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-background to-transparent z-10" />
+            <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-background to-transparent z-10" />
             <div className="flex scroll-marquee w-max">
               {[...clientGyms, ...clientGyms].map((gym, i) => (
                 <div key={`r1-${i}`} className="flex-shrink-0 mx-3">
-                  <div className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-card border border-border shadow-card hover:shadow-elevated hover:border-primary/30 transition-all duration-300 min-w-[260px]">
-                    <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center shrink-0">
-                      <Dumbbell className="w-6 h-6 text-primary-foreground" />
+                  <div className="group flex items-center gap-4 px-6 py-5 rounded-2xl bg-card border border-border shadow-card hover:shadow-neon hover:border-primary/40 transition-all duration-500 min-w-[280px] relative overflow-hidden">
+                    <div className="absolute inset-0 gradient-primary opacity-0 group-hover:opacity-[0.04] transition-opacity duration-500" />
+                    <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                      <Dumbbell className="w-7 h-7 text-primary-foreground" />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-display font-semibold text-foreground text-sm truncate">{gym.name}</p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <MapPin className="w-3 h-3 shrink-0" />
+                      <p className="font-display font-bold text-foreground text-base truncate">{gym.name}</p>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                        <MapPin className="w-3 h-3 shrink-0 text-primary" />
                         <span>{gym.city}</span>
-                        <span className="text-primary font-semibold">· {gym.members} members</span>
+                        <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold text-[10px]">{gym.members} members</span>
                       </div>
                     </div>
                   </div>
@@ -310,21 +327,22 @@ export default function Home() {
 
           {/* Row 2 — Right to Left */}
           <div className="relative overflow-hidden">
-            <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-background to-transparent z-10" />
-            <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-background to-transparent z-10" />
+            <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-background to-transparent z-10" />
+            <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-background to-transparent z-10" />
             <div className="flex scroll-marquee-reverse w-max">
               {[...clientGyms.slice(8), ...clientGyms.slice(0, 8), ...clientGyms.slice(8), ...clientGyms.slice(0, 8)].map((gym, i) => (
                 <div key={`r2-${i}`} className="flex-shrink-0 mx-3">
-                  <div className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-card border border-border shadow-card hover:shadow-elevated hover:border-primary/30 transition-all duration-300 min-w-[260px]">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-secondary to-blue-400 flex items-center justify-center shrink-0">
-                      <Building2 className="w-6 h-6 text-primary-foreground" />
+                  <div className="group flex items-center gap-4 px-6 py-5 rounded-2xl bg-card border border-border shadow-card hover:shadow-neon hover:border-secondary/40 transition-all duration-500 min-w-[280px] relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-br from-secondary to-blue-400 opacity-0 group-hover:opacity-[0.04] transition-opacity duration-500" />
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-secondary to-blue-400 flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                      <Building2 className="w-7 h-7 text-white" />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-display font-semibold text-foreground text-sm truncate">{gym.name}</p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <MapPin className="w-3 h-3 shrink-0" />
+                      <p className="font-display font-bold text-foreground text-base truncate">{gym.name}</p>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                        <MapPin className="w-3 h-3 shrink-0 text-secondary" />
                         <span>{gym.city}</span>
-                        <span className="text-primary font-semibold">· {gym.members} members</span>
+                        <span className="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-bold text-[10px]">{gym.members} members</span>
                       </div>
                     </div>
                   </div>
