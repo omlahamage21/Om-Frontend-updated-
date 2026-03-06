@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import {
   LayoutDashboard, Users, CreditCard, Receipt, MessageSquare,
   Brain, Settings, LogOut, Dumbbell, Menu, ChevronLeft, Building2,
-  UserCheck, Apple, Activity, HeartPulse, GraduationCap, Crown,
+  UserCheck, Apple, Activity, HeartPulse, GraduationCap, Crown, Camera,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -23,6 +23,7 @@ const allNavItems = [
   // Member
   { label: 'Workout Plans', path: '/dashboard/workouts', icon: Dumbbell, roles: ['member'] },
   { label: 'Meal Plans', path: '/dashboard/meals', icon: Apple, roles: ['member'] },
+  { label: 'Meal Scanner', path: '/dashboard/meal-scanner', icon: Camera, roles: ['member'] },
   { label: 'Fitness Tracker', path: '/dashboard/fitness', icon: Activity, roles: ['member'] },
   { label: 'Health & Wellness', path: '/dashboard/health', icon: HeartPulse, roles: ['member'] },
   { label: 'My Trainer', path: '/dashboard/my-trainer', icon: UserCheck, roles: ['member'] },
@@ -58,7 +59,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center shrink-0">
           <Dumbbell className="w-4 h-4 text-primary-foreground" />
         </div>
-        {!collapsed && <span className="font-display text-lg font-bold text-sidebar-foreground">FitGenius</span>}
+        {!collapsed && <span className="font-display text-lg font-bold text-sidebar-foreground">GymPoint</span>}
       </div>
 
       {/* Role badge */}

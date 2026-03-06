@@ -12,7 +12,7 @@ const featuredPost = {
 
 const posts = [
   { title: '10 Metrics Every Gym Owner Should Track', excerpt: 'From member retention rates to revenue per square foot — these KPIs will transform how you manage your gym.', image: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=600&q=80', author: 'Vikram Singh', date: 'Feb 15, 2026', readTime: '5 min read', category: 'Business' },
-  { title: 'The Science Behind BMI, BMR, and Calorie Tracking', excerpt: 'Understanding the Mifflin-St Jeor formula and how FitGenius uses it to calculate precise calorie requirements.', image: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600&q=80', author: 'Dr. Priya Kapoor', date: 'Feb 10, 2026', readTime: '6 min read', category: 'Health Science' },
+  { title: 'The Science Behind BMI, BMR, and Calorie Tracking', excerpt: 'Understanding the Mifflin-St Jeor formula and how GymPoint uses it to calculate precise calorie requirements.', image: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600&q=80', author: 'Dr. Priya Kapoor', date: 'Feb 10, 2026', readTime: '6 min read', category: 'Health Science' },
   { title: 'Multi-Tenant Architecture: Gym Data Isolation', excerpt: 'A deep dive into our security architecture that ensures complete data isolation between gyms.', image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&q=80', author: 'Arjun Patel', date: 'Feb 5, 2026', readTime: '7 min read', category: 'Engineering' },
   { title: 'From Lead to Member: Automating Inquiry Management', excerpt: 'How smart follow-up systems convert 40% more inquiries into paying members.', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80', author: 'Neha Gupta', date: 'Jan 28, 2026', readTime: '4 min read', category: 'Growth' },
   { title: 'Building a Gym Empire: Multi-Location Management', excerpt: 'Managing 5+ gym locations from a single dashboard — real stories from franchise owners.', image: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600&q=80', author: 'Rajesh Kumar', date: 'Jan 20, 2026', readTime: '6 min read', category: 'Case Study' },
@@ -27,7 +27,6 @@ export default function Blog() {
   return (
     <PublicLayout>
       <div ref={revealRef}>
-        {/* Hero */}
         <section className="relative overflow-hidden py-24 md:py-28">
           <div className="absolute inset-0 gradient-hero" />
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -35,28 +34,22 @@ export default function Blog() {
           </div>
           <div className="container mx-auto px-4 relative z-10 text-center">
             <h1 className="reveal-blur font-display text-4xl md:text-6xl font-bold text-primary-foreground mb-4">
-              FitGenius <span className="text-shimmer">Blog</span>
+              GymPoint <span className="text-shimmer">Blog</span>
             </h1>
-            <p className="reveal text-lg text-primary-foreground/60 max-w-2xl mx-auto">
-              Insights on AI fitness technology, gym business growth, health science, and product engineering.
-            </p>
+            <p className="reveal text-lg text-primary-foreground/60 max-w-2xl mx-auto">Insights on AI fitness technology, gym business growth, health science, and product engineering.</p>
           </div>
         </section>
 
-        {/* Categories */}
         <section className="py-6 bg-background border-b border-border sticky top-16 z-30 glass">
           <div className="container mx-auto px-4">
             <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
               {categories.map((cat) => (
-                <button key={cat} className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${cat === 'All' ? 'gradient-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground hover:bg-accent'}`}>
-                  {cat}
-                </button>
+                <button key={cat} className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${cat === 'All' ? 'gradient-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground hover:bg-accent'}`}>{cat}</button>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Featured Post */}
         <section className="py-16 bg-background">
           <div className="container mx-auto px-4">
             <div className="reveal-flip max-w-6xl mx-auto">
@@ -67,9 +60,7 @@ export default function Blog() {
                     <div className="absolute top-4 left-4 px-3 py-1 rounded-full gradient-primary text-primary-foreground text-xs font-bold">Featured</div>
                   </div>
                   <div className="p-8 md:p-12 flex flex-col justify-center">
-                    <div className="flex items-center gap-2 mb-4">
-                      <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">{featuredPost.category}</span>
-                    </div>
+                    <div className="flex items-center gap-2 mb-4"><span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">{featuredPost.category}</span></div>
                     <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4 group-hover:text-primary transition-colors">{featuredPost.title}</h2>
                     <p className="text-muted-foreground mb-6 leading-relaxed">{featuredPost.excerpt}</p>
                     <div className="flex items-center gap-4 text-xs text-muted-foreground mb-6">
@@ -77,9 +68,7 @@ export default function Blog() {
                       <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{featuredPost.date}</span>
                       <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{featuredPost.readTime}</span>
                     </div>
-                    <Button variant="outline" className="w-fit group-hover:gradient-primary group-hover:border-0 group-hover:text-primary-foreground transition-all">
-                      Read Article <ArrowRight className="ml-2 w-4 h-4" />
-                    </Button>
+                    <Button variant="outline" className="w-fit group-hover:gradient-primary group-hover:border-0 group-hover:text-primary-foreground transition-all">Read Article <ArrowRight className="ml-2 w-4 h-4" /></Button>
                   </div>
                 </div>
               </div>
@@ -87,7 +76,6 @@ export default function Blog() {
           </div>
         </section>
 
-        {/* Posts Grid */}
         <section className="pb-24 bg-background">
           <div className="container mx-auto px-4">
             <div className="stagger-children grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
@@ -95,9 +83,7 @@ export default function Blog() {
                 <article key={post.title} className="tilt-hover group rounded-2xl overflow-hidden bg-card border border-border shadow-card hover:shadow-elevated transition-all duration-500 cursor-pointer">
                   <div className="relative overflow-hidden h-48">
                     <img src={post.image} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
-                    <div className="absolute top-3 left-3">
-                      <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-background/80 backdrop-blur-sm text-xs font-medium text-foreground"><Tag className="w-3 h-3" />{post.category}</span>
-                    </div>
+                    <div className="absolute top-3 left-3"><span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-background/80 backdrop-blur-sm text-xs font-medium text-foreground"><Tag className="w-3 h-3" />{post.category}</span></div>
                   </div>
                   <div className="p-6">
                     <h3 className="font-display text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">{post.title}</h3>
