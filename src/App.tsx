@@ -32,6 +32,7 @@ import Trainers from "./pages/dashboard/Trainers";
 import Subscriptions from "./pages/dashboard/Subscriptions";
 import WorkoutPlans from "./pages/dashboard/WorkoutPlans";
 import MealPlans from "./pages/dashboard/MealPlans";
+import MealScanner from "./pages/dashboard/MealScanner";
 import FitnessTracker from "./pages/dashboard/FitnessTracker";
 import HealthCare from "./pages/dashboard/HealthCare";
 import MyTrainer from "./pages/dashboard/MyTrainer";
