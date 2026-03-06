@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dumbbell, Eye, EyeOff, MapPin, Navigation, Loader2, ArrowRight, Building2 } from 'lucide-react';
+import { Eye, EyeOff, MapPin, Navigation, Loader2, ArrowRight, Building2 } from 'lucide-react';
+import gymPointLogo from '@/assets/gympoint-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
@@ -108,7 +109,7 @@ export default function Register() {
         </div>
         <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9 }} className="relative z-10 text-center p-12">
           <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="w-24 h-24 rounded-3xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon">
-            <Dumbbell className="w-12 h-12 text-primary-foreground" />
+            <img src={gymPointLogo} alt="GymPoint" className="w-14 h-14 object-contain" />
           </motion.div>
           <h2 className="font-display text-5xl font-bold text-white mb-4">Get Started</h2>
           <p className="text-white/50 text-lg max-w-md">Register your gym and start managing members with AI-powered health plans today.</p>
