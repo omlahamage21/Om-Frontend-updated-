@@ -1,73 +1,68 @@
-# Welcome to your Lovable project
+## GymPoint – AI-Powered Gym Management (Frontend)
 
-## Project info
+GymPoint is an AI-powered gym management platform for modern fitness businesses.  
+This repository contains the **React + Vite + TypeScript** frontend.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+### Tech stack
 
-## How can I edit this code?
+- **Vite** + **React 18** + **TypeScript**
+- **React Router** for routing
+- **@tanstack/react-query** for data fetching
+- **Axios** for API calls
+- **Tailwind CSS** + **shadcn-ui** for styling and components
+- **Vitest** + **Testing Library** for tests
 
-There are several ways of editing your application.
+### Getting started
 
-**Use Lovable**
+#### Prerequisites
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- Node.js (recommended via `nvm`)
+- npm (or another compatible package manager)
 
-Changes made via Lovable will be committed automatically to this repo.
+#### Installation
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
+```bash
 git clone <YOUR_GIT_URL>
+cd gympoint/gympoint
+npm install
+```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+#### Run the dev server
 
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Then open the URL printed in the terminal (usually `http://localhost:5173`).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Environment configuration
 
-**Use GitHub Codespaces**
+The app talks to a backend API via an environment variable:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- `VITE_API_BASE_URL` – base URL of your backend (e.g. `http://localhost:8000`)
 
-## What technologies are used for this project?
+Create a `.env` file next to `package.json`:
 
-This project is built with:
+```bash
+VITE_API_BASE_URL=http://localhost:8000
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Available scripts
 
-## How can I deploy this project?
+- `npm run dev` – start the development server
+- `npm run build` – production build
+- `npm run preview` – preview the built app
+- `npm run test` – run tests
+- `npm run lint` – run ESLint
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+### Project structure (high level)
 
-## Can I connect a custom domain to my Lovable project?
+- `src/App.tsx` – main application routes
+- `src/pages` – public pages and dashboard pages
+- `src/components` – shared components and layouts
+- `src/contexts/AuthContext.tsx` – authentication context and role handling
+- `src/services` – API client and endpoint definitions
 
-Yes, you can!
+### License
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+This project is proprietary to the GymPoint owners unless otherwise specified.
