@@ -19,7 +19,7 @@ export function getApiErrorMessage(
   if (anyErr?.response?.status === 404) return 'Resource not found.';
   if (anyErr?.message) {
     if (anyErr.code === 'ERR_NETWORK' || anyErr.message === 'Network Error')
-      return 'Cannot reach the server. Check that the GymPoint API is running (e.g. backend on port 8000).';
+      return 'Cannot reach the API. For production: set apiBaseUrl in /config.json to your backend URL (e.g. https://your-api.com), or build with VITE_API_BASE_URL. Ensure backend CORS allows this origin.';
     return anyErr.message;
   }
   return fallback;

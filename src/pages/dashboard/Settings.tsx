@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import API_BASE_URL from '@/config/api';
+import { getApiBaseUrl } from '@/config/api';
 import { Shield, User, Server } from 'lucide-react';
 
 export default function SettingsPage() {
@@ -76,7 +76,7 @@ export default function SettingsPage() {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>Backend URL</Label>
-              <Input value={API_BASE_URL} className="bg-background" disabled />
+              <Input value={getApiBaseUrl()} className="bg-background" disabled />
               <p className="text-xs text-muted-foreground">All backend requests use this URL. Set VITE_API_BASE_URL in gympoint/.env only. Restart dev server after change.</p>
             </div>
           </div>

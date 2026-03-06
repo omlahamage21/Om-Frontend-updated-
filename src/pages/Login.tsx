@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import API_BASE_URL from '@/config/api';
+import { getApiBaseUrl } from '@/config/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -142,7 +142,7 @@ export default function Login() {
               type="button"
               variant="outline"
               className="w-full h-12 border-border bg-card hover:bg-muted/50"
-              onClick={() => { window.location.href = `${API_BASE_URL}/auth/google`; }}
+              onClick={() => { window.location.href = `${getApiBaseUrl()}/auth/google`; }}
               disabled={loading}
             >
               <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">

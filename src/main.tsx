@@ -1,5 +1,11 @@
 import { createRoot } from "react-dom/client";
+import { resolveApiBaseUrl } from "@/config/api";
 import App from "./App.tsx";
 import "./index.css";
 
-createRoot(document.getElementById("root")!).render(<App />);
+async function bootstrap() {
+  await resolveApiBaseUrl();
+  createRoot(document.getElementById("root")!).render(<App />);
+}
+
+bootstrap();
