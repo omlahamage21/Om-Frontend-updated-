@@ -81,6 +81,7 @@ const App = () => {
               <Route path="/dashboard/meals" element={<ProtectedRoute allowedRoles={['member']}><MealPlans /></ProtectedRoute>} />
               <Route path="/dashboard/fitness" element={<ProtectedRoute allowedRoles={['member']}><FitnessTracker /></ProtectedRoute>} />
               <Route path="/dashboard/health" element={<ProtectedRoute allowedRoles={['member']}><HealthCare /></ProtectedRoute>} />
+              <Route path="/dashboard/meal-scanner" element={<ProtectedRoute allowedRoles={['member']}><MealScanner /></ProtectedRoute>} />
               <Route path="/dashboard/my-trainer" element={<ProtectedRoute allowedRoles={['member']}><MyTrainer /></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
