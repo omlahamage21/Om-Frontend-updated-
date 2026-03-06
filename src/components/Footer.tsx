@@ -40,8 +40,20 @@ const Footer = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
             </div>
           </div>
         </div>
-        <div className="mt-8 pt-6 border-t border-border text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} GymPoint. All rights reserved.
+        <div className="mt-8 pt-6 border-t border-border text-center text-xs sm:text-sm text-muted-foreground space-y-1">
+          <div>© {new Date().getFullYear()} GymPoint. All rights reserved.</div>
+          <div>
+            Developed and maintained by{' '}
+            <a
+              href="https://www.rudranshdevelopment.com"
+              target="_blank"
+              rel="noreferrer"
+              className="text-primary hover:underline"
+            >
+              Rudransh Infotech Private Limited
+            </a>
+            .
+          </div>
         </div>
       </div>
     </footer>

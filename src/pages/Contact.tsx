@@ -2,9 +2,20 @@ import PublicLayout from '@/components/PublicLayout';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Mail, Phone, MapPin, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Mail, Phone, MapPin, ChevronDown, ChevronUp, Sparkles, Loader2, Send } from 'lucide-react';
 import { useState } from 'react';
+import { ticketService } from '@/services/endpoints';
+import { getApiErrorMessage } from '@/lib/apiError';
+import { toast } from 'sonner';
 
 const faqs = [
   { q: 'What is GymPoint?', a: 'GymPoint is an AI-powered gym management SaaS platform that helps gym owners manage members, generate personalized diet and workout plans, track payments, and grow their business.' },
@@ -17,6 +28,42 @@ const faqs = [
 export default function Contact() {
   const revealRef = useScrollReveal();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    company: '',
+    subject: '',
+    category: 'general' as string,
+    message: '',
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.email.trim() || !form.subject.trim() || !form.message.trim()) {
+      toast.error('Please fill required fields: Name, Email, Subject and Message.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await ticketService.contact({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim() || undefined,
+        company: form.company.trim() || undefined,
+        subject: form.subject.trim(),
+        category: form.category,
+        message: form.message.trim(),
+      });
+      toast.success('Message sent successfully. We will get back to you within 24 hours.');
+      setForm({ name: '', email: '', phone: '', company: '', subject: '', category: 'general', message: '' });
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Failed to send message. Please try again.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <PublicLayout>
@@ -39,15 +86,51 @@ export default function Contact() {
           <div className="container mx-auto px-4">
             <div className="grid lg:grid-cols-2 gap-12 max-w-5xl mx-auto">
               <div className="reveal-left bg-card border border-border rounded-2xl p-8 shadow-card">
-                <h2 className="font-display text-2xl font-bold text-foreground mb-6">Send a Message</h2>
-                <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+                <h2 className="font-display text-2xl font-bold text-foreground mb-2">Send a Message</h2>
+                <p className="text-sm text-muted-foreground mb-6">All fields marked with * are required.</p>
+                <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid sm:grid-cols-2 gap-4">
-                    <Input placeholder="Your Name" className="bg-background" />
-                    <Input placeholder="Phone Number" className="bg-background" />
+                    <div className="space-y-2">
+                      <Label>Full name *</Label>
+                      <Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Your name" required className="bg-background" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Phone</Label>
+                      <Input value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="+91 98765 43210" className="bg-background" />
+                    </div>
                   </div>
-                  <Input placeholder="Email Address" type="email" className="bg-background" />
-                  <Textarea placeholder="Your Message" rows={5} className="bg-background resize-none" />
-                  <Button className="w-full gradient-primary border-0 text-primary-foreground">Send Message</Button>
+                  <div className="space-y-2">
+                    <Label>Email address *</Label>
+                    <Input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="you@example.com" required className="bg-background" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Company / Gym name</Label>
+                    <Input value={form.company} onChange={(e) => setForm((f) => ({ ...f, company: e.target.value }))} placeholder="Optional" className="bg-background" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Subject *</Label>
+                    <Input value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))} placeholder="Brief subject" required className="bg-background" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Category</Label>
+                    <Select value={form.category} onValueChange={(v) => setForm((f) => ({ ...f, category: v }))}>
+                      <SelectTrigger className="bg-background"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="general">General inquiry</SelectItem>
+                        <SelectItem value="sales">Sales & pricing</SelectItem>
+                        <SelectItem value="support">Technical support</SelectItem>
+                        <SelectItem value="partnership">Partnership</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Message *</Label>
+                    <Textarea value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} placeholder="Your message…" rows={5} required className="bg-background resize-none" />
+                  </div>
+                  <Button type="submit" className="w-full gradient-primary border-0 text-primary-foreground" disabled={submitting}>
+                    {submitting ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Sending…</> : <><Send className="w-4 h-4 mr-2" /> Send message</>}
+                  </Button>
                 </form>
               </div>
               <div className="space-y-6">

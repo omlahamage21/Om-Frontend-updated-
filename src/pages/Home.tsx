@@ -1,12 +1,15 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import PublicLayout from '@/components/PublicLayout';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+import { useLoaderComplete } from '@/contexts/LoaderContext';
 import {
   Dumbbell, Brain, Users, CreditCard, BarChart3, Shield,
   ArrowRight, Sparkles, Target, Zap, Star, ChevronRight,
   Play, CheckCircle2, TrendingUp, Heart, Building2, MapPin,
 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
 const features = [
   { icon: Brain, title: 'AI Diet & Workout Plans', description: 'Personalized plans generated using advanced AI based on member stats and goals.', color: 'from-primary to-emerald-400' },
@@ -58,6 +61,16 @@ const clientGyms = [
 
 export default function Home() {
   const revealRef = useScrollReveal();
+  const { isAuthenticated, user } = useAuth();
+  const navigate = useNavigate();
+  const loaderComplete = useLoaderComplete();
+  const [heroAnimate, setHeroAnimate] = useState(false);
+
+  useEffect(() => {
+    if (!loaderComplete) return;
+    const id = requestAnimationFrame(() => setHeroAnimate(true));
+    return () => cancelAnimationFrame(id);
+  }, [loaderComplete]);
 
   return (
     <PublicLayout>
@@ -67,7 +80,7 @@ export default function Home() {
           <div className="absolute inset-0">
             <div className="absolute inset-0 gradient-hero" />
             <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1920&q=80" alt="Modern gym interior" className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity" loading="eager" />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black" />
           </div>
 
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -79,13 +92,13 @@ export default function Home() {
 
           <div className="container mx-auto px-4 py-32 md:py-40 relative z-10">
             <div className="max-w-4xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-medium mb-8" style={{ animation: 'reveal-up 0.8s ease-out 0.2s both' }}>
+              <div className={`inline-flex items-center gap-2 px-5 py-2 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-medium mb-8 transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.2s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
                 <Sparkles className="w-4 h-4" />
                 AI-Powered Gym Management Platform
                 <ChevronRight className="w-3 h-3" />
               </div>
 
-              <h1 className="font-display text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-primary-foreground mb-8 leading-[0.95] tracking-tight" style={{ animation: 'reveal-up 0.8s ease-out 0.4s both' }}>
+              <h1 className={`font-display text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-primary-foreground mb-8 leading-[0.95] tracking-tight transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.4s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
                 Transform Your<br />
                 Gym with{' '}
                 <span className="text-shimmer relative">
@@ -96,28 +109,40 @@ export default function Home() {
                 </span>
               </h1>
 
-              <p className="text-lg md:text-xl text-primary-foreground/60 mb-12 max-w-2xl mx-auto leading-relaxed" style={{ animation: 'reveal-up 0.8s ease-out 0.6s both' }}>
+              <p className={`text-lg md:text-xl text-primary-foreground/60 mb-12 max-w-2xl mx-auto leading-relaxed transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.6s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
                 The all-in-one SaaS platform for gym owners. Manage members, generate AI-powered diet & workout plans, track payments, and grow your fitness business.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center" style={{ animation: 'reveal-up 0.8s ease-out 0.8s both' }}>
-                <Button size="lg" asChild className="gradient-primary border-0 text-primary-foreground text-base px-8 py-6 text-lg rounded-xl shadow-neon hover:scale-105 transition-transform duration-300">
-                  <Link to="/register">Start Free Trial <ArrowRight className="ml-2 w-5 h-5" /></Link>
+              <div className={`flex flex-col sm:flex-row gap-4 justify-center items-center transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.8s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
+                <Button
+                  size="lg"
+                  className="gradient-primary border-0 text-primary-foreground text-base px-8 py-6 text-lg rounded-xl shadow-neon hover:scale-105 transition-transform duration-300"
+                  onClick={() => navigate(isAuthenticated ? '/dashboard' : '/register')}
+                >
+                  {isAuthenticated ? (
+                    <>
+                      Go to Dashboard <ArrowRight className="ml-2 w-5 h-5" />
+                    </>
+                  ) : (
+                    <>
+                      Start Free Trial <ArrowRight className="ml-2 w-5 h-5" />
+                    </>
+                  )}
                 </Button>
                 <Button size="lg" variant="ghost" asChild className="border border-white/20 text-white hover:bg-white/10 hover:text-white text-base px-8 py-6 text-lg rounded-xl backdrop-blur-sm">
                   <Link to="/about" className="flex items-center gap-2"><Play className="w-4 h-4" />Watch Demo</Link>
                 </Button>
               </div>
 
-              <div className="mt-10 md:mt-16 flex flex-wrap justify-center gap-4 md:gap-8 text-primary-foreground/30 text-xs sm:text-sm" style={{ animation: 'reveal-up 0.8s ease-out 1s both' }}>
-                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary/60" />No credit card required</span>
-                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary/60" />14-day free trial</span>
-                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary/60" />Cancel anytime</span>
+              <div className={`mt-10 md:mt-16 flex flex-wrap justify-center gap-4 md:gap-8 text-white text-xs sm:text-sm transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 1s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
+                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-white" />No credit card required</span>
+                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-white" />14-day free trial</span>
+                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-white" />Cancel anytime</span>
               </div>
             </div>
           </div>
 
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-primary-foreground/30" style={{ animation: 'reveal-up 0.8s ease-out 1.2s both' }}>
+          <div className={`absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-primary-foreground/30 transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 1.2s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
             <span className="text-xs tracking-widest uppercase">Scroll</span>
             <div className="w-5 h-8 rounded-full border border-primary-foreground/20 flex justify-center pt-1.5">
               <div className="w-1 h-2 rounded-full bg-primary/60 animate-bounce" />
@@ -128,12 +153,12 @@ export default function Home() {
         {/* ───── STATS BAR ───── */}
         <section className="relative -mt-16 z-20">
           <div className="container mx-auto px-4">
-            <div className="reveal-flip glass-card rounded-2xl p-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="reveal-flip rounded-2xl p-8 grid grid-cols-2 md:grid-cols-4 gap-6 bg-white/90 backdrop-blur-sm border border-white/50 shadow-lg">
               {stats.map((s) => (
                 <div key={s.label} className="text-center">
-                  <s.icon className="w-6 h-6 text-primary mx-auto mb-2" />
+                  <s.icon className="w-6 h-6 text-primary mx-auto mb-2 opacity-90" />
                   <div className="font-display text-3xl md:text-4xl font-bold text-foreground" data-count={s.value.replace(/[^0-9.]/g, '')}>{s.value}</div>
-                  <div className="text-sm text-muted-foreground mt-1">{s.label}</div>
+                  <div className="text-sm text-muted-foreground mt-1 opacity-90">{s.label}</div>
                 </div>
               ))}
             </div>
@@ -188,9 +213,11 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
-                <Button size="lg" asChild className="gradient-primary border-0 text-primary-foreground rounded-xl">
-                  <Link to="/register">Get Started Free <ArrowRight className="ml-2 w-5 h-5" /></Link>
-                </Button>
+                {!isAuthenticated && (
+                  <Button size="lg" asChild className="gradient-primary border-0 text-primary-foreground rounded-xl">
+                    <Link to="/register">Get Started Free <ArrowRight className="ml-2 w-5 h-5" /></Link>
+                  </Button>
+                )}
               </div>
               <div className="reveal-right relative">
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl magnetic-hover">
@@ -439,8 +466,20 @@ export default function Home() {
               </h2>
               <p className="text-muted-foreground text-lg max-w-xl mx-auto mb-10">Join hundreds of gym owners already using GymPoint to grow their business with AI. Start your free trial today — no credit card required.</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg" asChild className="gradient-primary border-0 text-primary-foreground text-lg px-10 py-6 rounded-xl shadow-neon hover:scale-105 transition-transform duration-300">
-                  <Link to="/register">Start Free Trial <ArrowRight className="ml-2 w-5 h-5" /></Link>
+                <Button
+                  size="lg"
+                  className="gradient-primary border-0 text-primary-foreground text-lg px-10 py-6 rounded-xl shadow-neon hover:scale-105 transition-transform duration-300"
+                  onClick={() => navigate(isAuthenticated ? '/dashboard' : '/register')}
+                >
+                  {isAuthenticated ? (
+                    <>
+                      Go to Dashboard <ArrowRight className="ml-2 w-5 h-5" />
+                    </>
+                  ) : (
+                    <>
+                      Start Free Trial <ArrowRight className="ml-2 w-5 h-5" />
+                    </>
+                  )}
                 </Button>
                 <Button size="lg" variant="outline" asChild className="text-lg px-10 py-6 rounded-xl">
                   <Link to="/contact">Talk to Sales</Link>

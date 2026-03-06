@@ -14,29 +14,79 @@ export interface RegisterPayload {
 }
 
 export interface User {
-  id: number;
+  id: number | string;
   name: string;
   email: string;
   role: 'master_admin' | 'gym_admin' | 'trainer' | 'member';
-  gym_id?: number;
+  gym_id?: number | string;
+  onboarding_completed?: boolean;
 }
 
 export const authService = {
   login: (data: LoginPayload) => api.post('/login', data),
   register: (data: RegisterPayload) => api.post('/register', data),
-  getProfile: () => api.get('/profile'),
+  getProfile: () => api.get<User>('/profile'),
+  completeOnboarding: (data: { role: string; gym_name?: string; gym_location?: string }) =>
+    api.patch<{ user: User }>('/auth/onboarding', data),
 };
 
+export const profileService = {
+  updateProfile: (data: { name: string }) => api.patch<User>('/profile', data),
+  changePassword: (data: { current_password: string; new_password: string }) =>
+    api.post<{ detail: string }>('/profile/change-password', data),
+};
+
+export const authExtraService = {
+  verifyEmail: (data: { email: string; code: string }) => api.post('/verify-email', data),
+  resendVerification: (data: { email: string }) => api.post<{ detail: string; retry_after_seconds?: number }>('/resend-verification', data),
+  forgotPassword: (data: { email: string }) => api.post('/forgot-password', data),
+  resetPassword: (data: { email: string; code: string; new_password: string }) =>
+    api.post('/reset-password', data),
+};
+
+export interface Gym {
+  id: string;
+  name: string;
+  address?: string | null;
+  plan?: string;
+  status?: string;
+  subscription_expiry?: string | null;
+  created_at?: string;
+  member_count?: number;
+}
+
 export const gymService = {
-  create: (data: any) => api.post('/gym/create', data),
-  getDashboard: () => api.get('/gym/dashboard'),
+  create: (data: { name: string; address?: string; plan?: string; status?: string; subscription_expiry?: string }) =>
+    api.post<Gym>('/gym/create', data),
+  list: () => api.get<Gym[]>('/gym/list'),
+  update: (id: string, data: Partial<{ name: string; address: string; plan: string; status: string; subscription_expiry: string }>) =>
+    api.put<Gym>(`/gym/${id}`, data),
+  delete: (id: string) => api.delete(`/gym/${id}`),
+  getDashboard: () => api.get<{ total_members: number; total_gyms: number; total_payments: number; active_memberships: number }>('/gym/dashboard'),
+};
+
+export interface PlatformUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  gym_id?: string | null;
+  gym_name?: string | null;
+  is_active?: boolean;
+}
+
+export const userService = {
+  list: (params?: { role?: string; gym_id?: string }) =>
+    api.get<PlatformUser[]>('/users/list', { params }),
+  update: (id: string, data: Partial<{ role: string; gym_id: string | null; is_active: boolean }>) =>
+    api.put<PlatformUser>(`/users/${id}`, data),
 };
 
 export const memberService = {
-  add: (data: any) => api.post('/members/add', data),
+  add: (data: { name: string; email?: string; phone?: string }) => api.post('/members/add', data),
   list: () => api.get('/members/list'),
-  update: (id: number, data: any) => api.put(`/members/update/${id}`, data),
-  delete: (id: number) => api.delete(`/members/delete/${id}`),
+  update: (id: number | string, data: Partial<{ name: string; email: string; phone: string; status: string }>) => api.put(`/members/update/${id}`, data),
+  delete: (id: number | string) => api.delete(`/members/delete/${id}`),
 };
 
 export const membershipService = {
@@ -50,11 +100,77 @@ export const paymentService = {
 };
 
 export const aiService = {
-  generatePlan: (data: any) => api.post('/ai/generate-plan', data),
-  getMemberPlan: (id: number) => api.get(`/ai/member-plan/${id}`),
+  generatePlan: (data: { member_id: string; goal?: string; preferences?: string }) => api.post('/ai/generate-plan', data),
+  getMemberPlan: (id: number | string) => api.get(`/ai/member-plan/${id}`),
 };
 
 export const inquiryService = {
   add: (data: any) => api.post('/inquiry/add', data),
   list: () => api.get('/inquiry/list'),
+};
+
+export interface PricingPlan {
+  id: string;
+  name: string;
+  price_display: string;
+  period_label: string;
+  annual_display: string | null;
+  annual_display_alt?: string | null;
+  description: string;
+  features: string[];
+  cta_label?: string | null;
+  is_featured?: boolean;
+  sort_order?: number;
+  /** Amount in paise (₹1 = 100 paise) for Razorpay. Omit for "Talk to sales" plans. */
+  amount_paise?: number | null;
+}
+
+export const pricingService = {
+  getPublic: () => api.get<PricingPlan[]>('/plans/public'),
+  list: () => api.get<PricingPlan[]>('/plans'),
+  create: (data: Omit<PricingPlan, 'id'> & { name: string; price_display: string; description: string; features: string[] }) =>
+    api.post<PricingPlan>('/plans', data),
+  update: (id: string, data: Partial<Omit<PricingPlan, 'id'>>) => api.put<PricingPlan>(`/plans/${id}`, data),
+  delete: (id: string) => api.delete(`/plans/${id}`),
+};
+
+export interface RazorpayOrderResponse {
+  order_id: string;
+  amount: number;
+  currency: string;
+  key_id: string;
+}
+
+export const razorpayService = {
+  createOrder: (data: { plan_id?: string; amount_paise?: number; currency?: string }) =>
+    api.post<RazorpayOrderResponse>('/razorpay/create-order', data),
+  verify: (data: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string; plan_id?: string }) =>
+    api.post<{ detail: string; order_id: string; payment_id: string; amount: number; plan_id: string | null }>('/razorpay/verify', data),
+};
+
+export interface Ticket {
+  id: string;
+  subject: string;
+  category: string;
+  message: string;
+  email: string;
+  name?: string | null;
+  phone?: string | null;
+  user_id?: string | null;
+  status: string;
+  admin_notes?: string | null;
+  solved_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const ticketService = {
+  create: (data: { subject: string; category?: string; message: string; email: string; name?: string; phone?: string }) =>
+    api.post<Ticket>('/tickets', data),
+  contact: (data: { name: string; email: string; phone?: string; company?: string; subject: string; category?: string; message: string }) =>
+    api.post<{ detail: string }>('/tickets/contact', data),
+  list: () => api.get<Ticket[]>('/tickets'),
+  get: (id: string) => api.get<Ticket>(`/tickets/${id}`),
+  update: (id: string, data: { status?: string; admin_notes?: string }) =>
+    api.patch<Ticket>(`/tickets/${id}`, data),
 };

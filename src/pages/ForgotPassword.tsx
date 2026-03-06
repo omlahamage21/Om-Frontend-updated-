@@ -6,6 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Dumbbell, ArrowLeft, Mail, CheckCircle2, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
+import { authExtraService } from '@/services/endpoints';
+import { getApiErrorMessage } from '@/lib/apiError';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -16,10 +18,19 @@ export default function ForgotPassword() {
     e.preventDefault();
     if (!email) return;
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1500));
-    setLoading(false);
-    setSent(true);
-    toast.success('Reset link sent!', { description: `We've sent a password reset link to ${email}` });
+    try {
+      await authExtraService.forgotPassword({ email });
+      setSent(true);
+      toast.success('Reset code sent', {
+        description: `If an account exists for ${email}, we have emailed a 6-digit reset code.`,
+      });
+    } catch (err) {
+      toast.error('Request failed', {
+        description: getApiErrorMessage(err, 'Please try again in a moment.'),
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -55,7 +66,9 @@ export default function ForgotPassword() {
                   <ArrowLeft className="w-4 h-4" /> Back to Sign In
                 </Link>
                 <h1 className="font-display text-3xl font-bold text-foreground mb-2">Forgot Password?</h1>
-                <p className="text-muted-foreground mb-8">Enter your email and we'll send you a reset link.</p>
+                <p className="text-muted-foreground mb-8">
+                  Enter your email and we'll send you a 6-digit code to reset your password.
+                </p>
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="space-y-2">
                     <Label htmlFor="email">Email Address</Label>
@@ -64,8 +77,8 @@ export default function ForgotPassword() {
                       <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="bg-card pl-10" />
                     </div>
                   </div>
-                  <Button type="submit" className="w-full gradient-primary border-0 text-primary-foreground" disabled={loading}>
-                    {loading ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Sending...</span> : 'Send Reset Link'}
+                <Button type="submit" className="w-full gradient-primary border-0 text-primary-foreground" disabled={loading}>
+                  {loading ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Sending...</span> : 'Send Reset Code'}
                   </Button>
                 </form>
               </motion.div>
@@ -75,9 +88,18 @@ export default function ForgotPassword() {
                   <CheckCircle2 className="w-10 h-10 text-primary" />
                 </motion.div>
                 <h2 className="font-display text-2xl font-bold text-foreground mb-3">Check Your Email</h2>
-                <p className="text-muted-foreground mb-2">We've sent a password reset link to:</p>
+                <p className="text-muted-foreground mb-2">
+                  We've sent a password reset code to:
+                </p>
                 <p className="text-foreground font-semibold mb-8">{email}</p>
-                <Button variant="outline" asChild><Link to="/login">Back to Sign In</Link></Button>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Button variant="outline" asChild>
+                    <Link to="/login">Back to Sign In</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link to={`/reset-password?email=${encodeURIComponent(email)}`}>Enter Reset Code</Link>
+                  </Button>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

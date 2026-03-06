@@ -1,9 +1,10 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import gymPointLogo from '@/assets/gympoint-logo.png';
+import { useAuth } from '@/contexts/AuthContext';
 
 const navLinks = [
   { label: 'Home', path: '/' },
@@ -16,6 +17,8 @@ const navLinks = [
 const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>((props, ref) => {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuth();
 
   return (
     <nav
@@ -53,16 +56,39 @@ const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
         </div>
 
         <div className="hidden md:flex items-center gap-3">
-          <Button
-            variant="ghost"
-            asChild
-            className="text-foreground hover:text-primary"
-          >
-            <Link to="/login">Log In</Link>
-          </Button>
-          <Button asChild className="gradient-primary border-0 text-primary-foreground shadow-lg hover:shadow-neon transition-shadow duration-300">
-            <Link to="/register">Get Started</Link>
-          </Button>
+          {isAuthenticated ? (
+            <>
+              <Button
+                variant="ghost"
+                onClick={() => navigate('/dashboard')}
+                className="text-foreground hover:text-primary"
+              >
+                Dashboard
+              </Button>
+              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-muted border border-border text-xs">
+                <div className="w-6 h-6 rounded-full gradient-primary flex items-center justify-center text-primary-foreground text-[11px] font-bold">
+                  {user?.name?.charAt(0) || 'U'}
+                </div>
+                <div className="flex flex-col leading-tight">
+                  <span className="font-medium text-foreground">{user?.name || 'Profile'}</span>
+                  <span className="text-[10px] text-muted-foreground capitalize">{user?.role?.replace('_', ' ')}</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="ghost"
+                asChild
+                className="text-foreground hover:text-primary"
+              >
+                <Link to="/login">Log In</Link>
+              </Button>
+              <Button asChild className="gradient-primary border-0 text-primary-foreground shadow-lg hover:shadow-neon transition-shadow duration-300">
+                <Link to="/register">Get Started</Link>
+              </Button>
+            </>
+          )}
         </div>
 
         {/* Mobile toggle */}
@@ -116,12 +142,26 @@ const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
                 ))}
               </div>
               <div className="px-6 pb-8 flex flex-col gap-2">
-                <Button variant="outline" asChild className="w-full">
-                  <Link to="/login" onClick={() => setOpen(false)}>Log In</Link>
-                </Button>
-                <Button asChild className="w-full gradient-primary border-0 text-primary-foreground">
-                  <Link to="/register" onClick={() => setOpen(false)}>Get Started</Link>
-                </Button>
+                {isAuthenticated ? (
+                  <Button
+                    className="w-full gradient-primary border-0 text-primary-foreground"
+                    onClick={() => {
+                      setOpen(false);
+                      navigate('/dashboard');
+                    }}
+                  >
+                    Open Dashboard
+                  </Button>
+                ) : (
+                  <>
+                    <Button variant="outline" asChild className="w-full">
+                      <Link to="/login" onClick={() => setOpen(false)}>Log In</Link>
+                    </Button>
+                    <Button asChild className="w-full gradient-primary border-0 text-primary-foreground">
+                      <Link to="/register" onClick={() => setOpen(false)}>Get Started</Link>
+                    </Button>
+                  </>
+                )}
               </div>
             </motion.div>
           </>

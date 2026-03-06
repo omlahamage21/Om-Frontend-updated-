@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Eye, EyeOff, MapPin, Navigation, Loader2, ArrowRight, Building2 } from 'lucide-react';
 import gymPointLogo from '@/assets/gympoint-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
+import { authService } from '@/services/endpoints';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 
@@ -35,18 +37,30 @@ export default function Register() {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
-  const { login } = useAuth();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isAuthenticated) navigate('/dashboard', { replace: true });
+  }, [isAuthenticated, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const gymId = form.role === 'gym_admin' ? undefined : Number(form.gym_id) || 1;
-      const demoUser = { id: 1, name: form.name, email: form.email, role: form.role as any, gym_id: gymId };
-      login('demo_token', demoUser);
-      toast.success('Account Created!', { description: 'Connect your backend for real registration.' });
-      navigate('/dashboard');
+      await authService.register({
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        role: form.role,
+        gym_name: form.role === 'gym_admin' ? (form.gym_name || undefined) : undefined,
+      });
+      toast.success('Account created', {
+        description: 'We have sent a 6-digit verification code to your email.',
+      });
+      navigate(`/verify-email?email=${encodeURIComponent(form.email)}`);
+    } catch (err: unknown) {
+      toast.error('Registration failed', { description: getApiErrorMessage(err, 'Registration failed. Please try again.') });
     } finally {
       setLoading(false);
     }
@@ -138,11 +152,12 @@ export default function Register() {
             <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
               <Label>Password</Label>
               <div className="relative">
-                <Input type={showPw ? 'text' : 'password'} placeholder="••••••••" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required className="bg-card pr-10" />
+                <Input type={showPw ? 'text' : 'password'} placeholder="••••••••" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={6} className="bg-card pr-10" />
                 <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
                   {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              <p className="text-xs text-muted-foreground">At least 6 characters</p>
             </motion.div>
             <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
               <Label>Role</Label>

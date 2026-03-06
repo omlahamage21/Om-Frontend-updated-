@@ -1,84 +1,76 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import StatCard from '@/components/StatCard';
 import { useAuth } from '@/contexts/AuthContext';
+import { gymService, userService } from '@/services/endpoints';
+import type { Gym } from '@/services/endpoints';
 import {
-  Users, CreditCard, Receipt, TrendingUp, Building2, Brain,
-  MessageSquare, Dumbbell, Heart, Activity, Apple, GraduationCap, Crown,
+  Users, CreditCard, Receipt, Building2, Crown, Loader2, ArrowRight,
 } from 'lucide-react';
-
-const masterAdminStats = [
-  { title: 'Total Gyms', value: 42, icon: <Building2 className="w-5 h-5" />, change: '+5 this month', positive: true },
-  { title: 'Total Members', value: '3,250', icon: <Users className="w-5 h-5" />, change: '+180 this month', positive: true },
-  { title: 'Platform Revenue', value: '₹12,50,000', icon: <Receipt className="w-5 h-5" />, change: '+22% growth', positive: true },
-  { title: 'Active Subscriptions', value: 38, icon: <Crown className="w-5 h-5" />, change: '90% retention', positive: true },
-  { title: 'Active Trainers', value: 156, icon: <GraduationCap className="w-5 h-5" />, change: '+12 this month', positive: true },
-  { title: 'AI Plans Generated', value: '1,240', icon: <Brain className="w-5 h-5" />, change: '+89 this week', positive: true },
-];
-
-const gymAdminStats = [
-  { title: 'Total Members', value: 248, icon: <Users className="w-5 h-5" />, change: '+12 this month', positive: true },
-  { title: 'Active Memberships', value: 195, icon: <CreditCard className="w-5 h-5" />, change: '78% active', positive: true },
-  { title: 'Revenue (Month)', value: '₹2,45,000', icon: <Receipt className="w-5 h-5" />, change: '+18% vs last month', positive: true },
-  { title: 'Active Trainers', value: 8, icon: <GraduationCap className="w-5 h-5" />, change: 'All slots filled', positive: true },
-  { title: 'AI Plans Generated', value: 67, icon: <Brain className="w-5 h-5" />, change: '+8 this week', positive: true },
-  { title: 'Pending Inquiries', value: 12, icon: <MessageSquare className="w-5 h-5" />, change: '3 follow-ups today', positive: false },
-];
-
-const trainerStats = [
-  { title: 'Assigned Clients', value: 25, icon: <Users className="w-5 h-5" />, change: '+3 this week', positive: true },
-  { title: 'Sessions Today', value: 4, icon: <Dumbbell className="w-5 h-5" />, change: '2 completed', positive: true },
-  { title: 'AI Plans Created', value: 18, icon: <Brain className="w-5 h-5" />, change: '+5 this week', positive: true },
-  { title: 'Client Rating', value: '4.9 ★', icon: <TrendingUp className="w-5 h-5" />, change: '124 reviews', positive: true },
-];
-
-const memberStats = [
-  { title: 'Workouts This Week', value: '4/6', icon: <Dumbbell className="w-5 h-5" />, change: '67% complete', positive: true },
-  { title: 'Calories Burned', value: '1,890', icon: <Activity className="w-5 h-5" />, change: 'kcal this week', positive: true },
-  { title: 'Meal Plan Adherence', value: '85%', icon: <Apple className="w-5 h-5" />, change: '+5% vs last week', positive: true },
-  { title: 'Health Score', value: 82, icon: <Heart className="w-5 h-5" />, change: 'Good condition', positive: true },
-];
 
 const recentActivity: Record<string, Array<{ text: string; time: string }>> = {
   master_admin: [
-    { text: 'New gym "Alpha Gym Hyderabad" registered', time: '1 hour ago' },
-    { text: 'FitZone Mumbai renewed Enterprise plan', time: '3 hours ago' },
-    { text: 'Iron Gym Pune subscription expiring in 7 days', time: '5 hours ago' },
-    { text: 'Platform processed ₹2,80,000 in payments today', time: '8 hours ago' },
+    { text: 'Manage all gyms, users and subscriptions from the sidebar', time: '' },
   ],
   gym_admin: [
-    { text: 'New member Priya Patel registered', time: '2 hours ago' },
-    { text: 'AI plan generated for Amit Singh', time: '4 hours ago' },
-    { text: 'Payment received — ₹3,500 from Raj Kumar', time: '6 hours ago' },
-    { text: 'Trainer Rajesh added 3 new workout plans', time: '1 day ago' },
+    { text: 'Members, payments and inquiries use the API', time: 'Just now' },
+    { text: 'Add members and track revenue from the dashboard', time: '' },
   ],
   trainer: [
-    { text: 'Completed session with Rahul Sharma', time: '1 hour ago' },
-    { text: 'Generated AI plan for Neha Gupta', time: '3 hours ago' },
-    { text: 'Priya Patel reached personal best on squat', time: '1 day ago' },
-    { text: 'New client Vikram Rao assigned to you', time: '2 days ago' },
+    { text: 'View assigned members and generate AI plans', time: 'Just now' },
   ],
   member: [
-    { text: 'Completed Push Day workout', time: '2 hours ago' },
-    { text: 'Logged breakfast — 480 kcal', time: '5 hours ago' },
-    { text: 'Trainer Rajesh left a note for you', time: '1 day ago' },
-    { text: 'Weekly health score updated to 82', time: '2 days ago' },
+    { text: 'Access workouts, meals and health tools', time: 'Just now' },
   ],
 };
 
 export default function DashboardOverview() {
   const { user } = useAuth();
   const role = user?.role || 'member';
+  const [stats, setStats] = useState<{ total_members: number; total_gyms: number; total_payments: number; active_memberships: number } | null>(null);
+  const [recentGyms, setRecentGyms] = useState<Gym[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const statsMap: Record<string, typeof masterAdminStats> = {
-    master_admin: masterAdminStats,
-    gym_admin: gymAdminStats,
-    trainer: trainerStats,
-    member: memberStats,
-  };
+  useEffect(() => {
+    gymService
+      .getDashboard()
+      .then((res) => {
+        setStats(res.data);
+        setError(null);
+      })
+      .catch(() => setError('Could not load dashboard'))
+      .finally(() => setLoading(false));
+  }, []);
 
-  const stats = statsMap[role] || memberStats;
+  useEffect(() => {
+    if (role !== 'master_admin') return;
+    gymService.list().then((res) => setRecentGyms(res.data.slice(0, 5))).catch(() => {});
+  }, [role]);
+
+  const formatCurrency = (n: number) =>
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+
+  const cards =
+    role === 'master_admin'
+      ? [
+          { title: 'Total Gyms', value: stats?.total_gyms ?? '—', icon: <Building2 className="w-5 h-5" />, change: 'From API', positive: true },
+          { title: 'Total Members', value: stats?.total_members ?? '—', icon: <Users className="w-5 h-5" />, change: 'From API', positive: true },
+          { title: 'Platform Revenue', value: stats != null ? formatCurrency(stats.total_payments) : '—', icon: <Receipt className="w-5 h-5" />, change: 'From API', positive: true },
+          { title: 'Active Memberships', value: stats?.active_memberships ?? '—', icon: <Crown className="w-5 h-5" />, change: 'From API', positive: true },
+        ]
+      : role === 'gym_admin' || role === 'trainer'
+        ? [
+            { title: 'Total Members', value: stats?.total_members ?? '—', icon: <Users className="w-5 h-5" />, change: 'From API', positive: true },
+            { title: 'Active Memberships', value: stats?.active_memberships ?? '—', icon: <CreditCard className="w-5 h-5" />, change: 'From API', positive: true },
+            { title: 'Revenue', value: stats != null ? formatCurrency(stats.total_payments) : '—', icon: <Receipt className="w-5 h-5" />, change: 'From API', positive: true },
+          ]
+        : [
+            { title: 'Your gym stats', value: '—', icon: <Users className="w-5 h-5" />, change: 'Use sidebar for workouts & meals', positive: true },
+          ];
+
   const activity = recentActivity[role] || recentActivity.member;
-
   const greeting: Record<string, string> = {
     master_admin: 'platform',
     gym_admin: 'gym',
@@ -95,24 +87,62 @@ export default function DashboardOverview() {
         <p className="text-muted-foreground">Here's what's happening with your {greeting[role]} today.</p>
       </div>
 
+      {loading && (
+        <div className="flex items-center gap-2 text-muted-foreground mb-4">
+          <Loader2 className="w-4 h-4 animate-spin" /> Loading dashboard…
+        </div>
+      )}
+      {error && (
+        <p className="text-destructive text-sm mb-4">{error}</p>
+      )}
+
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {stats.map((stat, i) => (
+        {cards.map((stat, i) => (
           <div key={stat.title} style={{ animationDelay: `${i * 0.1}s` }}>
             <StatCard {...stat} />
           </div>
         ))}
       </div>
 
-      <div className="mt-8 bg-card border border-border rounded-xl p-6 shadow-card">
-        <h3 className="font-display text-lg font-semibold text-foreground mb-4">Recent Activity</h3>
-        <div className="space-y-3">
-          {activity.map((a, i) => (
-            <div key={i} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-              <p className="text-sm text-foreground">{a.text}</p>
-              <span className="text-xs text-muted-foreground whitespace-nowrap ml-4">{a.time}</span>
-            </div>
-          ))}
+      <div className="mt-8 grid lg:grid-cols-2 gap-6">
+        <div className="bg-card border border-border rounded-xl p-6 shadow-card">
+          <h3 className="font-display text-lg font-semibold text-foreground mb-4">Recent Activity</h3>
+          <div className="space-y-3">
+            {activity.map((a, i) => (
+              <div key={i} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                <p className="text-sm text-foreground">{a.text}</p>
+                {a.time && <span className="text-xs text-muted-foreground whitespace-nowrap ml-4">{a.time}</span>}
+              </div>
+            ))}
+          </div>
         </div>
+        {role === 'master_admin' && (
+          <div className="bg-card border border-border rounded-xl p-6 shadow-card">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display text-lg font-semibold text-foreground">Recent Gyms</h3>
+              <Link
+                to="/dashboard/gyms"
+                className="text-sm font-medium text-primary hover:underline flex items-center gap-1"
+              >
+                View all <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            {recentGyms.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No gyms yet. Add one from Gyms.</p>
+            ) : (
+              <ul className="space-y-2">
+                {recentGyms.map((g) => (
+                  <li key={g.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                    <span className="text-sm font-medium text-foreground flex items-center gap-2">
+                      <Building2 className="w-4 h-4 text-primary" /> {g.name}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{g.member_count ?? 0} members</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );

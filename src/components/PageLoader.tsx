@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Dumbbell } from 'lucide-react';
+import gymPointLogo from '@/assets/gympoint-logo.png';
 
 export default function PageLoader({ onComplete }: { onComplete: () => void }) {
   const [progress, setProgress] = useState(0);
@@ -34,17 +34,17 @@ export default function PageLoader({ onComplete }: { onComplete: () => void }) {
         {/* Logo with pulse ring */}
         <div className="relative mb-8">
           <div className="absolute inset-0 rounded-2xl bg-primary/20" style={{ animation: 'pulse-ring 1.5s ease-out infinite' }} />
-          <div className="w-20 h-20 rounded-2xl gradient-primary flex items-center justify-center shadow-neon">
-            <Dumbbell className="w-10 h-10 text-primary-foreground" />
+          <div className="w-24 h-24 rounded-2xl gradient-primary flex items-center justify-center shadow-neon p-3">
+            <img src={gymPointLogo} alt="GymPoint" className="w-full h-full object-contain" />
           </div>
         </div>
 
         {/* Brand name */}
         <h1 className="font-display text-3xl font-bold text-primary-foreground mb-2 tracking-tight">
-          Fit<span className="text-gradient-neon">Genius</span>
+          Gym<span className="text-gradient-neon">Point</span>
         </h1>
         <p className="text-sm text-primary-foreground/50 mb-8 tracking-widest uppercase">
-          AI-Powered Fitness
+          AI-Powered Gym Management
         </p>
 
         {/* Circular spinner */}
@@ -58,7 +58,7 @@ export default function PageLoader({ onComplete }: { onComplete: () => void }) {
         </div>
 
         <p className="text-xs text-primary-foreground/40 mt-4 font-mono">
-          {progress < 100 ? 'Loading experience...' : 'Ready!'}
+          {progress < 100 ? 'Loading GymPoint...' : 'Ready!'}
         </p>
       </div>
     </div>
