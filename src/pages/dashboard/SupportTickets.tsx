@@ -111,9 +111,10 @@ export default function SupportTickets() {
 
   return (
     <DashboardLayout>
+      <div className="w-full max-w-full min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h2 className="font-display text-2xl font-bold text-foreground">Support Tickets</h2>
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground truncate">Support Tickets</h2>
           <p className="text-muted-foreground text-sm">View and manage support requests. Verify and mark as solved.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -145,8 +146,8 @@ export default function SupportTickets() {
       {loading ? (
         <div className="flex items-center gap-2 text-muted-foreground py-8"><Loader2 className="w-5 h-5 animate-spin" /> Loading…</div>
       ) : (
-        <div className="bg-card border border-border rounded-xl shadow-card overflow-x-auto">
-          <Table>
+        <div className="bg-card border border-border rounded-xl shadow-card overflow-x-auto max-w-full">
+          <Table className="min-w-[640px]">
             <TableHeader>
               <TableRow>
                 <TableHead>Subject</TableHead>
@@ -249,6 +250,7 @@ export default function SupportTickets() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </DashboardLayout>
   );
 }

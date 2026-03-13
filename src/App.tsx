@@ -49,6 +49,7 @@ import Profile from "./pages/dashboard/Profile";
 import PlansManage from "./pages/dashboard/PlansManage";
 import AuditLog from "./pages/dashboard/AuditLog";
 import Notifications from "./pages/dashboard/Notifications";
+import Testimonials from "./pages/dashboard/Testimonials";
 
 
 const queryClient = new QueryClient();
@@ -101,6 +102,7 @@ const App = () => {
               <Route path="/dashboard/support-tickets" element={<ProtectedRoute allowedRoles={['master_admin']}><SupportTickets /></ProtectedRoute>} />
               <Route path="/dashboard/audit-log" element={<ProtectedRoute allowedRoles={['master_admin']}><AuditLog /></ProtectedRoute>} />
               <Route path="/dashboard/notifications" element={<ProtectedRoute allowedRoles={['master_admin']}><Notifications /></ProtectedRoute>} />
+              <Route path="/dashboard/testimonials" element={<ProtectedRoute allowedRoles={['master_admin']}><Testimonials /></ProtectedRoute>} />
               <Route path="/dashboard/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/dashboard/settings" element={<ProtectedRoute allowedRoles={['master_admin', 'gym_admin']}><SettingsPage /></ProtectedRoute>} />
 

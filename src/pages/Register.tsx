@@ -1,39 +1,54 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Eye, EyeOff, MapPin, Navigation, Loader2, ArrowRight, Building2 } from 'lucide-react';
+import { Eye, EyeOff, MapPin, Navigation, Loader2, ArrowRight, Building2, CheckCircle, XCircle, Lock } from 'lucide-react';
 import gymPointLogo from '@/assets/gympoint-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
-import { authService } from '@/services/endpoints';
+import { authService, gymService } from '@/services/endpoints';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 
-const registeredGyms = [
-  { id: 1, name: 'FitZone Mumbai' },
-  { id: 2, name: 'PowerHouse Delhi' },
-  { id: 3, name: 'Iron Gym Pune' },
-  { id: 4, name: 'Flex Fitness Bangalore' },
-  { id: 5, name: 'Alpha Gym Hyderabad' },
-  { id: 6, name: 'Titan Fitness Chennai' },
-  { id: 7, name: 'Beast Mode Jaipur' },
-  { id: 8, name: 'CrossFit Ahmedabad' },
-  { id: 9, name: 'MuscleMania Kolkata' },
-  { id: 10, name: 'FitLife Lucknow' },
-];
+const PASSWORD_MIN_LENGTH = 8;
+const EMAIL_DEBOUNCE_MS = 500;
+
+type EmailCheckStatus = 'idle' | 'checking' | 'available' | 'taken';
+
+function getPasswordChecks(password: string) {
+  return {
+    length: password.length >= PASSWORD_MIN_LENGTH,
+    uppercase: /[A-Z]/.test(password),
+    lowercase: /[a-z]/.test(password),
+    number: /\d/.test(password),
+    special: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password),
+  };
+}
+function getPasswordStrength(password: string): number {
+  if (!password) return 0;
+  const c = getPasswordChecks(password);
+  return [c.length, c.uppercase, c.lowercase, c.number, c.special].filter(Boolean).length;
+}
+function isPasswordValid(password: string): boolean {
+  const c = getPasswordChecks(password);
+  return c.length && c.uppercase && c.lowercase && c.number && c.special;
+}
 
 export default function Register() {
   const [form, setForm] = useState({
-    name: '', email: '', password: '', role: 'gym_admin',
+    name: '', email: '', password: '', role: 'gym_admin' as 'gym_admin' | 'trainer' | 'member',
     gym_name: '', gym_location: '', gym_id: '',
     lat: 0, lng: 0,
   });
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [emailCheckStatus, setEmailCheckStatus] = useState<EmailCheckStatus>('idle');
+  const [gymsList, setGymsList] = useState<{ id: string; name: string }[]>([]);
+  const [gymsLoading, setGymsLoading] = useState(false);
+  const emailCheckRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
@@ -44,16 +59,74 @@ export default function Register() {
     if (isAuthenticated) navigate('/dashboard', { replace: true });
   }, [isAuthenticated, navigate]);
 
+  const checkEmailAvailability = useCallback(async (email: string) => {
+    const trimmed = email.trim().toLowerCase();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailCheckStatus('idle');
+      return;
+    }
+    setEmailCheckStatus('checking');
+    try {
+      const { data } = await authService.checkEmail(trimmed);
+      setEmailCheckStatus(data.available ? 'available' : 'taken');
+      if (!data.available) {
+        toast.error('Email already registered', {
+          description: 'This email is already in use. Sign in or use a different email.',
+          icon: <XCircle className="w-4 h-4 text-destructive" />,
+        });
+      }
+    } catch {
+      setEmailCheckStatus('idle');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (emailCheckRef.current) clearTimeout(emailCheckRef.current);
+    setEmailCheckStatus('idle');
+    const email = form.email.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+    emailCheckRef.current = setTimeout(() => checkEmailAvailability(email), EMAIL_DEBOUNCE_MS);
+    return () => {
+      if (emailCheckRef.current) clearTimeout(emailCheckRef.current);
+    };
+  }, [form.email, checkEmailAvailability]);
+
+  const showGymDropdown = form.role === 'trainer' || form.role === 'member';
+
+  useEffect(() => {
+    if (!showGymDropdown) return;
+    setGymsLoading(true);
+    gymService
+      .listPublic()
+      .then((res) => setGymsList(Array.isArray(res.data) ? res.data : []))
+      .catch(() => setGymsList([]))
+      .finally(() => setGymsLoading(false));
+  }, [showGymDropdown]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (emailCheckStatus === 'taken') {
+      toast.error('Please use a different email', { description: 'This email is already registered.' });
+      return;
+    }
+    if (!isPasswordValid(form.password)) {
+      toast.error('Use a stronger password', { description: 'Password must meet all requirements below.' });
+      return;
+    }
+    if (showGymDropdown && !form.gym_id) {
+      toast.error('Select your gym', { description: 'Please choose the gym you are associated with.' });
+      return;
+    }
     setLoading(true);
     try {
       await authService.register({
         name: form.name,
-        email: form.email,
+        email: form.email.trim(),
         password: form.password,
         role: form.role,
         gym_name: form.role === 'gym_admin' ? (form.gym_name || undefined) : undefined,
+        gym_location: form.role === 'gym_admin' ? (form.gym_location?.trim() || undefined) : undefined,
+        gym_id: showGymDropdown && form.gym_id ? form.gym_id : undefined,
       });
       toast.success('Account created', {
         description: 'We have sent a 6-digit verification code to your email.',
@@ -111,7 +184,8 @@ export default function Register() {
     );
   };
 
-  const showGymDropdown = form.role === 'trainer' || form.role === 'member';
+  const pwChecks = getPasswordChecks(form.password);
+  const strength = getPasswordStrength(form.password);
 
   return (
     <div className="min-h-screen flex overflow-hidden">
@@ -145,23 +219,85 @@ export default function Register() {
               <Label>Full Name</Label>
               <Input placeholder="John Doe" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required className="bg-card" />
             </motion.div>
+
             <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
               <Label>Email</Label>
-              <Input type="email" placeholder="you@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required className="bg-card" />
-            </motion.div>
-            <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-              <Label>Password</Label>
               <div className="relative">
-                <Input type={showPw ? 'text' : 'password'} placeholder="••••••••" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={6} className="bg-card pr-10" />
-                <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                <Input
+                  type="email"
+                  placeholder="you@example.com"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  required
+                  className={`bg-card pr-10 ${emailCheckStatus === 'taken' ? 'border-destructive focus-visible:ring-destructive' : ''}`}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-5 h-5">
+                  {emailCheckStatus === 'checking' && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
+                  {emailCheckStatus === 'available' && <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-500" />}
+                  {emailCheckStatus === 'taken' && <XCircle className="w-5 h-5 text-destructive" />}
+                </span>
+              </div>
+              {emailCheckStatus === 'available' && <p className="text-xs text-green-600 dark:text-green-500">Email is available</p>}
+              {emailCheckStatus === 'taken' && <p className="text-xs text-destructive">This email is already registered</p>}
+            </motion.div>
+
+            <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+              <Label className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-muted-foreground" /> Password
+              </Label>
+              <div className="relative">
+                <Input
+                  type={showPw ? 'text' : 'password'}
+                  placeholder="Create a strong password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  required
+                  minLength={PASSWORD_MIN_LENGTH}
+                  className="bg-card pr-10"
+                />
+                <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors" aria-label={showPw ? 'Hide password' : 'Show password'}>
                   {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              <p className="text-xs text-muted-foreground">At least 6 characters</p>
+              <div className="space-y-1.5 pt-1">
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div
+                      key={i}
+                      className={`h-1 flex-1 rounded-full transition-colors ${
+                        i <= strength ? (strength <= 2 ? 'bg-destructive' : strength <= 3 ? 'bg-amber-500' : 'bg-green-500') : 'bg-muted'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li className={pwChecks.length ? 'text-green-600 dark:text-green-500' : ''}>
+                    {pwChecks.length ? <CheckCircle className="w-3.5 h-3.5 inline mr-1.5 align-middle" /> : <span className="inline-block w-3.5 h-3.5 mr-1.5 align-middle rounded-full border border-current" />}
+                    At least {PASSWORD_MIN_LENGTH} characters
+                  </li>
+                  <li className={pwChecks.uppercase ? 'text-green-600 dark:text-green-500' : ''}>
+                    {pwChecks.uppercase ? <CheckCircle className="w-3.5 h-3.5 inline mr-1.5 align-middle" /> : <span className="inline-block w-3.5 h-3.5 mr-1.5 align-middle rounded-full border border-current" />}
+                    One uppercase letter
+                  </li>
+                  <li className={pwChecks.lowercase ? 'text-green-600 dark:text-green-500' : ''}>
+                    {pwChecks.lowercase ? <CheckCircle className="w-3.5 h-3.5 inline mr-1.5 align-middle" /> : <span className="inline-block w-3.5 h-3.5 mr-1.5 align-middle rounded-full border border-current" />}
+                    One lowercase letter
+                  </li>
+                  <li className={pwChecks.number ? 'text-green-600 dark:text-green-500' : ''}>
+                    {pwChecks.number ? <CheckCircle className="w-3.5 h-3.5 inline mr-1.5 align-middle" /> : <span className="inline-block w-3.5 h-3.5 mr-1.5 align-middle rounded-full border border-current" />}
+                    One number
+                  </li>
+                  <li className={pwChecks.special ? 'text-green-600 dark:text-green-500' : ''}>
+                    {pwChecks.special ? <CheckCircle className="w-3.5 h-3.5 inline mr-1.5 align-middle" /> : <span className="inline-block w-3.5 h-3.5 mr-1.5 align-middle rounded-full border border-current" />}
+                    One special character (!@#$%^&* etc.)
+                  </li>
+                </ul>
+              </div>
             </motion.div>
+
             <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
               <Label>Role</Label>
-              <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v, gym_id: '' })}>
+              <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v as 'gym_admin' | 'trainer' | 'member', gym_id: '' })}>
                 <SelectTrigger className="bg-card"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="gym_admin">Gym Owner</SelectItem>
@@ -193,19 +329,28 @@ export default function Register() {
 
             {showGymDropdown && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-2 overflow-hidden">
-                <Label>Select Your Gym</Label>
-                <Select value={form.gym_id} onValueChange={(v) => setForm({ ...form, gym_id: v })}>
-                  <SelectTrigger className="bg-card"><SelectValue placeholder="Choose a gym..." /></SelectTrigger>
+                <Label className="flex items-center gap-2"><Building2 className="w-4 h-4 text-primary" /> Select Your Gym</Label>
+                <Select value={form.gym_id} onValueChange={(v) => setForm({ ...form, gym_id: v })} required={showGymDropdown}>
+                  <SelectTrigger className="bg-card">
+                    <SelectValue placeholder={gymsLoading ? 'Loading gyms...' : 'Choose a gym...'} />
+                  </SelectTrigger>
                   <SelectContent>
-                    {registeredGyms.map((gym) => (<SelectItem key={gym.id} value={String(gym.id)}>{gym.name}</SelectItem>))}
+                    {gymsList.length === 0 && !gymsLoading && <div className="py-4 text-center text-sm text-muted-foreground">No gyms registered yet</div>}
+                    {gymsList.map((gym) => (
+                      <SelectItem key={gym.id} value={gym.id}>{gym.name}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground">Select the gym you're associated with</p>
+                <p className="text-xs text-muted-foreground">Select the gym you are associated with. Only registered gyms are listed.</p>
               </motion.div>
             )}
 
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
-              <Button type="submit" className="w-full gradient-primary border-0 text-primary-foreground h-12 text-base shadow-lg hover:shadow-neon transition-all duration-300" disabled={loading}>
+              <Button
+                type="submit"
+                className="w-full gradient-primary border-0 text-primary-foreground h-12 text-base shadow-lg hover:shadow-neon transition-all duration-300"
+                disabled={loading || emailCheckStatus === 'taken' || emailCheckStatus === 'checking'}
+              >
                 {loading ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Creating...</span> : <span className="flex items-center gap-2">Create Account <ArrowRight className="w-4 h-4" /></span>}
               </Button>
             </motion.div>

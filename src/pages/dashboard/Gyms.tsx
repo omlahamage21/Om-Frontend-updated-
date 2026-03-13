@@ -28,8 +28,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
-  Building2, CheckCircle, XCircle, Plus, Pencil, Loader2, MoreHorizontal,
-  Eye, Trash2, Copy, Calendar, MapPin,
+  Building2, Plus, Pencil, Loader2, MoreHorizontal,
+  Eye, Trash2, Copy, Calendar, MapPin, Users, CreditCard,
+  Fingerprint, XCircle,
 } from 'lucide-react';
 import { gymService, type Gym } from '@/services/endpoints';
 import { getApiErrorMessage } from '@/lib/apiError';
@@ -162,11 +163,6 @@ export default function Gyms() {
       .finally(() => setDeleting(false));
   };
 
-  const copyGymInfo = (gym: Gym) => {
-    const text = `${gym.name}\n${gym.address || ''}\nPlan: ${gym.plan}\nStatus: ${gym.status}`;
-    navigator.clipboard.writeText(text).then(() => toast({ title: 'Copied', description: 'Gym details copied to clipboard.' }));
-  };
-
   const formatExpiry = (d: string | null | undefined) => {
     if (!d) return '—';
     try {
@@ -176,11 +172,32 @@ export default function Gyms() {
     }
   };
 
+  const formatDate = (s: string | undefined) =>
+    s ? new Date(s).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+
+  const getSubscriptionStatus = (gym: Gym) => {
+    if (gym.status === 'suspended') return { label: 'Suspended', variant: 'destructive' as const };
+    if (!gym.subscription_expiry) return { label: 'Active', variant: 'default' as const };
+    const d = new Date(gym.subscription_expiry);
+    if (d < new Date()) return { label: 'Overdue', variant: 'destructive' as const };
+    const in30 = new Date();
+    in30.setDate(in30.getDate() + 30);
+    if (d <= in30) return { label: 'Expiring soon', variant: 'secondary' as const };
+    return { label: 'Active', variant: 'default' as const };
+  };
+
+  const copyGymInfo = (gym: Gym) => {
+    const created = gym.created_at ? `\nCreated: ${formatDate(gym.created_at)}` : '';
+    const text = `Gym ID: ${gym.id}\nName: ${gym.name}\nAddress: ${gym.address || '—'}\nPlan: ${gym.plan || 'basic'}\nStatus: ${gym.status || 'active'}\nSubscription expiry: ${formatExpiry(gym.subscription_expiry)}\nMembers: ${gym.member_count ?? 0}${created}`;
+    navigator.clipboard.writeText(text).then(() => toast({ title: 'Copied', description: 'Gym details copied to clipboard.' }));
+  };
+
   return (
     <DashboardLayout>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-foreground">All Gyms</h2>
+      <div className="w-full max-w-full min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 sm:mb-6">
+        <div className="min-w-0">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground truncate">All Gyms</h2>
           <p className="text-muted-foreground text-sm">Manage gym accounts, plans and status</p>
         </div>
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -250,8 +267,8 @@ export default function Gyms() {
         <p className="text-destructive text-sm mb-4">{error}</p>
       )}
 
-      <div className="bg-card border border-border rounded-xl shadow-card overflow-x-auto">
-        <Table>
+      <div className="bg-card border border-border rounded-xl shadow-card overflow-x-auto max-w-full">
+        <Table className="min-w-[640px]">
           <TableHeader>
             <TableRow>
               <TableHead>Gym Name</TableHead>
@@ -330,41 +347,106 @@ export default function Gyms() {
         )}
       </div>
 
-      {/* View gym details */}
-      <Dialog open={viewOpen} onOpenChange={setViewOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-primary" /> {selected?.name}
-            </DialogTitle>
-            <DialogDescription>Gym details and subscription info</DialogDescription>
-          </DialogHeader>
-          {selected && (
-            <div className="space-y-4 py-2">
-              <div className="flex items-start gap-3 text-sm">
-                <MapPin className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-                <span className="text-muted-foreground">{selected.address || 'No address'}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Badge variant="secondary">{selected.plan || 'basic'}</Badge>
-                <Badge variant={selected.status === 'active' ? 'default' : 'destructive'}>
-                  {selected.status || 'active'}
-                </Badge>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Calendar className="w-4 h-4" />
-                {formatExpiry(selected.subscription_expiry)}
-                {selected.subscription_expiry ? ' (expiry)' : 'No expiry set'}
-              </div>
-              <div className="text-sm">Members: <strong>{selected.member_count ?? 0}</strong></div>
-            </div>
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setViewOpen(false)}>Close</Button>
-            <Button className="gradient-primary border-0 text-primary-foreground" onClick={() => selected && (setViewOpen(false), openEdit(selected))}>
-              <Pencil className="w-4 h-4 mr-2" /> Edit
-            </Button>
-          </DialogFooter>
+      {/* View gym details — full details popup */}
+      <Dialog open={viewOpen} onOpenChange={(open) => { setViewOpen(open); if (!open) setSelected(null); }}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-hidden flex flex-col p-6">
+          <div className="flex flex-col gap-4 min-h-0 flex-1 overflow-hidden">
+            {selected ? (
+              <>
+                <DialogHeader className="shrink-0 text-left">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-2xl font-semibold text-primary">
+                      {selected.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <DialogTitle className="text-xl truncate">{selected.name}</DialogTitle>
+                      <DialogDescription className="line-clamp-2 text-left">
+                        {selected.address || 'No address set'}
+                      </DialogDescription>
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <Badge variant="secondary" className="capitalize">{selected.plan || 'basic'}</Badge>
+                        <Badge variant={selected.status === 'active' ? 'default' : 'destructive'}>
+                          {selected.status || 'active'}
+                        </Badge>
+                        <Badge variant={getSubscriptionStatus(selected).variant}>
+                          {getSubscriptionStatus(selected).label}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                </DialogHeader>
+                <div className="min-h-[240px] overflow-y-auto border-t border-b py-4 space-y-6">
+                  <section>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-2">
+                      <Fingerprint className="w-3.5 h-3.5" /> Identity
+                    </h4>
+                    <dl className="grid gap-2 text-sm">
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground shrink-0">Gym ID</dt>
+                        <dd className="font-mono text-right break-all">{selected.id}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground shrink-0">Name</dt>
+                        <dd className="font-medium text-right">{selected.name}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground shrink-0">Address</dt>
+                        <dd className="text-right">{selected.address || '—'}</dd>
+                      </div>
+                    </dl>
+                  </section>
+                  <section>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-2">
+                      <CreditCard className="w-3.5 h-3.5" /> Plan & status
+                    </h4>
+                    <dl className="grid gap-2 text-sm">
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground shrink-0">Plan</dt>
+                        <dd className="capitalize text-right">{selected.plan || 'basic'}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground shrink-0">Status</dt>
+                        <dd className="capitalize text-right">{selected.status || 'active'}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground shrink-0">Subscription expiry</dt>
+                        <dd className="text-right">{formatExpiry(selected.subscription_expiry)}</dd>
+                      </div>
+                    </dl>
+                  </section>
+                  <section>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-2">
+                      <Users className="w-3.5 h-3.5" /> Members & account
+                    </h4>
+                    <dl className="grid gap-2 text-sm">
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground shrink-0">Member count</dt>
+                        <dd className="text-right font-medium">{selected.member_count ?? 0}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground shrink-0">Created</dt>
+                        <dd className="text-right">{formatDate(selected.created_at)}</dd>
+                      </div>
+                    </dl>
+                  </section>
+                </div>
+                <DialogFooter className="shrink-0 gap-2 sm:gap-0 pt-4 border-0">
+                  <Button variant="outline" onClick={() => setViewOpen(false)}>Close</Button>
+                  <Button variant="outline" size="sm" onClick={() => copyGymInfo(selected)}>
+                    <Copy className="w-4 h-4 mr-2" /> Copy
+                  </Button>
+                  <Button className="gradient-primary border-0 text-primary-foreground" onClick={() => { setViewOpen(false); openEdit(selected); }}>
+                    <Pencil className="w-4 h-4 mr-2" /> Edit gym
+                  </Button>
+                  <Button variant="destructive" onClick={() => { setViewOpen(false); setGymToDelete(selected); setDeleteOpen(true); }}>
+                    <Trash2 className="w-4 h-4 mr-2" /> Delete
+                  </Button>
+                </DialogFooter>
+              </>
+            ) : (
+              <div className="py-8 text-center text-muted-foreground">No gym selected.</div>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -449,6 +531,7 @@ export default function Gyms() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </DashboardLayout>
   );
 }

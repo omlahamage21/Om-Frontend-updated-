@@ -1,6 +1,22 @@
 import PublicLayout from '@/components/PublicLayout';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
-import { Brain, Heart, Shield, TrendingUp, Users, Globe, Award, ArrowRight, Zap, Building2 } from 'lucide-react';
+import {
+  Brain,
+  Heart,
+  Shield,
+  TrendingUp,
+  Users,
+  Globe,
+  Award,
+  ArrowRight,
+  Zap,
+  Building2,
+  MapPin,
+  Code2,
+  Target,
+  Mail,
+  ExternalLink,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 
@@ -18,6 +34,12 @@ const stats = [
   { value: '50K+', label: 'Active Members' },
   { value: '1M+', label: 'AI Plans Generated' },
   { value: '15+', label: 'Cities in India' },
+];
+
+const rudranshServices = [
+  { icon: Code2, title: 'Product & Software Engineering', description: 'End-to-end product development — from architecture and backend systems to scalable cloud deployments and modern web applications.' },
+  { icon: Shield, title: 'Security & Compliance', description: 'Enterprise-grade security, data isolation, and practices aligned with Indian data and privacy requirements.' },
+  { icon: TrendingUp, title: 'SaaS & Cloud', description: 'Building and operating reliable SaaS products with a focus on uptime, performance, and long-term maintainability.' },
 ];
 
 export default function About() {
@@ -76,51 +98,92 @@ export default function About() {
           </div>
         </section>
 
-        <section className="py-16 md:py-24 bg-background">
+        {/* About Rudransh Infotech Private Limited — detailed section */}
+        <section className="py-16 md:py-24 bg-muted/30 border-y border-border">
           <div className="container mx-auto px-4">
-            <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-8 md:gap-12 items-start">
-              <div className="reveal-left">
+            <div className="max-w-5xl mx-auto">
+              <div className="reveal-scale text-center mb-12 md:mb-16">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4">
-                  <Building2 className="w-3.5 h-3.5" /> Our Technology Partner
+                  <Building2 className="w-3.5 h-3.5" /> The Company Behind GymPoint
                 </div>
-                <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
-                  Built with{' '}
-                  <span className="text-gradient">Rudransh Infotech Private Limited</span>
+                <h2 className="font-display text-2xl sm:text-3xl md:text-5xl font-bold text-foreground mb-4">
+                  Rudransh Infotech <span className="text-gradient">Private Limited</span>
                 </h2>
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-3">
-                  GymPoint is engineered and maintained in partnership with{' '}
-                  <span className="font-semibold text-foreground">Rudransh Infotech Private Limited</span>, a product-focused
-                  software company based in India.
-                </p>
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-3">
-                  Together, our shared vision is to make world‑class fitness technology accessible to every gym owner in India —
-                  from neighbourhood studios to national chains.
-                </p>
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                  <span className="font-semibold text-foreground">Vision:</span> Empower Indian fitness brands with intelligent,
-                  secure, and beautifully designed software.{' '}
-                  <span className="font-semibold text-foreground">Mission:</span> Deliver reliable, AI‑powered products that reduce
-                  manual work for gym teams and help millions of members live healthier lives.
+                <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto">
+                  A product-focused software company based in India, building reliable and scalable technology for businesses.
                 </p>
               </div>
-              <div className="reveal-right bg-card border border-border rounded-2xl p-6 md:p-8 shadow-card">
-                <h3 className="font-display text-lg md:text-xl font-semibold text-foreground mb-4">
-                  What Rudransh Infotech brings to GymPoint
+
+              <div className="grid md:grid-cols-2 gap-8 md:gap-10 items-start mb-12 md:mb-16">
+                <div className="reveal-left space-y-6">
+                  <div>
+                    <h3 className="font-display text-lg font-semibold text-foreground mb-2 flex items-center gap-2">
+                      <Target className="w-5 h-5 text-primary" /> Who We Are
+                    </h3>
+                    <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                      <strong className="text-foreground">Rudransh Infotech Private Limited</strong> is an Indian technology company that designs, develops, and operates software products. We specialise in building SaaS platforms, cloud-native applications, and AI-powered tools that solve real problems for Indian businesses and their customers.
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="font-display text-lg font-semibold text-foreground mb-2 flex items-center gap-2">
+                      <MapPin className="w-5 h-5 text-primary" /> Location
+                    </h3>
+                    <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                      Headquartered in India, we serve clients and product users across the country and are built for the Indian market — from local compliance and currency (INR) to language and support preferences.
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="font-display text-lg font-semibold text-foreground mb-2">Vision & Mission</h3>
+                    <ul className="space-y-2 text-sm sm:text-base text-muted-foreground">
+                      <li><span className="font-semibold text-foreground">Vision:</span> Empower Indian businesses with intelligent, secure, and well-designed software that scales with their growth.</li>
+                      <li><span className="font-semibold text-foreground">Mission:</span> Deliver reliable, AI-powered products that reduce manual work, improve efficiency, and help organisations serve their users better.</li>
+                    </ul>
+                  </div>
+                </div>
+                <div className="reveal-right">
+                  <div className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-card h-full">
+                    <h3 className="font-display text-lg md:text-xl font-semibold text-foreground mb-4">
+                      What We Do
+                    </h3>
+                    <p className="text-sm text-muted-foreground mb-6">
+                      We offer end-to-end product engineering and ongoing support for SaaS and cloud-based applications, with a strong emphasis on security, scalability, and long-term maintainability.
+                    </p>
+                    <ul className="space-y-4">
+                      {rudranshServices.map((s) => (
+                        <li key={s.title} className="flex gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                            <s.icon className="w-5 h-5 text-primary" />
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-foreground text-sm md:text-base">{s.title}</h4>
+                            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">{s.description}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div className="reveal-flip rounded-2xl bg-card border border-border p-6 md:p-8 shadow-card">
+                <h3 className="font-display text-lg md:text-xl font-semibold text-foreground mb-3">
+                  Our Role in GymPoint
                 </h3>
-                <ul className="space-y-3 text-sm text-muted-foreground">
-                  <li>• Product engineering and cloud architecture tailored for Indian SaaS.</li>
-                  <li>• Strong focus on security, scalability, and long‑term maintainability.</li>
-                  <li>• Dedicated team that continuously improves the GymPoint platform.</li>
-                </ul>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="mt-6"
-                >
-                  <a href="https://www.rudranshdevelopment.com" target="_blank" rel="noreferrer">
-                    Visit Rudransh Infotech Website
-                  </a>
-                </Button>
+                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-4">
+                  GymPoint is engineered and maintained by <strong className="text-foreground">Rudransh Infotech Private Limited</strong>. We own the full product lifecycle: architecture, development, security, deployment, and continuous improvement. Our goal is to make world-class fitness technology accessible to every gym owner in India — from neighbourhood studios to national chains — with reliable infrastructure and dedicated support.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button asChild variant="default" className="gradient-primary border-0 text-primary-foreground">
+                    <a href="https://www.rudranshdevelopment.com" target="_blank" rel="noreferrer noopener">
+                      <ExternalLink className="w-4 h-4 mr-2" /> Visit Rudransh Infotech
+                    </a>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <Link to="/contact">
+                      <Mail className="w-4 h-4 mr-2" /> Contact Us
+                    </Link>
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

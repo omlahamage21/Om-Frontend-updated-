@@ -10,7 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { authService } from '@/services/endpoints';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'sonner';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 const SEED_PASSWORD = 'GymPoint@123';
 
@@ -26,7 +26,6 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [hoveredDemo, setHoveredDemo] = useState<string | null>(null);
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
@@ -163,20 +162,14 @@ export default function Login() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               {demoAccounts.map((demo, i) => (
-                <motion.button key={demo.label} type="button" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.08 }} onMouseEnter={() => setHoveredDemo(demo.label)} onMouseLeave={() => setHoveredDemo(null)} onClick={() => handleDemoLogin(demo)} disabled={loading} className="relative flex flex-col items-center gap-2 p-4 rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-lg transition-all duration-300 text-center group overflow-hidden">
-                  <div className={`absolute inset-0 bg-gradient-to-br ${demo.gradient} opacity-0 group-hover:opacity-[0.06] transition-opacity duration-500`} />
-                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${demo.gradient} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300`}>
+                <motion.button key={demo.label} type="button" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.08 }} onClick={() => handleDemoLogin(demo)} disabled={loading} className="relative flex flex-col items-center gap-2 p-4 rounded-xl border border-border bg-card hover:border-primary/40 text-center overflow-hidden">
+                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${demo.gradient} flex items-center justify-center shrink-0`}>
                     <demo.icon className="w-5 h-5 text-white" />
                   </div>
                   <div>
                     <div className="font-display text-sm font-semibold text-foreground">{demo.label}</div>
                     <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">{demo.description}</div>
                   </div>
-                  <AnimatePresence>
-                    {hoveredDemo === demo.label && (
-                      <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-xs text-primary font-medium">Login →</motion.div>
-                    )}
-                  </AnimatePresence>
                 </motion.button>
               ))}
             </div>

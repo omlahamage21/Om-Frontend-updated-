@@ -7,9 +7,16 @@ import { useLoaderComplete } from '@/contexts/LoaderContext';
 import {
   Dumbbell, Brain, Users, CreditCard, BarChart3, Shield,
   ArrowRight, Sparkles, Target, Zap, Star, ChevronRight,
-  Play, CheckCircle2, TrendingUp, Heart, Building2, MapPin,
+  CheckCircle2, TrendingUp, Heart, Building2, MapPin,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { testimonialService, type Testimonial } from '@/services/endpoints';
+
+const FALLBACK_TESTIMONIALS: { name: string; role: string; text: string; rating: number; image: string }[] = [
+  { name: 'Rajesh Kumar', role: 'Gym Owner, PowerFit', text: 'GymPoint transformed how I manage my gym. The AI plans are a game-changer — members love the personalized experience!', rating: 5, image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face' },
+  { name: 'Priya Sharma', role: 'Fitness Trainer', text: 'I can now focus on training while GymPoint handles everything from diet plans to payment tracking. Absolutely brilliant!', rating: 5, image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face' },
+  { name: 'Arjun Patel', role: 'Gym Chain Manager', text: 'Managing 5 gym locations from one dashboard is incredible. The analytics help me make data-driven decisions every day.', rating: 5, image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face' },
+];
 
 const features = [
   { icon: Brain, title: 'AI Diet & Workout Plans', description: 'Personalized plans generated using advanced AI based on member stats and goals.', color: 'from-primary to-emerald-400' },
@@ -25,12 +32,6 @@ const steps = [
   { icon: Users, step: '02', title: 'Add Members', description: 'Onboard members with health stats and assign trainers.' },
   { icon: Brain, step: '03', title: 'Generate AI Plans', description: 'AI creates personalized diet and workout plans instantly.' },
   { icon: Zap, step: '04', title: 'Track & Grow', description: 'Monitor progress, manage payments, and scale your business.' },
-];
-
-const testimonials = [
-  { name: 'Rajesh Kumar', role: 'Gym Owner, PowerFit', text: 'GymPoint transformed how I manage my gym. The AI plans are a game-changer — members love the personalized experience!', rating: 5, image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face' },
-  { name: 'Priya Sharma', role: 'Fitness Trainer', text: 'I can now focus on training while GymPoint handles everything from diet plans to payment tracking. Absolutely brilliant!', rating: 5, image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face' },
-  { name: 'Arjun Patel', role: 'Gym Chain Manager', text: 'Managing 5 gym locations from one dashboard is incredible. The analytics help me make data-driven decisions every day.', rating: 5, image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face' },
 ];
 
 const stats = [
@@ -65,12 +66,34 @@ export default function Home() {
   const navigate = useNavigate();
   const loaderComplete = useLoaderComplete();
   const [heroAnimate, setHeroAnimate] = useState(false);
+  const [testimonials, setTestimonials] = useState<{ id?: string; name: string; role: string; text: string; rating: number; image: string }[]>(FALLBACK_TESTIMONIALS);
 
   useEffect(() => {
     if (!loaderComplete) return;
     const id = requestAnimationFrame(() => setHeroAnimate(true));
     return () => cancelAnimationFrame(id);
   }, [loaderComplete]);
+
+  useEffect(() => {
+    testimonialService
+      .getPublic()
+      .then((res) => {
+        const data = Array.isArray(res.data) ? res.data : [];
+        if (data.length > 0) {
+          setTestimonials(
+            data.map((t: Testimonial) => ({
+              id: t.id,
+              name: t.name,
+              role: t.role ?? '',
+              text: t.text,
+              rating: t.rating ?? 5,
+              image: t.image ?? '',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <PublicLayout>
@@ -128,9 +151,6 @@ export default function Home() {
                       Start Free Trial <ArrowRight className="ml-2 w-5 h-5" />
                     </>
                   )}
-                </Button>
-                <Button size="lg" variant="ghost" asChild className="border border-white/20 text-white hover:bg-white/10 hover:text-white text-base px-8 py-6 text-lg rounded-xl backdrop-blur-sm">
-                  <Link to="/about" className="flex items-center gap-2"><Play className="w-4 h-4" />Watch Demo</Link>
                 </Button>
               </div>
 
@@ -388,19 +408,25 @@ export default function Home() {
               <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">Loved by <span className="text-shimmer">Gym Owners</span></h2>
             </div>
             <div className="stagger-children grid md:grid-cols-3 gap-8">
-              {testimonials.map((t) => (
-                <div key={t.name} className="tilt-hover group p-8 rounded-2xl bg-card border border-border shadow-card hover:shadow-elevated transition-all duration-500">
+              {testimonials.map((t, i) => (
+                <div key={t.id ?? `t-${i}`} className="tilt-hover group p-8 rounded-2xl bg-card border border-border shadow-card hover:shadow-elevated transition-all duration-500">
                   <div className="flex gap-1 mb-6">
                     {Array.from({ length: t.rating }).map((_, j) => (
                       <Star key={j} className="w-5 h-5 fill-amber-400 text-amber-400" />
                     ))}
                   </div>
-                  <p className="text-foreground/80 mb-8 leading-relaxed italic">"{t.text}"</p>
+                  <p className="text-foreground/80 mb-8 leading-relaxed italic">&ldquo;{t.text}&rdquo;</p>
                   <div className="flex items-center gap-4">
-                    <img src={t.image} alt={t.name} className="w-12 h-12 rounded-full object-cover ring-2 ring-primary/20" loading="lazy" />
+                    {t.image ? (
+                      <img src={t.image} alt={t.name} className="w-12 h-12 rounded-full object-cover ring-2 ring-primary/20" loading="lazy" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center ring-2 ring-primary/20 text-primary font-semibold text-sm">
+                        {t.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
                     <div>
                       <div className="font-semibold text-foreground text-sm">{t.name}</div>
-                      <div className="text-muted-foreground text-xs">{t.role}</div>
+                      {t.role && <div className="text-muted-foreground text-xs">{t.role}</div>}
                     </div>
                   </div>
                 </div>

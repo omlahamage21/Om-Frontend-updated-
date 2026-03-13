@@ -11,6 +11,8 @@ export interface RegisterPayload {
   password: string;
   role?: string;
   gym_name?: string;
+  gym_location?: string;
+  gym_id?: string;
 }
 
 export interface User {
@@ -19,11 +21,13 @@ export interface User {
   email: string;
   role: 'master_admin' | 'gym_admin' | 'trainer' | 'member';
   gym_id?: number | string;
+  gym_name?: string | null;
   onboarding_completed?: boolean;
 }
 
 export const authService = {
   login: (data: LoginPayload) => api.post('/login', data),
+  checkEmail: (email: string) => api.get<{ available: boolean }>('/check-email', { params: { email: email.trim().toLowerCase() } }),
   register: (data: RegisterPayload) => api.post('/register', data),
   getProfile: () => api.get<User>('/profile'),
   completeOnboarding: (data: { role: string; gym_name?: string; gym_location?: string }) =>
@@ -59,6 +63,7 @@ export const gymService = {
   create: (data: { name: string; address?: string; plan?: string; status?: string; subscription_expiry?: string }) =>
     api.post<Gym>('/gym/create', data),
   list: () => api.get<Gym[]>('/gym/list'),
+  listPublic: () => api.get<{ id: string; name: string }[]>('/gym/list-public'),
   update: (id: string, data: Partial<{ name: string; address: string; plan: string; status: string; subscription_expiry: string }>) =>
     api.put<Gym>(`/gym/${id}`, data),
   delete: (id: string) => api.delete(`/gym/${id}`),
@@ -73,6 +78,9 @@ export interface PlatformUser {
   gym_id?: string | null;
   gym_name?: string | null;
   is_active?: boolean;
+  onboarding_completed?: boolean;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export const userService = {
@@ -80,6 +88,7 @@ export const userService = {
     api.get<PlatformUser[]>('/users/list', { params }),
   update: (id: string, data: Partial<{ role: string; gym_id: string | null; is_active: boolean }>) =>
     api.put<PlatformUser>(`/users/${id}`, data),
+  delete: (id: string) => api.delete(`/users/${id}`),
 };
 
 export const memberService = {
@@ -146,6 +155,28 @@ export const razorpayService = {
     api.post<RazorpayOrderResponse>('/razorpay/create-order', data),
   verify: (data: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string; plan_id?: string }) =>
     api.post<{ detail: string; order_id: string; payment_id: string; amount: number; plan_id: string | null }>('/razorpay/verify', data),
+};
+
+export interface Testimonial {
+  id: string;
+  name: string;
+  role?: string | null;
+  text: string;
+  rating?: number;
+  image?: string | null;
+  sort_order?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export const testimonialService = {
+  getPublic: () => api.get<Testimonial[]>('/testimonials/public'),
+  list: () => api.get<Testimonial[]>('/testimonials'),
+  create: (data: { name: string; role?: string; text: string; rating?: number; image?: string; sort_order?: number }) =>
+    api.post<Testimonial>('/testimonials', data),
+  update: (id: string, data: Partial<{ name: string; role: string; text: string; rating: number; image: string; sort_order: number }>) =>
+    api.put<Testimonial>(`/testimonials/${id}`, data),
+  delete: (id: string) => api.delete(`/testimonials/${id}`),
 };
 
 export interface Ticket {

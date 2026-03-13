@@ -21,25 +21,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Building2, CreditCard, TrendingUp, IndianRupee, CheckCircle, XCircle, RefreshCw, Loader2, Pencil } from 'lucide-react';
-import { gymService, type Gym } from '@/services/endpoints';
+import { Building2, CreditCard, TrendingUp, IndianRupee, CheckCircle, RefreshCw, Loader2, Pencil } from 'lucide-react';
+import { gymService, pricingService, type Gym, type PricingPlan } from '@/services/endpoints';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { useToast } from '@/hooks/use-toast';
 
-const planPrices: Record<string, string> = {
-  basic: '₹5,000/mo',
-  pro: '₹15,000/mo',
-  enterprise: '₹25,000/mo',
-};
-
-const plans = [
-  { name: 'Basic', price: '₹5,000/mo', features: ['Up to 100 members', 'Basic reports', 'Email support'] },
-  { name: 'Pro', price: '₹15,000/mo', features: ['Up to 500 members', 'AI plans', 'Priority support', 'WhatsApp notifications'] },
-  { name: 'Enterprise', price: '₹25,000/mo', features: ['Unlimited members', 'Custom branding', 'Dedicated account manager', 'API access'] },
-];
+function getPlanPriceDisplay(plans: PricingPlan[], gymPlan: string | undefined): string {
+  if (!gymPlan) return '—';
+  const key = gymPlan.toLowerCase();
+  const found = plans.find(
+    (p) =>
+      p.name.toLowerCase() === key ||
+      p.name.toLowerCase().replace(/\s+/g, '_').replace(/-/g, '') === key.replace(/-/g, '') ||
+      p.name.toLowerCase().includes(key) ||
+      key.includes(p.name.toLowerCase().split(/\s+/)[0]) ||
+      p.id === key,
+  );
+  return found?.price_display ?? '—';
+}
 
 export default function Subscriptions() {
   const [gyms, setGyms] = useState<Gym[]>([]);
+  const [plans, setPlans] = useState<PricingPlan[]>([]);
+  const [dashboardStats, setDashboardStats] = useState<{ total_payments: number; total_gyms: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
   const [selected, setSelected] = useState<Gym | null>(null);
@@ -60,6 +64,20 @@ export default function Subscriptions() {
     loadGyms();
   }, []);
 
+  useEffect(() => {
+    pricingService
+      .list()
+      .then((res) => setPlans(res.data || []))
+      .catch(() => setPlans([]));
+  }, []);
+
+  useEffect(() => {
+    gymService
+      .getDashboard()
+      .then((res) => setDashboardStats(res.data))
+      .catch(() => setDashboardStats(null));
+  }, []);
+
   const activeCount = gyms.filter((g) => g.status === 'active').length;
   const expiringSoon = gyms.filter((g) => {
     if (!g.subscription_expiry) return false;
@@ -68,14 +86,15 @@ export default function Subscriptions() {
     in30.setDate(in30.getDate() + 30);
     return d <= in30 && d >= new Date();
   }).length;
-  const totalRevenue = gyms.length * 15000;
-  const avgPerGym = gyms.length ? Math.round(totalRevenue / gyms.length) : 0;
+  const totalRevenue = dashboardStats?.total_payments ?? 0;
+  const gymCount = gyms.length || (dashboardStats?.total_gyms ?? 0);
+  const avgPerGym = gymCount ? Math.round(totalRevenue / gymCount) : 0;
 
   const stats = [
-    { title: 'Monthly Revenue', value: `₹${totalRevenue.toLocaleString('en-IN')}`, icon: <IndianRupee className="w-5 h-5" />, change: 'From active gyms', positive: true },
+    { title: 'Platform Revenue', value: `₹${totalRevenue.toLocaleString('en-IN')}`, icon: <IndianRupee className="w-5 h-5" />, change: 'From database', positive: true },
     { title: 'Active Subscriptions', value: activeCount, icon: <CreditCard className="w-5 h-5" />, change: `${gyms.length} gyms total`, positive: true },
-    { title: 'Expiring This Month', value: expiringSoon, icon: <RefreshCw className="w-5 h-5" />, change: 'Within 30 days', positive: false },
-    { title: 'Avg. Revenue/Gym', value: `₹${avgPerGym.toLocaleString('en-IN')}`, icon: <TrendingUp className="w-5 h-5" />, change: 'Estimated', positive: true },
+    { title: 'Expiring Soon', value: expiringSoon, icon: <RefreshCw className="w-5 h-5" />, change: 'Within 30 days', positive: false },
+    { title: 'Avg. Revenue/Gym', value: `₹${avgPerGym.toLocaleString('en-IN')}`, icon: <TrendingUp className="w-5 h-5" />, change: gymCount ? 'From data' : '—', positive: true },
   ];
 
   const openManage = (gym: Gym) => {
@@ -129,8 +148,9 @@ export default function Subscriptions() {
 
   return (
     <DashboardLayout>
+      <div className="w-full max-w-full min-w-0">
       <div className="mb-6">
-        <h2 className="font-display text-2xl font-bold text-foreground">Gym Subscriptions</h2>
+        <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">Gym Subscriptions</h2>
         <p className="text-muted-foreground text-sm">Manage gym billing and plans</p>
       </div>
 
@@ -138,23 +158,26 @@ export default function Subscriptions() {
         {stats.map((s) => <StatCard key={s.title} {...s} />)}
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-4 mb-8">
-        {plans.map((p) => (
-          <div key={p.name} className="bg-card border border-border rounded-xl p-5 shadow-card hover:shadow-elevated transition-all">
-            <h3 className="font-display font-bold text-foreground text-lg">{p.name}</h3>
-            <p className="text-2xl font-bold text-primary font-display my-2">{p.price}</p>
-            <ul className="space-y-1.5">
-              {p.features.map((f) => (
-                <li key={f} className="text-sm text-muted-foreground flex items-center gap-2">
-                  <CheckCircle className="w-3.5 h-3.5 text-primary shrink-0" /> {f}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      {plans.length > 0 && (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          {plans.map((p) => (
+            <div key={p.id} className="bg-card border border-border rounded-xl p-5 shadow-card hover:shadow-elevated transition-all">
+              <h3 className="font-display font-bold text-foreground text-lg">{p.name}</h3>
+              <p className="text-2xl font-bold text-primary font-display my-2">{p.price_display}</p>
+              {p.period_label && <p className="text-xs text-muted-foreground">{p.period_label}</p>}
+              <ul className="space-y-1.5 mt-3">
+                {(p.features || []).map((f) => (
+                  <li key={f} className="text-sm text-muted-foreground flex items-center gap-2">
+                    <CheckCircle className="w-3.5 h-3.5 text-primary shrink-0" /> {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
 
-      <div className="bg-card border border-border rounded-xl shadow-card overflow-x-auto">
+      <div className="bg-card border border-border rounded-xl shadow-card overflow-x-auto w-full max-w-full">
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-12 text-muted-foreground">
             <Loader2 className="w-5 h-5 animate-spin" /> Loading…
@@ -179,7 +202,7 @@ export default function Subscriptions() {
                       <div className="flex items-center gap-2"><Building2 className="w-4 h-4 text-primary" />{g.name}</div>
                     </TableCell>
                     <TableCell><Badge variant="secondary">{g.plan || 'basic'}</Badge></TableCell>
-                    <TableCell className="font-semibold">{planPrices[g.plan || 'basic'] || '—'}</TableCell>
+                    <TableCell className="font-semibold">{getPlanPriceDisplay(plans, g.plan)}</TableCell>
                     <TableCell className="text-muted-foreground">{formatExpiry(g.subscription_expiry)}</TableCell>
                     <TableCell>
                       <Badge
@@ -203,6 +226,8 @@ export default function Subscriptions() {
             )}
           </>
         )}
+      </div>
+
       </div>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>

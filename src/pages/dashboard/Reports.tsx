@@ -45,8 +45,8 @@ export default function Reports() {
 
   return (
     <DashboardLayout>
-      <div className="mb-6">
-        <h2 className="font-display text-2xl font-bold text-foreground">Reports & Analytics</h2>
+      <div className="w-full max-w-full min-w-0 mb-6">
+        <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">Reports & Analytics</h2>
         <p className="text-muted-foreground text-sm">Platform overview and gym performance</p>
       </div>
 

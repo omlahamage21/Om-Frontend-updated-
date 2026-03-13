@@ -100,6 +100,42 @@ const faqs = [
   { q: 'What payment methods do you accept?', a: 'We accept UPI, credit/debit cards, net banking, and wire transfers.' },
 ];
 
+/** Format paise to Indian Rupees display (e.g. 149900 -> "₹1,499") */
+function formatCurrencyFromPaise(paise: number): string {
+  const rupees = paise / 100;
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(rupees);
+}
+
+/** Annual discount factor (17% off when billed annually) */
+const ANNUAL_DISCOUNT = 0.83;
+
+/** Get display price and optional annual amount for a plan. When annual is true and amount_paise exists, computes annual amount. */
+function getPlanDisplayPrice(
+  plan: PricingPlan,
+  annual: boolean,
+): { mainPrice: string; periodLabel: string; annualAmountPaise?: number; isCustomPrice?: boolean } {
+  const hasAmount = plan.amount_paise != null && plan.amount_paise >= 100;
+  if (annual && hasAmount) {
+    const annualPaise = Math.round(plan.amount_paise! * 12 * ANNUAL_DISCOUNT);
+    return {
+      mainPrice: formatCurrencyFromPaise(annualPaise),
+      periodLabel: '/year',
+      annualAmountPaise: annualPaise,
+    };
+  }
+  if (annual && !hasAmount) {
+    return {
+      mainPrice: plan.annual_display || plan.price_display,
+      periodLabel: '',
+      isCustomPrice: true,
+    };
+  }
+  return {
+    mainPrice: plan.price_display,
+    periodLabel: plan.period_label || '/month',
+  };
+}
+
 const defaultPlanForm = {
   name: '',
   price_display: '',
@@ -259,11 +295,13 @@ export default function Pricing() {
       navigate('/dashboard/subscriptions');
       return;
     }
+    const display = getPlanDisplayPrice(plan, annual);
+    const orderAmountPaise = display.annualAmountPaise ?? amountPaise;
     setPayingPlanId(plan.id);
     try {
       const orderPayload = String(plan.id).startsWith('fallback')
-        ? { amount_paise: amountPaise }
-        : { plan_id: plan.id };
+        ? { amount_paise: orderAmountPaise }
+        : { plan_id: plan.id, amount_paise: orderAmountPaise };
       const { data: order } = await razorpayService.createOrder(orderPayload);
       await openRazorpayCheckout({
         keyId: order.key_id,
@@ -382,11 +420,29 @@ export default function Pricing() {
                     )}
                     <h3 className="font-display text-xl font-bold text-foreground pr-20">{plan.name}</h3>
                     <p className="text-sm text-muted-foreground mt-1 mb-4">{plan.description}</p>
-                    <div className="mb-2">
-                      <span className="font-display text-4xl font-bold text-foreground">{plan.price_display}</span>
-                      <span className="text-muted-foreground">{plan.period_label}</span>
-                    </div>
-                    <p className="text-xs text-primary mb-6">{annual && plan.annual_display_alt ? plan.annual_display_alt : plan.annual_display}</p>
+                    {(() => {
+                      const display = getPlanDisplayPrice(plan, annual);
+                      return (
+                        <>
+                          <div className="mb-2">
+                            <span className="font-display text-4xl font-bold text-foreground">{display.mainPrice}</span>
+                            {display.periodLabel && (
+                              <span className="text-muted-foreground">{display.periodLabel}</span>
+                            )}
+                          </div>
+                          {annual && display.annualAmountPaise != null && (
+                            <p className="text-xs text-primary mb-6">Billed annually (save 17%)</p>
+                          )}
+                          {annual && display.isCustomPrice && (
+                            <p className="text-xs text-muted-foreground mb-6">{plan.annual_display_alt || plan.annual_display}</p>
+                          )}
+                          {!annual && (plan.annual_display || plan.annual_display_alt) && (
+                            <p className="text-xs text-primary mb-6">{plan.annual_display_alt ? plan.annual_display_alt : plan.annual_display}</p>
+                          )}
+                          {!annual && !plan.annual_display && !plan.annual_display_alt && <div className="mb-6" />}
+                        </>
+                      );
+                    })()}
                     <ul className="space-y-3 mb-8">
                       {(plan.features || []).map((text) => (
                         <li key={text} className="flex items-start gap-2 text-sm text-foreground">

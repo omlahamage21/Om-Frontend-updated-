@@ -4,7 +4,7 @@ import { FileText } from 'lucide-react';
 export default function AuditLog() {
   return (
     <DashboardLayout>
-      <div className="mb-6">
+      <div className="w-full max-w-full min-w-0 mb-6">
         <h2 className="font-display text-2xl font-bold text-foreground">Audit Log</h2>
         <p className="text-muted-foreground text-sm">Platform activity and change history. Connect to backend audit events when implemented.</p>
       </div>

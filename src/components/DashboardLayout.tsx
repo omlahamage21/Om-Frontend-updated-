@@ -2,11 +2,11 @@ import { ReactNode, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  LayoutDashboard, Users, CreditCard, Receipt, MessageSquare,
+  LayoutDashboard, Users, CreditCard, Receipt,   MessageSquare,
   Brain, Settings, LogOut, Menu, ChevronLeft, Building2,
   UserCheck, Apple, Activity, HeartPulse, GraduationCap, Crown, Camera, X,
-  UserCog, BarChart3, Headphones, FileText, Bell, IndianRupee,
-  Search, User, ChevronDown,
+  UserCog, BarChart3, Headphones, FileText, Bell, IndianRupee, Quote,
+  Search, ChevronDown, UserCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,33 +25,46 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import gymPointLogo from '@/assets/gympoint-logo.png';
 
 const allNavItems = [
-  { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, roles: ['master_admin', 'gym_admin', 'trainer', 'member'] },
-  { label: 'Gyms', path: '/dashboard/gyms', icon: Building2, roles: ['master_admin'] },
-  { label: 'Subscriptions', path: '/dashboard/subscriptions', icon: Crown, roles: ['master_admin'] },
-  { label: 'Platform Users', path: '/dashboard/users', icon: UserCog, roles: ['master_admin'] },
-  { label: 'Reports', path: '/dashboard/reports', icon: BarChart3, roles: ['master_admin'] },
-  { label: 'Plans & Pricing', path: '/dashboard/plans', icon: IndianRupee, roles: ['master_admin'] },
-  { label: 'Support Tickets', path: '/dashboard/support-tickets', icon: Headphones, roles: ['master_admin'] },
-  { label: 'Audit Log', path: '/dashboard/audit-log', icon: FileText, roles: ['master_admin'] },
-  { label: 'Notifications', path: '/dashboard/notifications', icon: Bell, roles: ['master_admin'] },
-  { label: 'Members', path: '/dashboard/members', icon: Users, roles: ['master_admin', 'gym_admin', 'trainer'] },
-  { label: 'Trainers', path: '/dashboard/trainers', icon: GraduationCap, roles: ['gym_admin'] },
-  { label: 'Memberships', path: '/dashboard/memberships', icon: CreditCard, roles: ['gym_admin'] },
-  { label: 'Payments', path: '/dashboard/payments', icon: Receipt, roles: ['gym_admin'] },
-  { label: 'Inquiries', path: '/dashboard/inquiries', icon: MessageSquare, roles: ['gym_admin'] },
-  { label: 'AI Plans', path: '/dashboard/ai-plans', icon: Brain, roles: ['gym_admin', 'trainer', 'member'] },
-  { label: 'Workout Plans', path: '/dashboard/workouts', icon: Activity, roles: ['member'] },
-  { label: 'Meal Plans', path: '/dashboard/meals', icon: Apple, roles: ['member'] },
-  { label: 'Meal Scanner', path: '/dashboard/meal-scanner', icon: Camera, roles: ['member'] },
-  { label: 'Fitness Tracker', path: '/dashboard/fitness', icon: Activity, roles: ['member'] },
-  { label: 'Health & Wellness', path: '/dashboard/health', icon: HeartPulse, roles: ['member'] },
-  { label: 'My Trainer', path: '/dashboard/my-trainer', icon: UserCheck, roles: ['member'] },
-  { label: 'Profile', path: '/dashboard/profile', icon: User, roles: ['master_admin', 'gym_admin', 'trainer', 'member'] },
-  { label: 'Settings', path: '/dashboard/settings', icon: Settings, roles: ['master_admin', 'gym_admin'] },
+  { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, roles: ['master_admin', 'gym_admin', 'trainer', 'member'], section: 'overview' },
+  { label: 'Gyms', path: '/dashboard/gyms', icon: Building2, roles: ['master_admin'], section: 'platform' },
+  { label: 'Subscriptions', path: '/dashboard/subscriptions', icon: Crown, roles: ['master_admin'], section: 'platform' },
+  { label: 'Platform Users', path: '/dashboard/users', icon: UserCog, roles: ['master_admin'], section: 'platform' },
+  { label: 'Members', path: '/dashboard/members', icon: Users, roles: ['master_admin', 'gym_admin', 'trainer'], section: 'platform' },
+  { label: 'Reports', path: '/dashboard/reports', icon: BarChart3, roles: ['master_admin'], section: 'analytics' },
+  { label: 'Plans & Pricing', path: '/dashboard/plans', icon: IndianRupee, roles: ['master_admin'], section: 'platform' },
+  { label: 'Support Tickets', path: '/dashboard/support-tickets', icon: Headphones, roles: ['master_admin'], section: 'support' },
+  { label: 'Testimonials', path: '/dashboard/testimonials', icon: Quote, roles: ['master_admin'], section: 'platform' },
+  { label: 'Audit Log', path: '/dashboard/audit-log', icon: FileText, roles: ['master_admin'], section: 'support' },
+  { label: 'Notifications', path: '/dashboard/notifications', icon: Bell, roles: ['master_admin'], section: 'support' },
+  { label: 'Trainers', path: '/dashboard/trainers', icon: GraduationCap, roles: ['gym_admin'], section: 'gym' },
+  { label: 'Memberships', path: '/dashboard/memberships', icon: CreditCard, roles: ['gym_admin'], section: 'gym' },
+  { label: 'Payments', path: '/dashboard/payments', icon: Receipt, roles: ['gym_admin'], section: 'gym' },
+  { label: 'Inquiries', path: '/dashboard/inquiries', icon: MessageSquare, roles: ['gym_admin'], section: 'gym' },
+  { label: 'AI Plans', path: '/dashboard/ai-plans', icon: Brain, roles: ['gym_admin', 'trainer', 'member'], section: 'plans' },
+  { label: 'Workout Plans', path: '/dashboard/workouts', icon: Activity, roles: ['member'], section: 'member' },
+  { label: 'Meal Plans', path: '/dashboard/meals', icon: Apple, roles: ['member'], section: 'member' },
+  { label: 'Meal Scanner', path: '/dashboard/meal-scanner', icon: Camera, roles: ['member'], section: 'member' },
+  { label: 'Fitness Tracker', path: '/dashboard/fitness', icon: Activity, roles: ['member'], section: 'member' },
+  { label: 'Health & Wellness', path: '/dashboard/health', icon: HeartPulse, roles: ['member'], section: 'member' },
+  { label: 'My Trainer', path: '/dashboard/my-trainer', icon: UserCheck, roles: ['member'], section: 'member' },
+  { label: 'Profile', path: '/dashboard/profile', icon: UserCircle, roles: ['master_admin', 'gym_admin', 'trainer', 'member'], section: 'account' },
+  { label: 'Settings', path: '/dashboard/settings', icon: Settings, roles: ['master_admin', 'gym_admin'], section: 'account' },
 ];
+
+const sectionLabels: Record<string, string> = {
+  overview: 'Overview',
+  platform: 'Platform',
+  analytics: 'Analytics',
+  support: 'Support & Compliance',
+  gym: 'Gym Management',
+  plans: 'Plans',
+  member: 'My Activity',
+  account: 'Account',
+};
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
@@ -60,8 +73,27 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const navItems = allNavItems.filter((item) => user && item.roles.includes(user.role));
+  const searchResults = searchQuery.trim()
+    ? navItems.filter(
+        (item) =>
+          item.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          item.path.toLowerCase().includes(searchQuery.toLowerCase()),
+      )
+    : navItems.slice(0, 12);
+
+  // Group nav items by section for master_admin (and others with many items)
+  const navBySection = navItems.reduce<Record<string, typeof navItems>>((acc, item) => {
+    const section = (item as { section?: string }).section ?? 'main';
+    if (!acc[section]) acc[section] = [];
+    acc[section].push(item);
+    return acc;
+  }, {});
+  const sectionOrder = ['overview', 'platform', 'analytics', 'support', 'gym', 'plans', 'member', 'account', 'main'];
+  const orderedSections = sectionOrder.filter((s) => navBySection[s]?.length);
 
   const handleLogout = () => {
     logout();
@@ -76,7 +108,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   };
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full min-h-0">
       <div className="flex items-center justify-between gap-2 px-4 h-16 border-b border-sidebar-border">
         <div className="flex items-center gap-2">
           <img src={gymPointLogo} alt="GymPoint" className="w-8 h-8 rounded-lg object-contain shrink-0" />
@@ -96,23 +128,39 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <nav className="flex-1 py-3 px-3 space-y-0.5 overflow-y-auto">
-        {navItems.map((item) => {
-          const active = location.pathname === item.path;
+      <nav className="flex-1 py-3 px-3 space-y-0.5 overflow-y-auto overflow-x-hidden min-h-0">
+        {orderedSections.map((sectionKey) => {
+          const items = navBySection[sectionKey];
+          const label = sectionLabels[sectionKey];
+          const showSectionLabel = !collapsed && label && items.length > 0 && (items.length > 1 || sectionKey === 'overview' || sectionKey === 'account');
           return (
-            <Link
-              key={item.path}
-              to={item.path}
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                active
-                  ? 'bg-sidebar-primary text-sidebar-primary-foreground'
-                  : 'text-sidebar-foreground hover:bg-sidebar-accent'
-              }`}
-            >
-              <item.icon className="w-5 h-5 shrink-0" />
-              {!collapsed && <span>{item.label}</span>}
-            </Link>
+            <div key={sectionKey} className={sectionKey !== orderedSections[0] ? 'mt-4' : ''}>
+              {showSectionLabel && (
+                <div className="px-3 mb-1.5">
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-sidebar-foreground/60">
+                    {label}
+                  </span>
+                </div>
+              )}
+              {items.map((item) => {
+                const active = location.pathname === item.path;
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors min-h-[44px] touch-manipulation ${
+                      active
+                        ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+                        : 'text-sidebar-foreground hover:bg-sidebar-accent'
+                    }`}
+                  >
+                    <item.icon className="w-5 h-5 shrink-0" />
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </Link>
+                );
+              })}
+            </div>
           );
         })}
       </nav>
@@ -136,44 +184,53 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen flex bg-background">
-      {/* Desktop Sidebar */}
-      <aside className={`hidden md:flex flex-col bg-sidebar border-r border-sidebar-border transition-all duration-300 ${collapsed ? 'w-16' : 'w-60'}`}>
+    <div className="min-h-[100dvh] bg-background">
+      {/* Desktop Sidebar: fixed, full viewport height, does not scroll with page */}
+      <aside
+        className={`hidden md:flex fixed top-0 left-0 z-40 h-[100dvh] flex-col bg-sidebar border-r border-sidebar-border transition-[width] duration-300 ease-out ${collapsed ? 'w-16' : 'w-60'}`}
+      >
         <SidebarContent />
       </aside>
 
-      {/* Mobile overlay */}
+      {/* Mobile overlay / drawer */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex">
-          <div className="w-64 max-w-[80vw] bg-sidebar shadow-elevated">
+        <div className="md:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="w-72 max-w-[85vw] h-[100dvh] max-h-[100dvh] bg-sidebar border-r border-sidebar-border shadow-xl flex flex-col pl-4 sm:pl-0 overflow-hidden">
             <SidebarContent />
           </div>
-          <div className="flex-1 bg-foreground/30" onClick={() => setMobileOpen(false)} />
+          <div className="flex-1 min-w-0 bg-foreground/40 backdrop-blur-sm" onClick={() => setMobileOpen(false)} aria-hidden />
         </div>
       )}
 
-      {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="border-b border-border bg-card">
-          <div className="h-14 md:h-16 flex items-center justify-between px-3 md:px-6">
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileOpen(true)}>
+      {/* Main content area: offset by sidebar width on desktop; width = viewport minus sidebar so nothing goes behind sidebar */}
+      <div
+        className={`flex flex-col h-[100dvh] min-h-[100dvh] w-full transition-[margin,width] duration-300 ease-out ${collapsed ? 'md:ml-16 md:w-[calc(100%-4rem)]' : 'md:ml-60 md:w-[calc(100%-15rem)]'}`}
+      >
+        <header className="border-b border-border bg-card shrink-0 min-w-0 overflow-hidden">
+          <div className="h-14 sm:h-14 md:h-16 flex items-center justify-between gap-2 px-3 sm:px-4 md:px-6 min-w-0">
+            <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-1">
+              <Button variant="ghost" size="icon" className="shrink-0 md:hidden h-9 w-9" onClick={() => setMobileOpen(true)} aria-label="Open menu">
                 <Menu className="w-5 h-5" />
               </Button>
-              <Button variant="ghost" size="icon" className="hidden md:flex" onClick={() => setCollapsed(!collapsed)}>
+              <Button variant="ghost" size="icon" className="hidden md:flex shrink-0 h-9 w-9" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
                 <ChevronLeft className={`w-5 h-5 transition-transform ${collapsed ? 'rotate-180' : ''}`} />
               </Button>
-              <h1 className="font-display text-base md:text-lg font-semibold text-foreground truncate">
+              <h1 className="font-display text-sm sm:text-base md:text-lg font-semibold text-foreground truncate">
                 {navItems.find((n) => n.path === location.pathname)?.label || 'Dashboard'}
               </h1>
             </div>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon" className="rounded-full" asChild>
-                <Link to="/dashboard" title="Search (dashboard)">
-                  <Search className="w-4 h-4" />
-                </Link>
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9 rounded-full shrink-0"
+                onClick={() => setSearchOpen(true)}
+                title="Search pages"
+                aria-label="Search dashboard pages"
+              >
+                <Search className="w-4 h-4" />
               </Button>
-              <Button variant="ghost" size="icon" className="rounded-full relative" asChild>
+              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full relative shrink-0" asChild>
                 <Link to="/dashboard/notifications" title="Notifications">
                   <Bell className="w-4 h-4" />
                   <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-primary" aria-hidden />
@@ -181,35 +238,35 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center gap-2 rounded-full pl-1 pr-2 h-9">
+                  <Button variant="ghost" className="flex items-center gap-1.5 sm:gap-2 rounded-full pl-1 pr-1.5 sm:pr-2 h-9 min-w-0">
                     <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-primary-foreground text-sm font-bold shrink-0">
                       {user?.name?.charAt(0) || 'U'}
                     </div>
                     {user && (
-                      <div className="hidden md:flex flex-col items-start text-xs text-left">
-                        <span className="font-medium text-foreground leading-tight">{user.name}</span>
-                        <span className="text-muted-foreground capitalize text-[11px] leading-tight">{user.role.replace('_', ' ')}</span>
+                      <div className="hidden sm:flex flex-col items-start text-xs text-left max-w-[120px] min-w-0">
+                        <span className="font-medium text-foreground leading-tight truncate w-full">{user.name}</span>
+                        <span className="text-muted-foreground capitalize text-[11px] leading-tight truncate w-full">{user.role.replace('_', ' ')}</span>
                       </div>
                     )}
-                    <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 hidden sm:block" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuContent align="end" className="w-56 max-w-[calc(100vw-2rem)]">
                   <DropdownMenuLabel>
-                    <div className="flex flex-col">
-                      <span className="font-medium">{user?.name}</span>
-                      <span className="text-xs text-muted-foreground font-normal">{user?.email}</span>
+                    <div className="flex flex-col min-w-0">
+                      <span className="font-medium truncate">{user?.name}</span>
+                      <span className="text-xs text-muted-foreground font-normal truncate">{user?.email}</span>
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link to="/dashboard/profile" className="flex items-center gap-2 cursor-pointer">
-                      <User className="w-4 h-4" /> Profile
+                      <UserCircle className="w-4 h-4 shrink-0" /> Profile
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to="/dashboard/settings" className="flex items-center gap-2 cursor-pointer">
-                      <Settings className="w-4 h-4" /> Settings
+                      <Settings className="w-4 h-4 shrink-0" /> Settings
                     </Link>
                   </DropdownMenuItem>
                   {user?.role === 'master_admin' && (
@@ -217,7 +274,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild>
                         <Link to="/dashboard/notifications" className="flex items-center gap-2 cursor-pointer">
-                          <Bell className="w-4 h-4" /> Notifications
+                          <Bell className="w-4 h-4 shrink-0" /> Notifications
                         </Link>
                       </DropdownMenuItem>
                     </>
@@ -227,35 +284,32 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     className="text-destructive focus:text-destructive cursor-pointer"
                     onClick={() => setLogoutOpen(true)}
                   >
-                    <LogOut className="w-4 h-4 mr-2" /> Log out
+                    <LogOut className="w-4 h-4 mr-2 shrink-0" /> Log out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
           </div>
           {user?.role === 'master_admin' && navItems.length > 0 && (
-            <div className="px-3 md:px-6 pb-2 flex flex-wrap gap-1.5 overflow-x-auto">
-              {navItems.slice(0, 12).map((item) => (
+            <div className="px-3 sm:px-4 md:px-6 pb-2 pt-0 flex gap-1.5 overflow-x-auto overflow-y-hidden scrollbar-thin min-w-0">
+              {navItems.map((item) => (
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 touch-manipulation ${
                     location.pathname === item.path
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`}
                 >
-                  <item.icon className="w-3 h-3 shrink-0" />
+                  <item.icon className="w-3.5 h-3.5 shrink-0" />
                   {item.label}
                 </Link>
               ))}
-              {navItems.length > 12 && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs text-muted-foreground">+{navItems.length - 12} more in sidebar</span>
-              )}
             </div>
           )}
         </header>
-        <main className="flex-1 p-3 md:p-6 overflow-y-auto">{children}</main>
+        <main className="flex-1 min-h-0 min-w-0 w-full max-w-full p-3 sm:p-4 md:p-6 overflow-y-auto overflow-x-hidden">{children}</main>
 
         <Dialog open={logoutOpen} onOpenChange={setLogoutOpen}>
           <DialogContent>
@@ -279,6 +333,57 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 Log out
               </Button>
             </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog
+          open={searchOpen}
+          onOpenChange={(open) => {
+            setSearchOpen(open);
+            if (!open) setSearchQuery('');
+          }}
+        >
+          <DialogContent className="sm:max-w-md p-0 gap-0 overflow-hidden">
+            <DialogHeader className="p-4 pb-0">
+              <DialogTitle className="sr-only">Search dashboard</DialogTitle>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search pages..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 h-10"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setSearchOpen(false);
+                  }}
+                />
+              </div>
+            </DialogHeader>
+            <div className="max-h-[60vh] overflow-y-auto border-t border-border px-2 py-2">
+              {searchResults.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-4 text-center">No matching pages</p>
+              ) : (
+                <ul className="space-y-0.5">
+                  {searchResults.map((item) => (
+                    <li key={item.path}>
+                      <Link
+                        to={item.path}
+                        onClick={() => setSearchOpen(false)}
+                        className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                          location.pathname === item.path
+                            ? 'bg-primary/10 text-primary'
+                            : 'text-foreground hover:bg-muted'
+                        }`}
+                      >
+                        <item.icon className="w-4 h-4 shrink-0 text-muted-foreground" />
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </DialogContent>
         </Dialog>
       </div>
