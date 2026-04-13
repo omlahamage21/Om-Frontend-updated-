@@ -132,13 +132,6 @@ export default function About() {
                       Headquartered in India, we serve clients and product users across the country and are built for the Indian market — from local compliance and currency (INR) to language and support preferences.
                     </p>
                   </div>
-                  <div>
-                    <h3 className="font-display text-lg font-semibold text-foreground mb-2">Vision & Mission</h3>
-                    <ul className="space-y-2 text-sm sm:text-base text-muted-foreground">
-                      <li><span className="font-semibold text-foreground">Vision:</span> Empower Indian businesses with intelligent, secure, and well-designed software that scales with their growth.</li>
-                      <li><span className="font-semibold text-foreground">Mission:</span> Deliver reliable, AI-powered products that reduce manual work, improve efficiency, and help organisations serve their users better.</li>
-                    </ul>
-                  </div>
                 </div>
                 <div className="reveal-right">
                   <div className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-card h-full">

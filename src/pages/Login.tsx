@@ -79,9 +79,11 @@ export default function Login() {
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary/60" style={{ animation: 'orbit 12s linear infinite' }} />
         </div>
         <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }} className="relative z-10 text-center p-12">
-          <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="w-24 h-24 rounded-3xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon">
-            <img src={gymPointLogo} alt="GymPoint" className="w-14 h-14 object-contain" />
-          </motion.div>
+          <Link to="/">
+            <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="w-24 h-24 rounded-3xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon cursor-pointer">
+              <img src={gymPointLogo} alt="GymPoint" className="w-14 h-14 object-contain" />
+            </motion.div>
+          </Link>
           <h2 className="font-display text-5xl font-bold text-white mb-4">Welcome Back</h2>
           <p className="text-white/50 text-lg max-w-md">Access your gym dashboard, manage members, and leverage AI-powered health plans.</p>
           <div className="mt-12 grid grid-cols-3 gap-4">

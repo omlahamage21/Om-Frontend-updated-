@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -179,10 +179,10 @@ export default function Onboarding() {
           transition={{ duration: 0.6 }}
           className="w-full max-w-md py-6"
         >
-          <div className="flex items-center gap-2 font-display text-xl font-bold text-foreground mb-8 lg:hidden">
+          <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold text-foreground mb-8 lg:hidden">
             <img src={gymPointLogo} alt="GymPoint" className="w-9 h-9 rounded-lg object-contain" />
             GymPoint
-          </div>
+          </Link>
 
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground mb-2">
             Welcome, {user.name || 'there'}
