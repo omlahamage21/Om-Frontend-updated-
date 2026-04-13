@@ -110,10 +110,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const SidebarContent = () => (
     <div className="flex flex-col h-full min-h-0">
       <div className="flex items-center justify-between gap-2 px-4 h-16 border-b border-sidebar-border">
-        <div className="flex items-center gap-2">
+        <Link to="/" className="flex items-center gap-2">
           <img src={gymPointLogo} alt="GymPoint" className="w-8 h-8 rounded-lg object-contain shrink-0" />
           {!collapsed && <span className="font-display text-lg font-bold text-sidebar-foreground">GymPoint</span>}
-        </div>
+        </Link>
         {/* Close button for mobile */}
         <button onClick={() => setMobileOpen(false)} className="md:hidden text-sidebar-foreground/60 hover:text-sidebar-foreground">
           <X className="w-5 h-5" />

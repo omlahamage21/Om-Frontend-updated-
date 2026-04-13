@@ -545,23 +545,6 @@ export default function Pricing() {
             </div>
           </div>
         </section>
-
-        {/* CTA */}
-        <section className="py-16 gradient-hero">
-          <div className="container mx-auto px-4 text-center">
-            <div className="reveal-zoom">
-              <h2 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-                Ready to Transform Your Gym?
-              </h2>
-              <p className="text-primary-foreground/60 max-w-xl mx-auto mb-8">
-                Start your 14-day free trial today. No credit card required.
-              </p>
-              <Button size="lg" asChild className="gradient-primary border-0 text-primary-foreground rounded-xl shadow-neon">
-                <Link to="/register">Get Started Free <ArrowRight className="ml-2 w-4 h-4" /></Link>
-              </Button>
-            </div>
-          </div>
-        </section>
       </div>
 
       {/* Create / Edit plan dialog */}

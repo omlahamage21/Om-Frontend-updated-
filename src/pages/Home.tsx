@@ -11,6 +11,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { testimonialService, type Testimonial } from '@/services/endpoints';
+import { services } from '@/data/services';
+import ServiceModal from '@/components/ServiceModal';
+import ServiceCard from '@/components/ServiceCard';
 
 const FALLBACK_TESTIMONIALS: { name: string; role: string; text: string; rating: number; image: string }[] = [
   { name: 'Rajesh Kumar', role: 'Gym Owner, PowerFit', text: 'GymPoint transformed how I manage my gym. The AI plans are a game-changer — members love the personalized experience!', rating: 5, image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face' },
@@ -18,14 +21,8 @@ const FALLBACK_TESTIMONIALS: { name: string; role: string; text: string; rating:
   { name: 'Arjun Patel', role: 'Gym Chain Manager', text: 'Managing 5 gym locations from one dashboard is incredible. The analytics help me make data-driven decisions every day.', rating: 5, image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face' },
 ];
 
-const features = [
-  { icon: Brain, title: 'AI Diet & Workout Plans', description: 'Personalized plans generated using advanced AI based on member stats and goals.', color: 'from-primary to-emerald-400' },
-  { icon: Users, title: 'Member Management', description: 'Complete member lifecycle management with attendance, progress tracking, and alerts.', color: 'from-secondary to-blue-400' },
-  { icon: CreditCard, title: 'Payment & Billing', description: 'Seamless payment tracking, membership renewals, and revenue analytics.', color: 'from-amber-500 to-orange-400' },
-  { icon: BarChart3, title: 'Analytics Dashboard', description: 'Real-time insights into gym performance, member growth, and revenue trends.', color: 'from-purple-500 to-pink-400' },
-  { icon: Shield, title: 'Multi-Tenant Security', description: 'Isolated data per gym with role-based access for admins, trainers, and members.', color: 'from-cyan-500 to-teal-400' },
-  { icon: Sparkles, title: 'Inquiry Management', description: 'Capture leads, track follow-ups, and convert inquiries into memberships.', color: 'from-rose-500 to-red-400' },
-];
+const featureIcons = [Brain, Users, CreditCard, BarChart3, Shield, Sparkles];
+const featureColors = ['from-primary to-emerald-400', 'from-secondary to-blue-400', 'from-amber-500 to-orange-400', 'from-purple-500 to-pink-400', 'from-cyan-500 to-teal-400', 'from-rose-500 to-red-400'];
 
 const steps = [
   { icon: Target, step: '01', title: 'Register Your Gym', description: 'Sign up and configure your gym profile in minutes.' },
@@ -67,6 +64,8 @@ export default function Home() {
   const loaderComplete = useLoaderComplete();
   const [heroAnimate, setHeroAnimate] = useState(false);
   const [testimonials, setTestimonials] = useState<{ id?: string; name: string; role: string; text: string; rating: number; image: string }[]>(FALLBACK_TESTIMONIALS);
+  const [selectedService, setSelectedService] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     if (!loaderComplete) return;
@@ -94,6 +93,11 @@ export default function Home() {
       })
       .catch(() => {});
   }, []);
+
+  const openService = (serviceData: any) => {
+    setSelectedService(serviceData);
+    setIsModalOpen(true);
+  };
 
   return (
     <PublicLayout>
@@ -197,17 +201,20 @@ export default function Home() {
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">From AI-generated plans to payment tracking, GymPoint covers every aspect of gym management.</p>
             </div>
             <div className="stagger-children grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {features.map((f) => (
-                <div key={f.title} className="tilt-hover group relative p-7 rounded-2xl bg-card border border-border shadow-card hover:shadow-elevated transition-all duration-500 overflow-hidden">
-                  <div className={`absolute inset-0 bg-gradient-to-br ${f.color} opacity-0 group-hover:opacity-[0.04] transition-opacity duration-500`} />
-                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${f.color} flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-                    <f.icon className="w-7 h-7 text-primary-foreground" />
-                  </div>
-                  <h3 className="font-display text-xl font-semibold text-foreground mb-3">{f.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{f.description}</p>
-                  <ArrowRight className="w-4 h-4 text-muted-foreground/0 group-hover:text-primary mt-4 transition-all duration-300 group-hover:translate-x-1" />
-                </div>
-              ))}
+              {services.map((service, index) => {
+                const Icon = featureIcons[index] ?? Sparkles;
+                const color = featureColors[index] ?? 'from-primary to-emerald-400';
+
+                return (
+                  <ServiceCard
+                    key={service.id}
+                    service={service}
+                    Icon={Icon}
+                    color={color}
+                    onClick={() => openService({ ...service, Icon, color })}
+                  />
+                );
+              })}
             </div>
           </div>
         </section>
@@ -514,6 +521,12 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <ServiceModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          serviceData={selectedService}
+        />
       </div>
     </PublicLayout>
   );

@@ -196,9 +196,11 @@ export default function Register() {
           <div className="absolute bottom-20 left-20 w-96 h-96 bg-secondary/20 rounded-full blur-[120px] floating-delayed" />
         </div>
         <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9 }} className="relative z-10 text-center p-12">
-          <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="w-24 h-24 rounded-3xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon">
-            <img src={gymPointLogo} alt="GymPoint" className="w-14 h-14 object-contain" />
-          </motion.div>
+          <Link to="/">
+            <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="w-24 h-24 rounded-3xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon cursor-pointer">
+              <img src={gymPointLogo} alt="GymPoint" className="w-14 h-14 object-contain" />
+            </motion.div>
+          </Link>
           <h2 className="font-display text-5xl font-bold text-white mb-4">Get Started</h2>
           <p className="text-white/50 text-lg max-w-md">Register your gym and start managing members with AI-powered health plans today.</p>
         </motion.div>
@@ -358,6 +360,9 @@ export default function Register() {
 
           <p className="text-center text-sm text-muted-foreground mt-6">
             Already have an account? <Link to="/login" className="text-primary font-medium hover:underline">Sign in</Link>
+          </p>
+          <p className="text-center text-sm text-muted-foreground mt-2">
+            <Link to="/" className="text-primary font-medium hover:underline">← Back to Home</Link>
           </p>
         </motion.div>
       </div>
