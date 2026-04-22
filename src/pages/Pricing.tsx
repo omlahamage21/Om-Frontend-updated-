@@ -54,7 +54,7 @@ const FALLBACK_PLANS: PricingPlan[] = [
     period_label: '/month',
     annual_display: '₹29,990/year (save 17%)',
     annual_display_alt: 'Billed annually as ₹29,990',
-    description: 'Best for growing gyms in cities like Mumbai, Delhi, and Bengaluru that want AI-powered experiences.',
+    description: 'Best for growing gyms in cities like Pune, Delhi, and Bengaluru that want AI-powered experiences.',
     features: [
       'Up to 600 active members',
       'Advanced revenue & member analytics',
@@ -371,7 +371,7 @@ export default function Pricing() {
         {/* Manage plans (master admin) */}
         {isMasterAdmin && (
           <section className="py-4 bg-muted/30 border-b border-border">
-            <div className="container mx-auto px-4 max-w-5xl mx-auto flex items-center justify-between gap-4 flex-wrap">
+            <div className="container px-4 max-w-5xl flex items-center justify-between gap-4 flex-wrap">
               <span className="text-sm font-medium text-muted-foreground">Manage pricing plans</span>
               <Button onClick={openCreate} className="gradient-primary border-0 text-primary-foreground">
                 <Plus className="w-4 h-4 mr-2" /> Add plan

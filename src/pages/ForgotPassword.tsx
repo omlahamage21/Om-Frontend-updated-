@@ -1,28 +1,74 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Dumbbell, ArrowLeft, Mail, CheckCircle2, Loader2 } from 'lucide-react';
+import { ArrowLeft, Mail, CheckCircle2, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
-import { authExtraService } from '@/services/endpoints';
+import { authExtraService, authService } from '@/services/endpoints';
 import { getApiErrorMessage } from '@/lib/apiError';
+import gymPointLogo from '@/assets/gympoint-logo.png';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'registered' | 'not-registered'>('idle');
+  const emailCheckRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const checkForgotEmail = useCallback(async (value: string) => {
+    const trimmed = value.trim().toLowerCase();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailStatus('idle');
+      return;
+    }
+
+    setEmailStatus('checking');
+    try {
+      const { data } = await authService.checkEmail(trimmed);
+      setEmailStatus(data.available ? 'not-registered' : 'registered');
+    } catch {
+      setEmailStatus('idle');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (emailCheckRef.current) clearTimeout(emailCheckRef.current);
+
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailStatus('idle');
+      return;
+    }
+
+    emailCheckRef.current = setTimeout(() => {
+      void checkForgotEmail(trimmed);
+    }, 500);
+
+    return () => {
+      if (emailCheckRef.current) clearTimeout(emailCheckRef.current);
+    };
+  }, [email, checkForgotEmail]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return;
+
+    if (emailStatus !== 'registered') {
+      toast.error('Enter a registered email address', {
+        description: 'Use an email that already has a GymPoint account.',
+      });
+      return;
+    }
+
     setLoading(true);
     try {
-      await authExtraService.forgotPassword({ email });
+      await authExtraService.forgotPassword({ email: normalizedEmail });
       setSent(true);
       toast.success('Reset code sent', {
-        description: `If an account exists for ${email}, we have emailed a 6-digit reset code.`,
+        description: `If an account exists for ${normalizedEmail}, we have emailed a 6-digit reset code.`,
       });
     } catch (err) {
       toast.error('Request failed', {
@@ -42,8 +88,8 @@ export default function ForgotPassword() {
           <div className="absolute bottom-20 right-20 w-96 h-96 bg-secondary/15 rounded-full blur-[120px] floating-delayed" />
         </div>
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="relative z-10 text-center p-12">
-          <div className="w-20 h-20 rounded-2xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon">
-            <Dumbbell className="w-10 h-10 text-primary-foreground" />
+          <div className="mx-auto mb-8 flex items-center justify-center">
+            <img src={gymPointLogo} alt="GymPoint" className="w-24 h-24 object-contain drop-shadow-2xl" />
           </div>
           <h2 className="font-display text-4xl font-bold text-white mb-4">Reset Password</h2>
           <p className="text-white/60 text-lg max-w-md">Don't worry, it happens to the best of us. We'll get you back on track.</p>
@@ -53,9 +99,7 @@ export default function ForgotPassword() {
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8 bg-background overflow-y-auto">
         <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} className="w-full max-w-md">
           <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold text-foreground mb-8 lg:hidden">
-            <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center">
-              <Dumbbell className="w-5 h-5 text-primary-foreground" />
-            </div>
+            <img src={gymPointLogo} alt="GymPoint" className="w-10 h-10 object-contain" />
             GymPoint
           </Link>
 
@@ -74,10 +118,16 @@ export default function ForgotPassword() {
                     <Label htmlFor="email">Email Address</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="bg-card pl-10" />
+                        <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="bg-card pl-10" />
                     </div>
+                      <p className={`text-xs font-medium ${emailStatus === 'registered' ? 'text-emerald-600' : emailStatus === 'not-registered' ? 'text-amber-600' : 'text-muted-foreground'}`}>
+                        {emailStatus === 'checking' && 'Checking email...'}
+                        {emailStatus === 'registered' && 'Email is registered. You can request a reset code.'}
+                        {emailStatus === 'not-registered' && 'Email is not registered in the system.'}
+                        {emailStatus === 'idle' && ' '}
+                      </p>
                   </div>
-                <Button type="submit" className="w-full gradient-primary border-0 text-primary-foreground" disabled={loading}>
+                <Button type="submit" className="w-full gradient-primary border-0 text-primary-foreground" disabled={loading || emailStatus === 'checking' || emailStatus === 'not-registered'}>
                   {loading ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Sending...</span> : 'Send Reset Code'}
                   </Button>
                 </form>

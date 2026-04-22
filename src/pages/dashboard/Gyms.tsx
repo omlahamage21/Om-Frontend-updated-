@@ -30,7 +30,7 @@ import {
 import {
   Building2, Plus, Pencil, Loader2, MoreHorizontal,
   Eye, Trash2, Copy, Calendar, MapPin, Users, CreditCard,
-  Fingerprint, XCircle,
+  Fingerprint, XCircle, CheckCircle,
 } from 'lucide-react';
 import { gymService, type Gym } from '@/services/endpoints';
 import { getApiErrorMessage } from '@/lib/apiError';
@@ -148,6 +148,16 @@ export default function Gyms() {
       .catch((err) => toast({ title: 'Error', description: getApiErrorMessage(err), variant: 'destructive' }));
   };
 
+  const verifyGym = (gym: Gym) => {
+    gymService
+      .update(gym.id, { is_verified: true })
+      .then(() => {
+        toast({ title: 'Success', description: 'Gym verified.' });
+        loadGyms();
+      })
+      .catch((err) => toast({ title: 'Error', description: getApiErrorMessage(err), variant: 'destructive' }));
+  };
+
   const handleDelete = () => {
     if (!gymToDelete) return;
     setDeleting(true);
@@ -188,7 +198,8 @@ export default function Gyms() {
 
   const copyGymInfo = (gym: Gym) => {
     const created = gym.created_at ? `\nCreated: ${formatDate(gym.created_at)}` : '';
-    const text = `Gym ID: ${gym.id}\nName: ${gym.name}\nAddress: ${gym.address || '—'}\nPlan: ${gym.plan || 'basic'}\nStatus: ${gym.status || 'active'}\nSubscription expiry: ${formatExpiry(gym.subscription_expiry)}\nMembers: ${gym.member_count ?? 0}${created}`;
+    const verifiedLabel = gym.is_verified === false ? 'No (pending)' : 'Yes';
+    const text = `Gym ID: ${gym.id}\nName: ${gym.name}\nAddress: ${gym.address || '—'}\nPlan: ${gym.plan || 'basic'}\nStatus: ${gym.status || 'active'}\nVerified: ${verifiedLabel}\nSubscription expiry: ${formatExpiry(gym.subscription_expiry)}\nMembers: ${gym.member_count ?? 0}${created}`;
     navigator.clipboard.writeText(text).then(() => toast({ title: 'Copied', description: 'Gym details copied to clipboard.' }));
   };
 
@@ -274,6 +285,7 @@ export default function Gyms() {
               <TableHead>Gym Name</TableHead>
               <TableHead>Address</TableHead>
               <TableHead>Plan</TableHead>
+              <TableHead>Verified</TableHead>
               <TableHead>Members</TableHead>
               <TableHead>Expiry</TableHead>
               <TableHead>Status</TableHead>
@@ -291,6 +303,14 @@ export default function Gyms() {
                 </TableCell>
                 <TableCell className="text-muted-foreground max-w-[180px] truncate">{g.address || '—'}</TableCell>
                 <TableCell><Badge variant="secondary">{g.plan || 'basic'}</Badge></TableCell>
+                <TableCell>
+                  <Badge
+                    variant={g.is_verified === false ? 'secondary' : 'default'}
+                    className={g.is_verified === false ? '' : 'gradient-primary border-0 text-primary-foreground'}
+                  >
+                    {g.is_verified === false ? 'Pending' : 'Verified'}
+                  </Badge>
+                </TableCell>
                 <TableCell>{g.member_count ?? 0}</TableCell>
                 <TableCell className="text-muted-foreground">{formatExpiry(g.subscription_expiry)}</TableCell>
                 <TableCell>
@@ -315,6 +335,11 @@ export default function Gyms() {
                       <DropdownMenuItem onClick={() => openEdit(g)}>
                         <Pencil className="w-4 h-4 mr-2" /> Edit
                       </DropdownMenuItem>
+                      {g.is_verified === false && (
+                        <DropdownMenuItem onClick={() => verifyGym(g)}>
+                          <CheckCircle className="w-4 h-4 mr-2 text-primary" /> Verify gym
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuSeparator />
                       {g.status === 'active' ? (
                         <DropdownMenuItem onClick={() => toggleStatus(g)}>
@@ -364,6 +389,12 @@ export default function Gyms() {
                         {selected.address || 'No address set'}
                       </DialogDescription>
                       <div className="flex flex-wrap gap-2 pt-1">
+                        <Badge
+                          variant={selected.is_verified === false ? 'secondary' : 'default'}
+                          className={selected.is_verified === false ? '' : 'gradient-primary border-0 text-primary-foreground'}
+                        >
+                          {selected.is_verified === false ? 'Pending verification' : 'Verified'}
+                        </Badge>
                         <Badge variant="secondary" className="capitalize">{selected.plan || 'basic'}</Badge>
                         <Badge variant={selected.status === 'active' ? 'default' : 'destructive'}>
                           {selected.status || 'active'}

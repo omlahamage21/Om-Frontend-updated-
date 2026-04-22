@@ -78,9 +78,9 @@ export default function Careers() {
         {/* Team Image */}
         <section className="py-16 gradient-hero relative overflow-hidden">
           <div className="container mx-auto px-4">
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div className="reveal-left rounded-2xl overflow-hidden shadow-2xl magnetic-hover">
-                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80" alt="Team collaboration" className="w-full h-[350px] object-cover" loading="lazy" />
+                { title: 'Senior Full-Stack Developer', department: 'Engineering', location: 'Pune, India (Hybrid)', type: 'Full-time', description: 'Build and scale our AI-powered gym management platform using React, FastAPI, and modern cloud infrastructure.' },
+                { title: 'Product Designer (UI/UX)', department: 'Design', location: 'Pune, India (Hybrid)', type: 'Full-time', description: 'Craft beautiful, intuitive experiences for gym owners, trainers, and members across web and mobile.' },
+                { title: 'Customer Success Manager', department: 'Operations', location: 'Pune, India', type: 'Full-time', description: 'Onboard gym owners, provide training, and ensure maximum value from the GymPoint platform.' },
               </div>
               <div className="reveal-right">
                 <h2 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-4">

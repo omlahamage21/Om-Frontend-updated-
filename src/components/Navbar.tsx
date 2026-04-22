@@ -27,7 +27,7 @@ const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
     >
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
         <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold group">
-          <img src={gymPointLogo} alt="GymPoint Logo" className="w-9 h-9 rounded-lg object-contain" />
+          <img src={gymPointLogo} alt="GymPoint Logo" className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg object-contain" />
           <span className="text-foreground">
             Gym<span className="text-gradient">Point</span>
           </span>

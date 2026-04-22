@@ -1,31 +1,65 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getApiBaseUrl } from '@/config/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Eye, EyeOff, Shield, User, Mail, Lock, ArrowRight, Loader2, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, Shield, Users, Dumbbell, Activity, Mail, Lock, ArrowRight, Loader2, Check, Building2, Brain, MapPin } from 'lucide-react';
 import gymPointLogo from '@/assets/gympoint-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
-import { authService } from '@/services/endpoints';
+import { authService, homeService, type HomeOverviewResponse } from '@/services/endpoints';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 
-const SEED_PASSWORD = 'GymPoint@123';
-
-const demoAccounts = [
-  { label: 'Master Admin', description: 'Platform owner — manage all gyms & subscriptions', icon: Shield, gradient: 'from-purple-500 to-indigo-500', email: 'master@gympoint.com', password: SEED_PASSWORD },
-  { label: 'Gym Admin', description: 'Gym owner — members, trainers & payments', icon: Shield, gradient: 'from-primary to-emerald-400', email: 'admin@gympoint.com', password: SEED_PASSWORD },
-  { label: 'Trainer', description: 'Trainer view — assigned members & plans', icon: User, gradient: 'from-amber-500 to-orange-400', email: 'trainer@gympoint.com', password: SEED_PASSWORD },
-  { label: 'Member', description: 'Member view — workouts, meals & tracker', icon: User, gradient: 'from-cyan-500 to-blue-500', email: 'member@gympoint.com', password: SEED_PASSWORD },
+// Role descriptions for informational display
+const roleDescriptions = [
+  {
+    label: 'Master Admin',
+    description: 'Platform owner — manage all gyms & subscriptions',
+    icon: Shield,
+    gradient: 'from-purple-500 to-indigo-500',
+    features: ['Manage all gyms', 'View platform analytics', 'System settings'],
+  },
+  {
+    label: 'Gym Admin',
+    description: 'Gym owner — members, trainers & payments',
+    icon: Users,
+    gradient: 'from-blue-500 to-emerald-400',
+    features: ['Manage members', 'Track payments', 'Staff management'],
+  },
+  {
+    label: 'Trainer',
+    description: 'Trainer view — assigned members & plans',
+    icon: Dumbbell,
+    gradient: 'from-amber-500 to-orange-400',
+    features: ['View assigned members', 'Create AI plans', 'Track progress'],
+  },
+  {
+    label: 'Member',
+    description: 'Member view — workouts, meals & tracker',
+    icon: Activity,
+    gradient: 'from-cyan-500 to-blue-500',
+    features: ['Fitness tracker', 'Workout plans', 'Nutrition guidance'],
+  },
 ];
+
+function formatCompactNumber(value: number) {
+  return new Intl.NumberFormat('en-IN', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(Math.max(0, value || 0));
+}
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [overview, setOverview] = useState<HomeOverviewResponse | null>(null);
+  const [overviewLoading, setOverviewLoading] = useState(true);
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'registered' | 'not-registered'>('idle');
+  const emailCheckRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
@@ -33,70 +67,154 @@ export default function Login() {
     if (isAuthenticated) navigate('/dashboard', { replace: true });
   }, [isAuthenticated, navigate]);
 
+  useEffect(() => {
+    let mounted = true;
+
+    const loadOverview = async () => {
+      try {
+        const res = await homeService.getPublicOverview();
+        if (mounted) setOverview(res.data);
+      } catch {
+        if (mounted) setOverview(null);
+      } finally {
+        if (mounted) setOverviewLoading(false);
+      }
+    };
+
+    loadOverview();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const checkLoginEmail = useCallback(async (value: string) => {
+    const trimmed = value.trim().toLowerCase();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailStatus('idle');
+      return;
+    }
+
+    setEmailStatus('checking');
+    try {
+      const { data } = await authService.checkEmail(trimmed);
+      setEmailStatus(data.available ? 'not-registered' : 'registered');
+    } catch {
+      setEmailStatus('idle');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (emailCheckRef.current) clearTimeout(emailCheckRef.current);
+
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailStatus('idle');
+      return;
+    }
+
+    emailCheckRef.current = setTimeout(() => {
+      void checkLoginEmail(trimmed);
+    }, 500);
+
+    return () => {
+      if (emailCheckRef.current) clearTimeout(emailCheckRef.current);
+    };
+  }, [email, checkLoginEmail]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    try {
-      const res = await authService.login({ email, password });
-      const token = res.data.token ?? res.data.access_token;
-      const user = res.data.user;
-      if (!token || !user) throw new Error('Invalid response from server');
-      login(token, user);
-      toast.success('Welcome back!', { description: 'Successfully signed in.' });
-      navigate('/dashboard');
-    } catch (err: unknown) {
-      toast.error('Sign in failed', { description: getApiErrorMessage(err, 'Sign in failed. Check your credentials.') });
-    } finally {
-      setLoading(false);
+    
+    if (!email.trim() || !password) {
+      toast.error('Missing fields', { description: 'Please enter your email and password.' });
+      return;
     }
-  };
 
-  const handleDemoLogin = async (demo: (typeof demoAccounts)[0]) => {
     setLoading(true);
     try {
-      const res = await authService.login({ email: demo.email, password: demo.password });
+      const res = await authService.login({ email: email.trim().toLowerCase(), password });
       const token = res.data.token ?? res.data.access_token;
       const user = res.data.user;
-      if (!token || !user) throw new Error('Invalid response');
+
+      if (!token || !user) {
+        throw new Error('Invalid response from server');
+      }
+
       login(token, user);
-      toast.success(`Welcome, ${user.name}!`, { description: `Logged in as ${demo.label}`, icon: <Sparkles className="w-4 h-4" /> });
-      navigate('/dashboard');
+      toast.success('Welcome back!', { 
+        description: `Logged in as ${user.name}`,
+        icon: <Check className="w-4 h-4" />
+      });
+      
+      // Redirect based on onboarding status
+      if (!user.onboarding_completed) {
+        navigate('/onboarding');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err: unknown) {
-      toast.error('Demo login failed', { description: getApiErrorMessage(err, 'Backend not available. Start the API and run npm run seed in the backend folder.') });
+      const errorMsg = getApiErrorMessage(err, 'Invalid credentials. Please check your email and password.');
+      toast.error('Sign in failed', { description: errorMsg });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex overflow-hidden">
+    <div className="min-h-screen lg:h-screen flex overflow-hidden">
       {/* Left branding */}
-      <div className="hidden lg:flex lg:w-[45%] gradient-hero items-center justify-center relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-[45%] h-full gradient-hero items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0">
           <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&q=80" alt="Gym interior" className="absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-luminosity" />
           <div className="absolute top-20 left-10 w-72 h-72 bg-primary/20 rounded-full blur-[100px] floating" />
           <div className="absolute bottom-20 right-20 w-96 h-96 bg-secondary/15 rounded-full blur-[120px] floating-delayed" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary/60" style={{ animation: 'orbit 12s linear infinite' }} />
         </div>
-        <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }} className="relative z-10 text-center p-12">
-          <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="w-24 h-24 rounded-3xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon">
-            <img src={gymPointLogo} alt="GymPoint" className="w-14 h-14 object-contain" />
+        <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }} className="relative z-10 w-full max-w-sm px-10 text-center">
+          <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="mb-7 flex items-center justify-center">
+            <img src={gymPointLogo} alt="GymPoint" className="w-24 h-24 object-contain drop-shadow-2xl" />
           </motion.div>
-          <h2 className="font-display text-5xl font-bold text-white mb-4">Welcome Back</h2>
-          <p className="text-white/50 text-lg max-w-md">Access your gym dashboard, manage members, and leverage AI-powered health plans.</p>
-          <div className="mt-12 grid grid-cols-3 gap-4">
-            {[{ val: '500+', label: 'Gyms' }, { val: '50K+', label: 'Members' }, { val: '99.9%', label: 'Uptime' }].map((s, i) => (
-              <motion.div key={s.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 + i * 0.1 }} className="glass-dark rounded-xl p-4 border border-white/5">
-                <div className="text-primary text-2xl font-bold font-display">{s.val}</div>
-                <div className="text-white/40 text-xs">{s.label}</div>
+          <h2 className="font-display text-4xl font-bold text-white mb-3">Welcome back</h2>
+          <p className="text-white text-sm leading-relaxed max-w-sm">
+            Access your gym dashboard with a concise view of platform activity and account status.
+          </p>
+
+          <div className="mt-8 grid grid-cols-4 gap-3">
+            {[
+              { icon: Building2, label: 'Gyms onboarded', value: overviewLoading ? '—' : formatCompactNumber(overview?.stats.gyms_onboarded ?? 0) },
+              { icon: Users, label: 'Active members', value: overviewLoading ? '—' : formatCompactNumber(overview?.stats.active_members ?? 0) },
+              { icon: Brain, label: 'AI plans generated', value: overviewLoading ? '—' : formatCompactNumber(overview?.stats.ai_plans_generated ?? 0) },
+              { icon: MapPin, label: 'Cities covered', value: overviewLoading ? '—' : formatCompactNumber(overview?.coverage.cities_count ?? 0) },
+            ].map((item, index) => (
+              <motion.div
+                key={item.label}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.45 + index * 0.08 }}
+                className="flex items-center justify-center gap-2 rounded-2xl bg-white/8 px-3 py-3 backdrop-blur-sm"
+              >
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-primary shrink-0">
+                  <item.icon className="w-4.5 h-4.5" />
+                </div>
+                <div className="text-white text-lg sm:text-xl font-semibold leading-none">{item.value}</div>
               </motion.div>
             ))}
+          </div>
+
+          <div className="mt-7 flex items-center gap-3 text-xs text-white">
+            <span className="inline-flex items-center gap-2">
+              <Check className="w-4 h-4 text-primary" /> Live overview
+            </span>
+            <span className="h-1 w-1 rounded-full bg-white/30" />
+            <span className="inline-flex items-center gap-2">
+              <Shield className="w-4 h-4 text-primary" /> Secure access
+            </span>
           </div>
         </motion.div>
       </div>
 
       {/* Right form */}
-      <div className="flex-1 flex items-start sm:items-center justify-center p-4 sm:p-8 bg-background overflow-y-auto">
+      <div className="flex-1 h-full flex items-start sm:items-center justify-center p-4 sm:p-8 bg-background overflow-y-auto">
         <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} className="w-full max-w-md py-6 sm:py-0">
           <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold text-foreground mb-8 lg:hidden">
             <img src={gymPointLogo} alt="GymPoint" className="w-9 h-9 rounded-lg object-contain" />
@@ -113,9 +231,26 @@ export default function Login() {
               <Label htmlFor="email">Email</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="bg-card pl-10" />
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="you@example.com" 
+                  value={email} 
+                  onChange={(e) => setEmail(e.target.value)} 
+                  disabled={loading}
+                  required 
+                  className="bg-card pl-10" 
+                  autoComplete="email"
+                />
               </div>
+              <p className={`text-xs font-medium ${emailStatus === 'registered' ? 'text-emerald-600' : emailStatus === 'not-registered' ? 'text-amber-600' : 'text-muted-foreground'}`}>
+                {emailStatus === 'checking' && 'Checking email...'}
+                {emailStatus === 'registered' && 'Email is registered and ready for sign in.'}
+                {emailStatus === 'not-registered' && 'Email is not registered. Create an account first.'}
+                {emailStatus === 'idle' && ' '}
+              </p>
             </div>
+
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
@@ -123,20 +258,51 @@ export default function Login() {
               </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input id="password" type={showPw ? 'text' : 'password'} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required className="bg-card pl-10 pr-10" />
-                <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                <Input 
+                  id="password" 
+                  type={showPw ? 'text' : 'password'} 
+                  placeholder="••••••••" 
+                  value={password} 
+                  onChange={(e) => setPassword(e.target.value)} 
+                  disabled={loading}
+                  required 
+                  className="bg-card pl-10 pr-10"
+                  autoComplete="current-password"
+                />
+                <button 
+                  type="button" 
+                  onClick={() => setShowPw(!showPw)} 
+                  disabled={loading}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
+                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                >
                   {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
-            <Button type="submit" className="w-full gradient-primary border-0 text-primary-foreground text-base h-12 shadow-lg hover:shadow-neon transition-all duration-300" disabled={loading}>
-              {loading ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Signing in...</span> : <span className="flex items-center gap-2">Sign In <ArrowRight className="w-4 h-4" /></span>}
+
+            <Button 
+              type="submit" 
+              className="w-full gradient-primary border-0 text-primary-foreground text-base h-12 shadow-lg hover:shadow-neon transition-all duration-300" 
+              disabled={loading}
+            >
+              {loading ? (
+                <span className="flex items-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Signing in...
+                </span>
+              ) : (
+                <span className="flex items-center gap-2">
+                  Sign In <ArrowRight className="w-4 h-4" />
+                </span>
+              )}
             </Button>
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
               <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-3 text-muted-foreground font-medium">or</span></div>
             </div>
+
             <Button
               type="button"
               variant="outline"
@@ -154,26 +320,7 @@ export default function Login() {
             </Button>
           </motion.form>
 
-          {/* Demo accounts */}
-          <motion.div className="mt-8" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-            <div className="relative mb-6">
-              <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-              <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-3 text-muted-foreground font-medium">Quick Demo Access</span></div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              {demoAccounts.map((demo, i) => (
-                <motion.button key={demo.label} type="button" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.08 }} onClick={() => handleDemoLogin(demo)} disabled={loading} className="relative flex flex-col items-center gap-2 p-4 rounded-xl border border-border bg-card hover:border-primary/40 text-center overflow-hidden">
-                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${demo.gradient} flex items-center justify-center shrink-0`}>
-                    <demo.icon className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <div className="font-display text-sm font-semibold text-foreground">{demo.label}</div>
-                    <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">{demo.description}</div>
-                  </div>
-                </motion.button>
-              ))}
-            </div>
-          </motion.div>
+
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-8 space-y-2 text-center">
             <p className="text-sm text-muted-foreground">Don't have an account? <Link to="/register" className="text-primary font-medium hover:underline">Create one</Link></p>

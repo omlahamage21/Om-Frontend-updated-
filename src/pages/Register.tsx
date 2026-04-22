@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Eye, EyeOff, MapPin, Navigation, Loader2, ArrowRight, Building2, CheckCircle, XCircle, Lock } from 'lucide-react';
+import { Eye, EyeOff, MapPin, Navigation, Loader2, ArrowRight, Building2, CheckCircle, XCircle, Lock, Search, X } from 'lucide-react';
 import gymPointLogo from '@/assets/gympoint-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
 import { authService, gymService } from '@/services/endpoints';
@@ -26,11 +26,13 @@ function getPasswordChecks(password: string) {
     special: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password),
   };
 }
+
 function getPasswordStrength(password: string): number {
   if (!password) return 0;
   const c = getPasswordChecks(password);
   return [c.length, c.uppercase, c.lowercase, c.number, c.special].filter(Boolean).length;
 }
+
 function isPasswordValid(password: string): boolean {
   const c = getPasswordChecks(password);
   return c.length && c.uppercase && c.lowercase && c.number && c.special;
@@ -46,8 +48,13 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
   const [emailCheckStatus, setEmailCheckStatus] = useState<EmailCheckStatus>('idle');
+  
+  // Gym search functionality
   const [gymsList, setGymsList] = useState<{ id: string; name: string }[]>([]);
   const [gymsLoading, setGymsLoading] = useState(false);
+  const [gymSearch, setGymSearch] = useState('');
+  const [showGymOptions, setShowGymOptions] = useState(false);
+
   const emailCheckRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
@@ -93,52 +100,95 @@ export default function Register() {
 
   const showGymDropdown = form.role === 'trainer' || form.role === 'member';
 
+  // Load gyms from database
   useEffect(() => {
     if (!showGymDropdown) return;
     setGymsLoading(true);
     gymService
       .listPublic()
-      .then((res) => setGymsList(Array.isArray(res.data) ? res.data : []))
-      .catch(() => setGymsList([]))
+      .then((res) => {
+        const gyms = Array.isArray(res.data) ? res.data : [];
+        setGymsList(gyms);
+        if (gyms.length === 0) {
+          toast.info('No gyms available', { 
+            description: 'No gyms are currently registered in the system.' 
+          });
+        }
+      })
+      .catch(() => {
+        setGymsList([]);
+        toast.error('Failed to load gyms', { 
+          description: 'Unable to fetch gym list. Please try again.' 
+        });
+      })
       .finally(() => setGymsLoading(false));
   }, [showGymDropdown]);
 
+  // Filter gyms based on search
+  const filteredGyms = gymsList.filter((gym) =>
+    gym.name.toLowerCase().includes(gymSearch.toLowerCase())
+  );
+
+  const selectedGym = gymsList.find((g) => g.id === form.gym_id);
+
+  const handleGymSelect = (gym: { id: string; name: string }) => {
+    setForm((f) => ({ ...f, gym_id: gym.id }));
+    setGymSearch('');
+    setShowGymOptions(false);
+    toast.success('Gym selected', { description: `You're joining ${gym.name}` });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!form.name.trim()) {
+      toast.error('Missing name', { description: 'Please enter your full name.' });
+      return;
+    }
+
     if (emailCheckStatus === 'taken') {
-      toast.error('Please use a different email', { description: 'This email is already registered.' });
+      toast.error('Email already registered', { description: 'Please use a different email.' });
       return;
     }
+
     if (!isPasswordValid(form.password)) {
-      toast.error('Use a stronger password', { description: 'Password must meet all requirements below.' });
+      toast.error('Weak password', { description: 'Password must meet all requirements.' });
       return;
     }
+
     if (showGymDropdown && !form.gym_id) {
-      toast.error('Select your gym', { description: 'Please choose the gym you are associated with.' });
+      toast.error('Select a gym', { description: 'Please choose the gym you are associated with.' });
       return;
     }
+
+    if (form.role === 'gym_admin' && !form.gym_name.trim()) {
+      toast.error('Gym name required', { description: 'Please enter your gym name.' });
+      return;
+    }
+
     setLoading(true);
     try {
       await authService.register({
-        name: form.name,
-        email: form.email.trim(),
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
         password: form.password,
         role: form.role,
-        gym_name: form.role === 'gym_admin' ? (form.gym_name || undefined) : undefined,
-        gym_location: form.role === 'gym_admin' ? (form.gym_location?.trim() || undefined) : undefined,
+        gym_name: form.role === 'gym_admin' ? form.gym_name.trim() : undefined,
+        gym_location: form.role === 'gym_admin' ? form.gym_location.trim() : undefined,
         gym_id: showGymDropdown && form.gym_id ? form.gym_id : undefined,
       });
-      toast.success('Account created', {
-        description: 'We have sent a 6-digit verification code to your email.',
+      toast.success('Account created!', {
+        description: 'We sent a 6-digit verification code to your email.',
       });
       navigate(`/verify-email?email=${encodeURIComponent(form.email)}`);
     } catch (err: unknown) {
-      toast.error('Registration failed', { description: getApiErrorMessage(err, 'Registration failed. Please try again.') });
+      toast.error('Registration failed', { description: getApiErrorMessage(err, 'Please try again.') });
     } finally {
       setLoading(false);
     }
   };
 
+  // Map initialization for gym location
   useEffect(() => {
     if (form.role !== 'gym_admin' || !mapRef.current) return;
     const initMap = async () => {
@@ -169,7 +219,7 @@ export default function Register() {
   };
 
   const getCurrentLocation = () => {
-    if (!navigator.geolocation) { toast.error('Geolocation not supported by your browser'); return; }
+    if (!navigator.geolocation) { toast.error('Geolocation not supported'); return; }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -180,7 +230,7 @@ export default function Register() {
         setLocating(false);
         toast.success('Location detected!');
       },
-      () => { setLocating(false); toast.error('Unable to get your location'); },
+      () => { setLocating(false); toast.error('Unable to get location'); },
     );
   };
 
@@ -188,23 +238,23 @@ export default function Register() {
   const strength = getPasswordStrength(form.password);
 
   return (
-    <div className="min-h-screen flex overflow-hidden">
-      <div className="hidden lg:flex lg:w-[45%] gradient-hero items-center justify-center relative overflow-hidden">
+    <div className="min-h-screen lg:h-screen flex overflow-hidden">
+      <div className="hidden lg:flex lg:w-[45%] h-full gradient-hero items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0">
           <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=1200&q=80" alt="Gym" className="absolute inset-0 w-full h-full object-cover opacity-10 mix-blend-luminosity" />
           <div className="absolute top-20 right-10 w-72 h-72 bg-primary/30 rounded-full blur-[100px] floating" />
           <div className="absolute bottom-20 left-20 w-96 h-96 bg-secondary/20 rounded-full blur-[120px] floating-delayed" />
         </div>
         <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9 }} className="relative z-10 text-center p-12">
-          <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="w-24 h-24 rounded-3xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon">
-            <img src={gymPointLogo} alt="GymPoint" className="w-14 h-14 object-contain" />
+          <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="mx-auto mb-8 flex items-center justify-center">
+            <img src={gymPointLogo} alt="GymPoint" className="w-24 h-24 object-contain" />
           </motion.div>
           <h2 className="font-display text-5xl font-bold text-white mb-4">Get Started</h2>
           <p className="text-white/50 text-lg max-w-md">Register your gym and start managing members with AI-powered health plans today.</p>
         </motion.div>
       </div>
 
-      <div className="flex-1 flex items-start justify-center p-4 sm:p-8 bg-background overflow-y-auto">
+      <div className="flex-1 h-full flex items-start justify-center p-4 sm:p-8 bg-background overflow-y-auto">
         <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} className="w-full max-w-md py-6">
           <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold text-foreground mb-8 lg:hidden">
             <img src={gymPointLogo} alt="GymPoint" className="w-9 h-9 rounded-lg object-contain" />
@@ -330,18 +380,104 @@ export default function Register() {
             {showGymDropdown && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-2 overflow-hidden">
                 <Label className="flex items-center gap-2"><Building2 className="w-4 h-4 text-primary" /> Select Your Gym</Label>
-                <Select value={form.gym_id} onValueChange={(v) => setForm({ ...form, gym_id: v })} required={showGymDropdown}>
-                  <SelectTrigger className="bg-card">
-                    <SelectValue placeholder={gymsLoading ? 'Loading gyms...' : 'Choose a gym...'} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {gymsList.length === 0 && !gymsLoading && <div className="py-4 text-center text-sm text-muted-foreground">No gyms registered yet</div>}
-                    {gymsList.map((gym) => (
-                      <SelectItem key={gym.id} value={gym.id}>{gym.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">Select the gym you are associated with. Only registered gyms are listed.</p>
+                
+                <div className="relative">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      type="text"
+                      placeholder="Search for your gym..."
+                      value={selectedGym ? selectedGym.name : gymSearch}
+                      onChange={(e) => {
+                        setGymSearch(e.target.value);
+                        setForm((f) => ({ ...f, gym_id: '' }));
+                        setShowGymOptions(true);
+                      }}
+                      onFocus={() => setShowGymOptions(true)}
+                      disabled={loading || gymsLoading}
+                      className="bg-card pl-10 pr-10"
+                      autoComplete="off"
+                    />
+                    {form.gym_id && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setForm((f) => ({ ...f, gym_id: '' }));
+                          setGymSearch('');
+                        }}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        aria-label="Clear selection"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Dropdown options */}
+                  {showGymOptions && !form.gym_id && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto"
+                    >
+                      {gymsLoading ? (
+                        <div className="flex items-center justify-center py-8">
+                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground mr-2" />
+                          <span className="text-sm text-muted-foreground">Loading gyms...</span>
+                        </div>
+                      ) : filteredGyms.length === 0 ? (
+                        <div className="py-6 px-4 text-center">
+                          <Building2 className="w-8 h-8 text-muted-foreground/50 mx-auto mb-2" />
+                          <p className="text-sm text-muted-foreground">
+                            {gymSearch ? 'No gyms match your search' : 'No gyms available'}
+                          </p>
+                          {!gymSearch && (
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Contact your gym admin to register your gym
+                            </p>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="py-1">
+                          {filteredGyms.map((gym) => (
+                            <button
+                              key={gym.id}
+                              type="button"
+                              onClick={() => handleGymSelect(gym)}
+                              className="w-full text-left px-4 py-3 hover:bg-muted transition-colors border-b border-border last:border-b-0 flex items-center justify-between"
+                            >
+                              <div className="flex items-center gap-3 flex-1">
+                                <Building2 className="w-4 h-4 text-primary shrink-0" />
+                                <span className="text-sm font-medium text-foreground">{gym.name}</span>
+                              </div>
+                              <ArrowRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+
+                  {/* Selected gym display */}
+                  {form.gym_id && selectedGym && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="absolute top-full left-0 right-0 mt-2 bg-green-500/10 border border-green-500/30 rounded-lg p-3 flex items-center gap-2"
+                    >
+                      <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-500 shrink-0" />
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{selectedGym.name}</p>
+                        <p className="text-xs text-muted-foreground">Selected</p>
+                      </div>
+                    </motion.div>
+                  )}
+                </div>
+
+                <p className="text-xs text-muted-foreground">
+                  {gymsLoading ? 'Loading available gyms from database...' : `${gymsList.length} gym${gymsList.length !== 1 ? 's' : ''} available`}
+                </p>
               </motion.div>
             )}
 

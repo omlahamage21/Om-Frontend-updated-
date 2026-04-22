@@ -1,72 +1,137 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import PublicLayout from '@/components/PublicLayout';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { useLoaderComplete } from '@/contexts/LoaderContext';
 import {
-  Dumbbell, Brain, Users, CreditCard, BarChart3, Shield,
-  ArrowRight, Sparkles, Target, Zap, Star, ChevronRight,
-  CheckCircle2, TrendingUp, Heart, Building2, MapPin,
+  Dumbbell,
+  Brain,
+  Users,
+  CreditCard,
+  BarChart3,
+  Shield,
+  ArrowRight,
+  Sparkles,
+  Target,
+  Zap,
+  Star,
+  ChevronRight,
+  CheckCircle2,
+  Heart,
+  Building2,
+  MapPin,
+  BadgeCheck,
+  Clock3,
+  ChevronLeft,
+  Quote,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { testimonialService, type Testimonial } from '@/services/endpoints';
+import {
+  homeService,
+  testimonialService,
+  type HomeOverviewResponse,
+  type Testimonial,
+} from '@/services/endpoints';
 
-const FALLBACK_TESTIMONIALS: { name: string; role: string; text: string; rating: number; image: string }[] = [
-  { name: 'Rajesh Kumar', role: 'Gym Owner, PowerFit', text: 'GymPoint transformed how I manage my gym. The AI plans are a game-changer — members love the personalized experience!', rating: 5, image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face' },
-  { name: 'Priya Sharma', role: 'Fitness Trainer', text: 'I can now focus on training while GymPoint handles everything from diet plans to payment tracking. Absolutely brilliant!', rating: 5, image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face' },
-  { name: 'Arjun Patel', role: 'Gym Chain Manager', text: 'Managing 5 gym locations from one dashboard is incredible. The analytics help me make data-driven decisions every day.', rating: 5, image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face' },
-];
+type HomeTestimonial = {
+  id: string;
+  name: string;
+  role: string;
+  text: string;
+  rating: number;
+  image: string;
+};
 
 const features = [
-  { icon: Brain, title: 'AI Diet & Workout Plans', description: 'Personalized plans generated using advanced AI based on member stats and goals.', color: 'from-primary to-emerald-400' },
-  { icon: Users, title: 'Member Management', description: 'Complete member lifecycle management with attendance, progress tracking, and alerts.', color: 'from-secondary to-blue-400' },
-  { icon: CreditCard, title: 'Payment & Billing', description: 'Seamless payment tracking, membership renewals, and revenue analytics.', color: 'from-amber-500 to-orange-400' },
-  { icon: BarChart3, title: 'Analytics Dashboard', description: 'Real-time insights into gym performance, member growth, and revenue trends.', color: 'from-purple-500 to-pink-400' },
-  { icon: Shield, title: 'Multi-Tenant Security', description: 'Isolated data per gym with role-based access for admins, trainers, and members.', color: 'from-cyan-500 to-teal-400' },
-  { icon: Sparkles, title: 'Inquiry Management', description: 'Capture leads, track follow-ups, and convert inquiries into memberships.', color: 'from-rose-500 to-red-400' },
+  {
+    icon: Brain,
+    title: 'AI Plan Engine',
+    description: 'Generate personalized workout and nutrition plans from real member goals and preferences.',
+    color: 'from-primary to-emerald-400',
+    href: '/register',
+  },
+  {
+    icon: Users,
+    title: 'Member Lifecycle Management',
+    description: 'Manage onboarding, profiles, progress, and engagement from a single operational dashboard.',
+    color: 'from-secondary to-blue-400',
+    href: '/register',
+  },
+  {
+    icon: CreditCard,
+    title: 'Billing & Revenue Control',
+    description: 'Track payments, monitor renewals, and keep revenue visibility high across your business.',
+    color: 'from-amber-500 to-orange-400',
+    href: '/pricing',
+  },
+  {
+    icon: BarChart3,
+    title: 'Business Analytics',
+    description: 'Use actionable insights to improve retention, trainer productivity, and member outcomes.',
+    color: 'from-purple-500 to-pink-400',
+    href: '/pricing',
+  },
+  {
+    icon: Shield,
+    title: 'Role-Based Secure Access',
+    description: 'Run multi-location operations with scoped permissions for admins, trainers, and members.',
+    color: 'from-cyan-500 to-teal-400',
+    href: '/contact',
+  },
 ];
 
 const steps = [
-  { icon: Target, step: '01', title: 'Register Your Gym', description: 'Sign up and configure your gym profile in minutes.' },
-  { icon: Users, step: '02', title: 'Add Members', description: 'Onboard members with health stats and assign trainers.' },
-  { icon: Brain, step: '03', title: 'Generate AI Plans', description: 'AI creates personalized diet and workout plans instantly.' },
-  { icon: Zap, step: '04', title: 'Track & Grow', description: 'Monitor progress, manage payments, and scale your business.' },
+  { icon: Target, step: '01', title: 'Register Your Gym', description: 'Create your account and configure your fitness business profile.' },
+  { icon: Users, step: '02', title: 'Onboard Members', description: 'Capture member information, trainer mapping, and engagement details.' },
+  { icon: Brain, step: '03', title: 'Generate AI Plans', description: 'Create plans instantly for each member based on real training goals.' },
+  { icon: Zap, step: '04', title: 'Operate & Scale', description: 'Track growth, renewals, and performance in one streamlined system.' },
 ];
 
-const stats = [
-  { value: '500+', label: 'Gyms Onboarded', icon: Dumbbell },
-  { value: '50K+', label: 'Active Members', icon: Users },
-  { value: '1M+', label: 'AI Plans Generated', icon: Brain },
-  { value: '99.9%', label: 'Uptime', icon: TrendingUp },
+const poweredByCards = [
+  {
+    icon: Shield,
+    title: 'Secure By Design',
+    description: 'JWT auth, role controls, and tenant-safe architecture for professional operations.',
+  },
+  {
+    icon: Brain,
+    title: 'AI-Ready Workflows',
+    description: 'AI plans are integrated directly into member management and trainer workflows.',
+  },
+  {
+    icon: BarChart3,
+    title: 'Decision-Focused Analytics',
+    description: 'Understand growth, member engagement, and service quality using live platform data.',
+  },
+  {
+    icon: Users,
+    title: 'Human-Centered Support',
+    description: 'Structured support ticketing and response workflows keep teams and members aligned.',
+  },
 ];
 
-const clientGyms = [
-  { name: 'FitZone Mumbai', city: 'Mumbai', members: '248+' },
-  { name: 'PowerHouse Delhi', city: 'Delhi', members: '520+' },
-  { name: 'Iron Gym Pune', city: 'Pune', members: '185+' },
-  { name: 'Flex Fitness Bangalore', city: 'Bangalore', members: '340+' },
-  { name: 'Alpha Gym Hyderabad', city: 'Hyderabad', members: '290+' },
-  { name: 'Titan Fitness Chennai', city: 'Chennai', members: '410+' },
-  { name: 'Beast Mode Jaipur', city: 'Jaipur', members: '155+' },
-  { name: 'CrossFit Ahmedabad', city: 'Ahmedabad', members: '220+' },
-  { name: 'MuscleMania Kolkata', city: 'Kolkata', members: '195+' },
-  { name: 'FitLife Lucknow', city: 'Lucknow', members: '130+' },
-  { name: 'Power Play Chandigarh', city: 'Chandigarh', members: '175+' },
-  { name: 'GymNation Kochi', city: 'Kochi', members: '160+' },
-  { name: 'Pump House Indore', city: 'Indore', members: '140+' },
-  { name: 'Elite Fitness Surat', city: 'Surat', members: '205+' },
-  { name: 'The Gym Club Nagpur', city: 'Nagpur', members: '115+' },
-  { name: 'Core Strength Bhopal', city: 'Bhopal', members: '95+' },
-];
+function formatCompactNumber(value: number) {
+  return new Intl.NumberFormat('en-IN', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(Math.max(0, value || 0));
+}
+
+function getInitial(name: string) {
+  const trimmed = (name || '').trim();
+  return trimmed ? trimmed[0].toUpperCase() : 'G';
+}
 
 export default function Home() {
   const revealRef = useScrollReveal();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const loaderComplete = useLoaderComplete();
   const [heroAnimate, setHeroAnimate] = useState(false);
-  const [testimonials, setTestimonials] = useState<{ id?: string; name: string; role: string; text: string; rating: number; image: string }[]>(FALLBACK_TESTIMONIALS);
+  const [overview, setOverview] = useState<HomeOverviewResponse | null>(null);
+  const [testimonials, setTestimonials] = useState<HomeTestimonial[]>([]);
+  const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
     if (!loaderComplete) return;
@@ -75,34 +140,123 @@ export default function Home() {
   }, [loaderComplete]);
 
   useEffect(() => {
+    let mounted = true;
+    homeService
+      .getPublicOverview()
+      .then((res) => {
+        if (!mounted) return;
+        setOverview(res.data);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setOverview(null);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
     testimonialService
       .getPublic()
       .then((res) => {
+        if (!mounted) return;
         const data = Array.isArray(res.data) ? res.data : [];
-        if (data.length > 0) {
-          setTestimonials(
-            data.map((t: Testimonial) => ({
-              id: t.id,
-              name: t.name,
-              role: t.role ?? '',
-              text: t.text,
-              rating: t.rating ?? 5,
-              image: t.image ?? '',
-            }))
-          );
-        }
+        const normalized = data
+          .filter((t: Testimonial) => Boolean(t?.name && t?.text))
+          .map((t: Testimonial) => ({
+            id: t.id,
+            name: t.name,
+            role: t.role ?? '',
+            text: t.text,
+            rating: Math.min(5, Math.max(1, Number(t.rating) || 5)),
+            image: t.image ?? '',
+          }));
+        setTestimonials(normalized);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!mounted) return;
+        setTestimonials([]);
+      });
+    return () => {
+      mounted = false;
+    };
   }, []);
+
+  useEffect(() => {
+    if (testimonials.length <= 1) return;
+    const interval = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % testimonials.length);
+    }, 5500);
+    return () => window.clearInterval(interval);
+  }, [testimonials.length]);
+
+  useEffect(() => {
+    if (testimonials.length === 0) {
+      setActiveSlide(0);
+      return;
+    }
+    setActiveSlide((prev) => Math.min(prev, testimonials.length - 1));
+  }, [testimonials.length]);
+
+  const stats = useMemo(
+    () => [
+      {
+        value: formatCompactNumber(overview?.stats.gyms_onboarded ?? 0),
+        rawValue: overview?.stats.gyms_onboarded ?? 0,
+        label: 'Gyms Onboarded',
+        icon: Dumbbell,
+      },
+      {
+        value: formatCompactNumber(overview?.stats.active_members ?? 0),
+        rawValue: overview?.stats.active_members ?? 0,
+        label: 'Active Members',
+        icon: Users,
+      },
+      {
+        value: formatCompactNumber(overview?.stats.ai_plans_generated ?? 0),
+        rawValue: overview?.stats.ai_plans_generated ?? 0,
+        label: 'AI Plans Generated',
+        icon: Brain,
+      },
+      {
+        value: overview?.stats.uptime_display ?? '0s',
+        rawValue: overview?.stats.uptime_seconds ?? 0,
+        label: 'Uptime',
+        icon: Clock3,
+      },
+    ],
+    [overview]
+  );
+
+  const verifiedGyms = overview?.verified_gyms ?? [];
+  const visiblePartners = verifiedGyms.slice(0, 12);
+  const marqueePartners = visiblePartners.length > 0 ? [...visiblePartners, ...visiblePartners] : [];
+
+  const handlePrevSlide = () => {
+    if (testimonials.length <= 1) return;
+    setActiveSlide((prev) => (prev - 1 + testimonials.length) % testimonials.length);
+  };
+
+  const handleNextSlide = () => {
+    if (testimonials.length <= 1) return;
+    setActiveSlide((prev) => (prev + 1) % testimonials.length);
+  };
 
   return (
     <PublicLayout>
       <div ref={revealRef}>
-        {/* ───── HERO ───── */}
+        {/* HERO */}
         <section className="relative overflow-hidden min-h-[100vh] flex items-center">
           <div className="absolute inset-0">
             <div className="absolute inset-0 gradient-hero" />
-            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1920&q=80" alt="Modern gym interior" className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity" loading="eager" />
+            <img
+              src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1920&q=80"
+              alt="Modern gym interior"
+              className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity"
+              loading="eager"
+            />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black" />
           </div>
 
@@ -115,14 +269,21 @@ export default function Home() {
 
           <div className="container mx-auto px-4 py-32 md:py-40 relative z-10">
             <div className="max-w-4xl mx-auto text-center">
-              <div className={`inline-flex items-center gap-2 px-5 py-2 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-medium mb-8 transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.2s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
+              <div
+                className={`inline-flex items-center gap-2 px-5 py-2 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-medium mb-8 transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`}
+                style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.2s both' } : { transform: 'translateY(60px) scale(0.95)' }}
+              >
                 <Sparkles className="w-4 h-4" />
                 AI-Powered Gym Management Platform
                 <ChevronRight className="w-3 h-3" />
               </div>
 
-              <h1 className={`font-display text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-primary-foreground mb-8 leading-[0.95] tracking-tight transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.4s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
-                Transform Your<br />
+              <h1
+                className={`font-display text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-primary-foreground mb-8 leading-[0.95] tracking-tight transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`}
+                style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.4s both' } : { transform: 'translateY(60px) scale(0.95)' }}
+              >
+                Transform Your
+                <br />
                 Gym with{' '}
                 <span className="text-shimmer relative">
                   AI Power
@@ -132,14 +293,20 @@ export default function Home() {
                 </span>
               </h1>
 
-              <p className={`text-lg md:text-xl text-primary-foreground/60 mb-12 max-w-2xl mx-auto leading-relaxed transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.6s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
-                The all-in-one SaaS platform for gym owners. Manage members, generate AI-powered diet & workout plans, track payments, and grow your fitness business.
+              <p
+                className={`text-lg md:text-xl text-primary-foreground/60 mb-12 max-w-2xl mx-auto leading-relaxed transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`}
+                style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.6s both' } : { transform: 'translateY(60px) scale(0.95)' }}
+              >
+                Run operations, member engagement, AI plans, and billing from one professional platform built for modern fitness businesses.
               </p>
 
-              <div className={`flex flex-col sm:flex-row gap-4 justify-center items-center transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.8s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
+              <div
+                className={`flex flex-col sm:flex-row gap-4 justify-center items-center transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`}
+                style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 0.8s both' } : { transform: 'translateY(60px) scale(0.95)' }}
+              >
                 <Button
                   size="lg"
-                  className="gradient-primary border-0 text-primary-foreground text-base px-8 py-6 text-lg rounded-xl shadow-neon hover:scale-105 transition-transform duration-300"
+                  className="gradient-primary border-0 text-primary-foreground text-lg px-8 py-6 rounded-xl shadow-neon hover:scale-105 transition-transform duration-300"
                   onClick={() => navigate(isAuthenticated ? '/dashboard' : '/register')}
                 >
                   {isAuthenticated ? (
@@ -154,7 +321,10 @@ export default function Home() {
                 </Button>
               </div>
 
-              <div className={`mt-10 md:mt-16 flex flex-wrap justify-center gap-4 md:gap-8 text-white text-xs sm:text-sm transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 1s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
+              <div
+                className={`mt-10 md:mt-16 flex flex-wrap justify-center gap-4 md:gap-8 text-white text-xs sm:text-sm transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`}
+                style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 1s both' } : { transform: 'translateY(60px) scale(0.95)' }}
+              >
                 <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-white" />No credit card required</span>
                 <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-white" />14-day free trial</span>
                 <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-white" />Cancel anytime</span>
@@ -162,7 +332,10 @@ export default function Home() {
             </div>
           </div>
 
-          <div className={`absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-primary-foreground/30 transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`} style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 1.2s both' } : { transform: 'translateY(60px) scale(0.95)' }}>
+          <div
+            className={`absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-primary-foreground/30 transition-opacity duration-300 ${heroAnimate ? 'opacity-100' : 'opacity-0'}`}
+            style={heroAnimate ? { animation: 'reveal-up 0.8s ease-out 1.2s both' } : { transform: 'translateY(60px) scale(0.95)' }}
+          >
             <span className="text-xs tracking-widest uppercase">Scroll</span>
             <div className="w-5 h-8 rounded-full border border-primary-foreground/20 flex justify-center pt-1.5">
               <div className="w-1 h-2 rounded-full bg-primary/60 animate-bounce" />
@@ -170,49 +343,56 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ───── STATS BAR ───── */}
+        {/* STATS BAR */}
         <section className="relative -mt-16 z-20">
           <div className="container mx-auto px-4">
-            <div className="reveal-flip rounded-2xl p-8 grid grid-cols-2 md:grid-cols-4 gap-6 bg-white/90 backdrop-blur-sm border border-white/50 shadow-lg">
+            <div className="reveal-flip rounded-2xl p-8 grid grid-cols-2 md:grid-cols-4 gap-6 bg-white border border-border shadow-lg">
               {stats.map((s) => (
                 <div key={s.label} className="text-center">
-                  <s.icon className="w-6 h-6 text-primary mx-auto mb-2 opacity-90" />
-                  <div className="font-display text-3xl md:text-4xl font-bold text-foreground" data-count={s.value.replace(/[^0-9.]/g, '')}>{s.value}</div>
-                  <div className="text-sm text-muted-foreground mt-1 opacity-90">{s.label}</div>
+                  <s.icon className="w-6 h-6 text-primary mx-auto mb-2" />
+                  <div className="font-display text-3xl md:text-4xl font-bold text-foreground">{s.value}</div>
+                  <div className="text-sm text-muted-foreground mt-1">{s.label}</div>
+                  <div className="text-[11px] text-muted-foreground/80 mt-1">{typeof s.rawValue === 'number' ? `${s.rawValue.toLocaleString('en-IN')} recorded` : ''}</div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ───── FEATURES ───── */}
+        {/* FEATURES */}
         <section className="py-24 md:py-32 bg-background relative overflow-hidden">
           <div className="absolute inset-0 mesh-gradient opacity-50" />
           <div className="container mx-auto px-4 relative">
             <div className="reveal-blur text-center mb-20">
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4">Features</span>
               <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">
-                Everything You Need to Run<br />a <span className="text-gradient">Modern Gym</span>
+                Enterprise-Ready Tools for
+                <br />
+                <span className="text-gradient">High-Performance Gyms</span>
               </h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">From AI-generated plans to payment tracking, GymPoint covers every aspect of gym management.</p>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                Designed for operators who want reliability, measurable outcomes, and a premium member experience.
+              </p>
             </div>
             <div className="stagger-children grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {features.map((f) => (
                 <div key={f.title} className="tilt-hover group relative p-7 rounded-2xl bg-card border border-border shadow-card hover:shadow-elevated transition-all duration-500 overflow-hidden">
-                  <div className={`absolute inset-0 bg-gradient-to-br ${f.color} opacity-0 group-hover:opacity-[0.04] transition-opacity duration-500`} />
+                  <div className={`absolute inset-0 bg-gradient-to-br ${f.color} opacity-0 group-hover:opacity-[0.05] transition-opacity duration-500`} />
                   <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${f.color} flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <f.icon className="w-7 h-7 text-primary-foreground" />
                   </div>
                   <h3 className="font-display text-xl font-semibold text-foreground mb-3">{f.title}</h3>
                   <p className="text-muted-foreground text-sm leading-relaxed">{f.description}</p>
-                  <ArrowRight className="w-4 h-4 text-muted-foreground/0 group-hover:text-primary mt-4 transition-all duration-300 group-hover:translate-x-1" />
+                  <Link to={f.href} className="inline-flex items-center gap-2 text-sm font-semibold text-primary mt-5">
+                    Explore feature <ArrowRight className="w-4 h-4" />
+                  </Link>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ───── GYM SHOWCASE ───── */}
+        {/* WHY GYMPOINT */}
         <section className="py-24 md:py-32 gradient-hero relative overflow-hidden">
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <div className="absolute -top-40 -right-40 w-96 h-96 bg-primary/10 rounded-full blur-[150px]" data-parallax="0.2" />
@@ -222,11 +402,20 @@ export default function Home() {
               <div className="reveal-left">
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-6">Why GymPoint</span>
                 <h2 className="font-display text-4xl md:text-5xl font-bold text-primary-foreground mb-6 leading-tight">
-                  Built for<br /><span className="text-gradient-neon">Modern Gyms</span>
+                  Built for
+                  <br />
+                  <span className="text-gradient-neon">Modern Gym Operations</span>
                 </h2>
-                <p className="text-primary-foreground/60 text-lg mb-8 leading-relaxed">Whether you run a single studio or a chain of fitness centers, GymPoint scales with your ambition.</p>
+                <p className="text-primary-foreground/60 text-lg mb-8 leading-relaxed">
+                  Whether you run one studio or a multi-location network, GymPoint gives your team the control and clarity required to scale.
+                </p>
                 <div className="space-y-4 mb-8">
-                  {['Multi-location management from one dashboard', 'AI generates plans in under 10 seconds', 'Real-time revenue & member analytics', 'Automated membership renewal reminders'].map((item) => (
+                  {[
+                    'Verified gyms visible in a trusted public network',
+                    'AI plans are stored and measurable for real progress tracking',
+                    'Operational insights for members, billing, and retention',
+                    'Support workflows with email notifications for every request',
+                  ].map((item) => (
                     <div key={item} className="flex items-center gap-3">
                       <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
                       <span className="text-primary-foreground/70 text-sm">{item}</span>
@@ -241,18 +430,29 @@ export default function Home() {
               </div>
               <div className="reveal-right relative">
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl magnetic-hover">
-                  <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=800&q=80" alt="Gym workout area" className="w-full h-[500px] object-cover" loading="lazy" />
+                  <img
+                    src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=800&q=80"
+                    alt="Gym workout area"
+                    className="w-full h-[500px] object-cover"
+                    loading="lazy"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                   <div className="absolute bottom-6 left-6 glass-dark rounded-xl p-4 border border-primary-foreground/10" data-parallax="-0.05">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg gradient-primary flex items-center justify-center"><TrendingUp className="w-5 h-5 text-primary-foreground" /></div>
-                      <div><div className="text-primary-foreground text-sm font-semibold">Revenue Growth</div><div className="text-primary text-xl font-bold">+147%</div></div>
+                      <div className="w-10 h-10 rounded-lg gradient-primary flex items-center justify-center"><BadgeCheck className="w-5 h-5 text-primary-foreground" /></div>
+                      <div>
+                        <div className="text-primary-foreground text-sm font-semibold">Verified Gyms</div>
+                        <div className="text-primary text-xl font-bold">{formatCompactNumber(overview?.stats.gyms_onboarded ?? 0)}</div>
+                      </div>
                     </div>
                   </div>
                   <div className="absolute top-6 right-6 glass-dark rounded-xl p-4 border border-primary-foreground/10" data-parallax="0.05">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-lg bg-secondary/20 flex items-center justify-center"><Users className="w-5 h-5 text-secondary" /></div>
-                      <div><div className="text-primary-foreground text-sm font-semibold">New Members</div><div className="text-secondary text-xl font-bold">+89</div></div>
+                      <div>
+                        <div className="text-primary-foreground text-sm font-semibold">Active Members</div>
+                        <div className="text-secondary text-xl font-bold">{formatCompactNumber(overview?.stats.active_members ?? 0)}</div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -261,7 +461,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ───── HOW IT WORKS ───── */}
+        {/* HOW IT WORKS */}
         <section className="py-24 md:py-32 bg-background relative">
           <div className="container mx-auto px-4">
             <div className="reveal-scale text-center mb-20">
@@ -286,156 +486,253 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ───── GYM IMAGES GRID ───── */}
+        {/* POWERED BY GYMPOINT */}
         <section className="py-24 md:py-32 bg-muted/30 relative overflow-hidden">
-          <div className="container mx-auto px-4">
+          <div className="absolute inset-0 mesh-gradient opacity-40" />
+          <div className="container mx-auto px-4 relative z-10">
             <div className="reveal-rotate text-center mb-16">
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4">Powered by GymPoint</span>
               <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">Empowering <span className="text-gradient">Fitness Everywhere</span></h2>
-            </div>
-            <div className="stagger-children grid grid-cols-2 md:grid-cols-4 gap-4">
-              {[
-                { src: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=400&q=80', alt: 'Weight training' },
-                { src: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=400&q=80', alt: 'Gym equipment' },
-                { src: 'https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=400&q=80', alt: 'Cardio workout' },
-                { src: 'https://images.unsplash.com/photo-1558611848-73f7eb4001a1?w=400&q=80', alt: 'Fitness training' },
-                { src: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&q=80', alt: 'Muscle building' },
-                { src: 'https://images.unsplash.com/photo-1576678927484-cc907957088c?w=400&q=80', alt: 'Personal training' },
-                { src: 'https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=400&q=80', alt: 'Gym class' },
-                { src: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=400&q=80', alt: 'Stretching exercise' },
-              ].map((img, i) => (
-                <div key={img.alt} className={`group relative overflow-hidden rounded-2xl ${i === 0 || i === 5 ? 'md:row-span-2' : ''}`}>
-                  <img src={img.src} alt={img.alt} className={`w-full object-cover group-hover:scale-110 transition-transform duration-700 ${i === 0 || i === 5 ? 'h-48 md:h-full' : 'h-48 md:h-56'}`} loading="lazy" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="absolute bottom-3 left-3 text-primary-foreground text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">{img.alt}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ───── OUR CLIENTS - MARQUEE ───── */}
-        <section className="py-24 md:py-32 bg-background relative overflow-hidden">
-          <div className="absolute inset-0 mesh-gradient opacity-30" />
-          <div className="container mx-auto px-4 mb-16 relative z-10">
-            <div className="reveal-blur text-center">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4">
-                <Building2 className="w-3.5 h-3.5" /> Trusted Partners
-              </span>
-              <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-foreground mb-6">
-                Trusted by <span className="text-shimmer">500+ Gyms</span>
-                <br />
-                <span className="text-muted-foreground text-2xl sm:text-3xl md:text-4xl font-medium">Across India</span>
-              </h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
-                From boutique studios to multi-location franchises, fitness businesses of all sizes rely on GymPoint to power their growth.
+              <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
+                A professional operating layer for gyms that want dependable systems, premium service, and measurable growth.
               </p>
-              {/* Trust indicators */}
-              <div className="flex flex-wrap justify-center gap-6 mt-8">
-                {[
-                  { icon: Star, label: '4.9/5 Rating' },
-                  { icon: Shield, label: 'Enterprise Security' },
-                  { icon: TrendingUp, label: '99.9% Uptime' },
-                ].map((item) => (
-                  <div key={item.label} className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <item.icon className="w-4 h-4 text-primary" />
-                    <span>{item.label}</span>
+            </div>
+
+            <div className="grid lg:grid-cols-2 gap-8">
+              <div className="reveal-left rounded-3xl bg-card border border-border shadow-card p-8">
+                <h3 className="font-display text-2xl font-bold text-foreground mb-3">Operational Intelligence, Not Just Software</h3>
+                <p className="text-muted-foreground mb-8 leading-relaxed">
+                  GymPoint connects onboarding, member management, AI planning, and support processes with data-backed visibility.
+                </p>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="rounded-xl border border-border bg-background p-4">
+                    <div className="text-xs text-muted-foreground mb-1">Verified gyms</div>
+                    <div className="font-display text-2xl font-bold text-foreground">{(overview?.stats.gyms_onboarded ?? 0).toLocaleString('en-IN')}</div>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background p-4">
+                    <div className="text-xs text-muted-foreground mb-1">Active members</div>
+                    <div className="font-display text-2xl font-bold text-foreground">{(overview?.stats.active_members ?? 0).toLocaleString('en-IN')}</div>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background p-4">
+                    <div className="text-xs text-muted-foreground mb-1">AI plans generated</div>
+                    <div className="font-display text-2xl font-bold text-foreground">{(overview?.stats.ai_plans_generated ?? 0).toLocaleString('en-IN')}</div>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background p-4">
+                    <div className="text-xs text-muted-foreground mb-1">Cities covered</div>
+                    <div className="font-display text-2xl font-bold text-foreground">{(overview?.coverage.cities_count ?? 0).toLocaleString('en-IN')}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="reveal-right grid sm:grid-cols-2 gap-4">
+                {poweredByCards.map((item) => (
+                  <div key={item.title} className="rounded-2xl bg-card border border-border shadow-card p-6">
+                    <div className="w-11 h-11 rounded-xl gradient-primary flex items-center justify-center mb-4">
+                      <item.icon className="w-5 h-5 text-primary-foreground" />
+                    </div>
+                    <h4 className="font-display text-lg font-semibold text-foreground mb-2">{item.title}</h4>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
                   </div>
                 ))}
               </div>
             </div>
           </div>
+        </section>
 
-          {/* Row 1 — Left to Right */}
-          <div className="relative mb-6 overflow-hidden">
-            <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-background to-transparent z-10" />
-            <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-background to-transparent z-10" />
-            <div className="flex scroll-marquee w-max">
-              {[...clientGyms, ...clientGyms].map((gym, i) => (
-                <div key={`r1-${i}`} className="flex-shrink-0 mx-3">
-                  <div className="group flex items-center gap-4 px-6 py-5 rounded-2xl bg-card border border-border shadow-card hover:shadow-neon hover:border-primary/40 transition-all duration-500 min-w-[280px] relative overflow-hidden">
-                    <div className="absolute inset-0 gradient-primary opacity-0 group-hover:opacity-[0.04] transition-opacity duration-500" />
-                    <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300">
-                      <Dumbbell className="w-7 h-7 text-primary-foreground" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-display font-bold text-foreground text-base truncate">{gym.name}</p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                        <MapPin className="w-3 h-3 shrink-0 text-primary" />
-                        <span>{gym.city}</span>
-                        <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold text-[10px]">{gym.members} members</span>
+        {/* TRUSTED PARTNERS */}
+        <section className="py-24 md:py-32 relative overflow-hidden">
+          <div className="w-full px-4 sm:px-6 lg:px-8 relative z-10">
+            <div className="reveal-blur text-center mb-14">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4">
+                <Building2 className="w-3.5 h-3.5" /> Trusted Partners
+              </span>
+              <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-foreground mb-4">
+                Trusted by <span className="text-shimmer">{formatCompactNumber(overview?.stats.gyms_onboarded ?? 0)} Verified Gyms</span>
+              </h2>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                Across {(overview?.coverage.cities_count ?? 0).toLocaleString('en-IN')} cities in India with verified operational profiles.
+              </p>
+            </div>
+
+            {visiblePartners.length === 0 ? (
+              <div className="reveal rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground max-w-2xl mx-auto">
+                Verified partner gyms will appear here as soon as onboarding records are available.
+              </div>
+            ) : (
+              <div className="relative overflow-hidden py-2">
+                <div className="absolute inset-y-0 left-0 w-20 sm:w-32 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
+                <div className="absolute inset-y-0 right-0 w-20 sm:w-32 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
+                <div className="flex w-max gap-5 px-0 sm:px-2 scroll-marquee">
+                  {marqueePartners.map((gym, index) => (
+                    <div key={`${gym.id}-${index}`} className="group flex-shrink-0 w-[280px] sm:w-[300px] rounded-2xl bg-background border border-border shadow-card p-6 hover:shadow-elevated transition-all duration-400">
+                      <div className="flex items-start justify-between gap-4 mb-4">
+                        <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center shadow-md">
+                          <Building2 className="w-6 h-6 text-primary-foreground" />
+                        </div>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                          <BadgeCheck className="w-3.5 h-3.5" /> Verified
+                        </span>
+                      </div>
+
+                      <h3 className="font-display text-lg font-semibold text-foreground leading-tight mb-2">{gym.name}</h3>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
+                        <MapPin className="w-4 h-4 text-primary" />
+                        <span>{gym.city || gym.address || 'India'}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm border-t border-border pt-3">
+                        <span className="text-muted-foreground">Active members</span>
+                        <span className="font-semibold text-foreground">{(gym.member_count || 0).toLocaleString('en-IN')}</span>
                       </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Row 2 — Right to Left */}
-          <div className="relative overflow-hidden">
-            <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-background to-transparent z-10" />
-            <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-background to-transparent z-10" />
-            <div className="flex scroll-marquee-reverse w-max">
-              {[...clientGyms.slice(8), ...clientGyms.slice(0, 8), ...clientGyms.slice(8), ...clientGyms.slice(0, 8)].map((gym, i) => (
-                <div key={`r2-${i}`} className="flex-shrink-0 mx-3">
-                  <div className="group flex items-center gap-4 px-6 py-5 rounded-2xl bg-card border border-border shadow-card hover:shadow-neon hover:border-secondary/40 transition-all duration-500 min-w-[280px] relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-secondary to-blue-400 opacity-0 group-hover:opacity-[0.04] transition-opacity duration-500" />
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-secondary to-blue-400 flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300">
-                      <Building2 className="w-7 h-7 text-white" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-display font-bold text-foreground text-base truncate">{gym.name}</p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                        <MapPin className="w-3 h-3 shrink-0 text-secondary" />
-                        <span>{gym.city}</span>
-                        <span className="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-bold text-[10px]">{gym.members} members</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* ───── TESTIMONIALS ───── */}
-        <section className="py-24 md:py-32 bg-background relative">
+        {/* TESTIMONIALS */}
+        <section className="py-24 md:py-32 bg-background relative overflow-hidden">
           <div className="absolute inset-0 mesh-gradient opacity-30" />
+          <div className="absolute top-6 right-0 w-72 h-72 bg-primary/10 rounded-full blur-[140px] pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-secondary/10 rounded-full blur-[140px] pointer-events-none" />
           <div className="container mx-auto px-4 relative">
             <div className="reveal-blur text-center mb-16">
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4"><Heart className="w-3 h-3" />Testimonials</span>
-              <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">Loved by <span className="text-shimmer">Gym Owners</span></h2>
+              <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">
+                Trusted by <span className="text-shimmer">Gym Owners</span> who expect results
+              </h2>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
+                Real feedback from operators, trainers, and fitness teams using GymPoint to run a sharper, more reliable business.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 mt-6 text-xs sm:text-sm text-muted-foreground">
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-border">
+                  <BadgeCheck className="w-4 h-4 text-primary" /> Verified client feedback
+                </span>
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-border">
+                  <Clock3 className="w-4 h-4 text-primary" /> Auto-rotating featured stories
+                </span>
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-border">
+                  <Quote className="w-4 h-4 text-primary" /> Real platform usage
+                </span>
+              </div>
             </div>
-            <div className="stagger-children grid md:grid-cols-3 gap-8">
-              {testimonials.map((t, i) => (
-                <div key={t.id ?? `t-${i}`} className="tilt-hover group p-8 rounded-2xl bg-card border border-border shadow-card hover:shadow-elevated transition-all duration-500">
-                  <div className="flex gap-1 mb-6">
-                    {Array.from({ length: t.rating }).map((_, j) => (
-                      <Star key={j} className="w-5 h-5 fill-amber-400 text-amber-400" />
+
+            {testimonials.length === 0 ? (
+              <div className="reveal rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground max-w-2xl mx-auto">
+                Testimonials will appear here when verified client feedback is published.
+              </div>
+            ) : (
+              <div className="max-w-5xl mx-auto reveal">
+                <div className="relative rounded-[2rem] border border-border bg-card shadow-elevated overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 pointer-events-none" />
+                  <div
+                    className="flex transition-transform duration-700 ease-out relative z-10"
+                    style={{ transform: `translateX(-${activeSlide * 100}%)` }}
+                  >
+                    {testimonials.map((t) => (
+                      <article key={t.id} className="min-w-full p-6 sm:p-8 md:p-12">
+                        <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 items-center">
+                          <div className="relative rounded-3xl bg-background/90 border border-border p-6 sm:p-8 shadow-card">
+                            <div className="absolute top-5 right-5 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                              <Quote className="w-5 h-5" />
+                            </div>
+                            <div className="flex gap-1 mb-6">
+                              {Array.from({ length: t.rating }).map((_, j) => (
+                                <Star key={`${t.id}-${j}`} className="w-5 h-5 fill-amber-400 text-amber-400" />
+                              ))}
+                            </div>
+                            <p className="text-lg md:text-xl text-foreground/90 leading-relaxed mb-8">
+                              “{t.text}”
+                            </p>
+                            <div className="flex flex-wrap items-center gap-3">
+                              <div className="flex items-center gap-4">
+                                {t.image ? (
+                                  <img src={t.image} alt={t.name} className="w-14 h-14 rounded-full object-cover ring-2 ring-primary/20" loading="lazy" />
+                                ) : (
+                                  <div className="w-14 h-14 rounded-full bg-primary/10 ring-2 ring-primary/20 flex items-center justify-center text-primary font-semibold">
+                                    {getInitial(t.name)}
+                                  </div>
+                                )}
+                                <div>
+                                  <div className="font-semibold text-foreground text-base">{t.name}</div>
+                                  <div className="text-sm text-muted-foreground">{t.role || 'GymPoint Customer'}</div>
+                                </div>
+                              </div>
+                              <span className="inline-flex items-center px-3 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs font-semibold">
+                                Customer story
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="grid gap-4">
+                            <div className="rounded-2xl border border-border bg-background p-5 shadow-card">
+                              <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Impact</div>
+                              <div className="font-display text-2xl font-bold text-foreground">Higher retention and cleaner operations</div>
+                            </div>
+                            <div className="rounded-2xl border border-border bg-background p-5 shadow-card">
+                              <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Used by</div>
+                              <div className="font-display text-2xl font-bold text-foreground">Gym owners, trainers, and managers</div>
+                            </div>
+                            <div className="rounded-2xl border border-border bg-background p-5 shadow-card">
+                              <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Rating</div>
+                              <div className="flex items-center justify-between">
+                                <div className="font-display text-2xl font-bold text-foreground">{t.rating}.0 / 5</div>
+                                <div className="flex gap-1">
+                                  {Array.from({ length: 5 }).map((_, j) => (
+                                    <Star key={`${t.id}-stat-${j}`} className={`w-4 h-4 ${j < t.rating ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/30'}`} />
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </article>
                     ))}
                   </div>
-                  <p className="text-foreground/80 mb-8 leading-relaxed italic">&ldquo;{t.text}&rdquo;</p>
-                  <div className="flex items-center gap-4">
-                    {t.image ? (
-                      <img src={t.image} alt={t.name} className="w-12 h-12 rounded-full object-cover ring-2 ring-primary/20" loading="lazy" />
-                    ) : (
-                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center ring-2 ring-primary/20 text-primary font-semibold text-sm">
-                        {t.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <div>
-                      <div className="font-semibold text-foreground text-sm">{t.name}</div>
-                      {t.role && <div className="text-muted-foreground text-xs">{t.role}</div>}
-                    </div>
-                  </div>
+
+                  {testimonials.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handlePrevSlide}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/90 border border-border text-foreground hover:text-primary flex items-center justify-center transition-colors"
+                        aria-label="Previous testimonial"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleNextSlide}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/90 border border-border text-foreground hover:text-primary flex items-center justify-center transition-colors"
+                        aria-label="Next testimonial"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
+                    </>
+                  )}
                 </div>
-              ))}
-            </div>
+
+                {testimonials.length > 1 && (
+                  <div className="mt-6 flex justify-center gap-2">
+                    {testimonials.map((t, i) => (
+                      <button
+                        key={`dot-${t.id}`}
+                        type="button"
+                        onClick={() => setActiveSlide(i)}
+                        className={`h-2.5 rounded-full transition-all ${i === activeSlide ? 'w-8 bg-primary' : 'w-2.5 bg-primary/30 hover:bg-primary/50'}`}
+                        aria-label={`Go to testimonial ${i + 1}`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </section>
 
-        {/* ───── AI SHOWCASE ───── */}
+        {/* AI SHOWCASE */}
         <section className="py-24 md:py-32 gradient-hero relative overflow-hidden">
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <div className="absolute top-1/4 right-0 w-80 h-80 bg-primary/10 rounded-full blur-[150px]" data-parallax="0.15" />
@@ -463,11 +760,18 @@ export default function Home() {
               <div className="reveal-left order-1 lg:order-2">
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-6"><Brain className="w-3 h-3" />AI Technology</span>
                 <h2 className="font-display text-4xl md:text-5xl font-bold text-primary-foreground mb-6 leading-tight">
-                  Intelligent Plans,<br /><span className="text-shimmer">Real Results</span>
+                  Intelligent Plans,
+                  <br />
+                  <span className="text-shimmer">Real Results</span>
                 </h2>
-                <p className="text-primary-foreground/60 text-lg mb-8 leading-relaxed">Our AI analyzes each member's body metrics, fitness goals, and dietary preferences to create scientifically-backed workout routines and nutrition plans.</p>
+                <p className="text-primary-foreground/60 text-lg mb-8 leading-relaxed">Our AI analyzes each member's body metrics, fitness goals, and dietary preferences to create practical workout routines and nutrition plans.</p>
                 <div className="space-y-4">
-                  {['BMI & BMR calculated using Mifflin-St Jeor formula', '7-day personalized diet plans (Veg & Non-Veg)', 'Progressive workout routines with proper periodization', 'Supplement recommendations based on goals'].map((item) => (
+                  {[
+                    'BMI & BMR calculated using Mifflin-St Jeor formula',
+                    '7-day personalized diet plans (Veg & Non-Veg)',
+                    'Progressive workout routines with practical periodization',
+                    'Supplement recommendations aligned to goals',
+                  ].map((item) => (
                     <div key={item} className="flex items-start gap-3">
                       <Sparkles className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                       <span className="text-primary-foreground/70 text-sm">{item}</span>
@@ -479,7 +783,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ───── FINAL CTA ───── */}
+        {/* FINAL CTA */}
         <section className="py-24 md:py-32 bg-background relative overflow-hidden">
           <div className="absolute inset-0 mesh-gradient opacity-40" />
           <div className="container mx-auto px-4 text-center relative z-10">
@@ -488,9 +792,11 @@ export default function Home() {
                 <Dumbbell className="w-10 h-10 text-primary-foreground" />
               </div>
               <h2 className="font-display text-4xl md:text-6xl font-bold text-foreground mb-6">
-                Ready to Transform<br />Your <span className="text-shimmer">Gym?</span>
+                Ready to Transform
+                <br />
+                Your <span className="text-shimmer">Gym?</span>
               </h2>
-              <p className="text-muted-foreground text-lg max-w-xl mx-auto mb-10">Join hundreds of gym owners already using GymPoint to grow their business with AI. Start your free trial today — no credit card required.</p>
+              <p className="text-muted-foreground text-lg max-w-xl mx-auto mb-10">Join fitness businesses already using GymPoint to scale with confidence and clarity.</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button
                   size="lg"

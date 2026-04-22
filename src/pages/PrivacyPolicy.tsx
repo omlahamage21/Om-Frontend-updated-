@@ -16,7 +16,7 @@ function formatContent(text: string) {
 const sections = [
   {
     title: '1. Introduction',
-    content: `GymPoint Technologies Pvt. Ltd. ("GymPoint," "we," "us," or "our") operates the GymPoint platform and related services (the "Service"). This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website, applications, and API. By accessing or using the Service, you consent to the practices described in this policy.
+    content: `Rudransh Infotech Private Limited ("GymPoint," "we," "us," or "our") operates the GymPoint platform and related services (the "Service"). GymPoint is a product of Rudransh Infotech Private Limited. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website, applications, and API. By accessing or using the Service, you consent to the practices described in this policy.
 
 We are committed to protecting your privacy and handling your data in accordance with applicable data protection laws, including the Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 and other applicable Indian and international regulations.`,
   },
@@ -148,10 +148,10 @@ You can control cookies through your browser settings. Disabling certain cookies
     title: '14. Contact Us',
     content: `For privacy requests, questions, or complaints:
 
-**Email:** privacy@gympoint.com  
-**Data Protection Officer:** dpo@gympoint.com  
-**Address:** GymPoint Technologies Pvt. Ltd., Mumbai, Maharashtra, India  
-**Support:** support@gympoint.com
+**Email:** support@gympoint.in  
+**Data Protection Officer:** support@gympoint.in  
+**Address:** Rudransh Infotech Private Limited, Pune, Maharashtra, India  
+**Support:** support@gympoint.in
 
 You may also have the right to lodge a complaint with a supervisory authority in your jurisdiction.`,
   },
@@ -174,16 +174,28 @@ export default function PrivacyPolicy() {
             </div>
             <h1 className="reveal-blur font-display text-4xl md:text-5xl font-bold text-primary-foreground mb-4">Privacy Policy</h1>
             <p className="reveal text-primary-foreground/60">Last updated: March 6, 2026</p>
+            <p className="reveal text-primary-foreground/60 max-w-2xl mx-auto mt-4">
+              Transparent, user-first privacy practices for GymPoint customers, members, and partners.
+            </p>
           </div>
         </section>
 
         <section className="py-16 md:py-20 bg-background">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto">
-              <div className="reveal-flip bg-card border border-border rounded-2xl p-8 md:p-12 shadow-card mb-8">
-                <p className="text-muted-foreground leading-relaxed">
-                  At GymPoint Technologies Pvt. Ltd. ("GymPoint," "we," "us," or "our"), we are committed to protecting your privacy and the security of your personal and business data. This policy describes our practices in a clear and comprehensive way.
-                </p>
+              <div className="reveal-flip bg-card border border-border rounded-2xl p-8 md:p-10 shadow-card mb-8">
+                <div className="grid sm:grid-cols-3 gap-4">
+                  {[
+                    { title: 'Coverage', text: 'Website, applications, API, and platform usage.' },
+                    { title: 'Focus', text: 'Member privacy, gym data protection, and transparency.' },
+                    { title: 'Compliance', text: 'Aligned with Indian data protection requirements.' },
+                  ].map((item) => (
+                    <div key={item.title} className="rounded-2xl bg-muted/40 border border-border p-4">
+                      <h3 className="text-sm font-semibold text-foreground mb-1">{item.title}</h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{item.text}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
               <div className="space-y-6">
                 {sections.map((section, i) => (
