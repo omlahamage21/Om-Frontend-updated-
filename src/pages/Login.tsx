@@ -170,33 +170,19 @@ export default function Login() {
           <div className="absolute bottom-20 right-20 w-96 h-96 bg-secondary/15 rounded-full blur-[120px] floating-delayed" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary/60" style={{ animation: 'orbit 12s linear infinite' }} />
         </div>
-        <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }} className="relative z-10 w-full max-w-sm px-10 text-center">
-          <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="mb-7 flex items-center justify-center">
-            <img src={gymPointLogo} alt="GymPoint" className="w-24 h-24 object-contain drop-shadow-2xl" />
-          </motion.div>
-          <h2 className="font-display text-4xl font-bold text-white mb-3">Welcome back</h2>
-          <p className="text-white text-sm leading-relaxed max-w-sm">
-            Access your gym dashboard with a concise view of platform activity and account status.
-          </p>
-
-          <div className="mt-8 grid grid-cols-4 gap-3">
-            {[
-              { icon: Building2, label: 'Gyms onboarded', value: overviewLoading ? '—' : formatCompactNumber(overview?.stats.gyms_onboarded ?? 0) },
-              { icon: Users, label: 'Active members', value: overviewLoading ? '—' : formatCompactNumber(overview?.stats.active_members ?? 0) },
-              { icon: Brain, label: 'AI plans generated', value: overviewLoading ? '—' : formatCompactNumber(overview?.stats.ai_plans_generated ?? 0) },
-              { icon: MapPin, label: 'Cities covered', value: overviewLoading ? '—' : formatCompactNumber(overview?.coverage.cities_count ?? 0) },
-            ].map((item, index) => (
-              <motion.div
-                key={item.label}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.45 + index * 0.08 }}
-                className="flex items-center justify-center gap-2 rounded-2xl bg-white/8 px-3 py-3 backdrop-blur-sm"
-              >
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-primary shrink-0">
-                  <item.icon className="w-4.5 h-4.5" />
-                </div>
-                <div className="text-white text-lg sm:text-xl font-semibold leading-none">{item.value}</div>
+        <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }} className="relative z-10 text-center p-12">
+          <Link to="/">
+            <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="w-24 h-24 rounded-3xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon cursor-pointer">
+              <img src={gymPointLogo} alt="GymPoint" className="w-14 h-14 object-contain" />
+            </motion.div>
+          </Link>
+          <h2 className="font-display text-5xl font-bold text-white mb-4">Welcome Back</h2>
+          <p className="text-white/50 text-lg max-w-md">Access your gym dashboard, manage members, and leverage AI-powered health plans.</p>
+          <div className="mt-12 grid grid-cols-3 gap-4">
+            {[{ val: '500+', label: 'Gyms' }, { val: '50K+', label: 'Members' }, { val: '99.9%', label: 'Uptime' }].map((s, i) => (
+              <motion.div key={s.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 + i * 0.1 }} className="glass-dark rounded-xl p-4 border border-white/5">
+                <div className="text-primary text-2xl font-bold font-display">{s.val}</div>
+                <div className="text-white/40 text-xs">{s.label}</div>
               </motion.div>
             ))}
           </div>

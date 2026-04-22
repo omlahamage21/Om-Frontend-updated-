@@ -27,12 +27,10 @@ import {
   Quote,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import {
-  homeService,
-  testimonialService,
-  type HomeOverviewResponse,
-  type Testimonial,
-} from '@/services/endpoints';
+import { testimonialService, type Testimonial } from '@/services/endpoints';
+import { services } from '@/data/services';
+import ServiceModal from '@/components/ServiceModal';
+import ServiceCard from '@/components/ServiceCard';
 
 type HomeTestimonial = {
   id: string;
@@ -43,43 +41,8 @@ type HomeTestimonial = {
   image: string;
 };
 
-const features = [
-  {
-    icon: Brain,
-    title: 'AI Plan Engine',
-    description: 'Generate personalized workout and nutrition plans from real member goals and preferences.',
-    color: 'from-primary to-emerald-400',
-    href: '/register',
-  },
-  {
-    icon: Users,
-    title: 'Member Lifecycle Management',
-    description: 'Manage onboarding, profiles, progress, and engagement from a single operational dashboard.',
-    color: 'from-secondary to-blue-400',
-    href: '/register',
-  },
-  {
-    icon: CreditCard,
-    title: 'Billing & Revenue Control',
-    description: 'Track payments, monitor renewals, and keep revenue visibility high across your business.',
-    color: 'from-amber-500 to-orange-400',
-    href: '/pricing',
-  },
-  {
-    icon: BarChart3,
-    title: 'Business Analytics',
-    description: 'Use actionable insights to improve retention, trainer productivity, and member outcomes.',
-    color: 'from-purple-500 to-pink-400',
-    href: '/pricing',
-  },
-  {
-    icon: Shield,
-    title: 'Role-Based Secure Access',
-    description: 'Run multi-location operations with scoped permissions for admins, trainers, and members.',
-    color: 'from-cyan-500 to-teal-400',
-    href: '/contact',
-  },
-];
+const featureIcons = [Brain, Users, CreditCard, BarChart3, Shield, Sparkles];
+const featureColors = ['from-emerald-400 to-green-300', 'from-sky-400 to-blue-300', 'from-orange-400 to-amber-300', 'from-violet-400 to-purple-300', 'from-teal-400 to-cyan-300', 'from-rose-400 to-red-300'];
 
 const steps = [
   { icon: Target, step: '01', title: 'Register Your Gym', description: 'Create your account and configure your fitness business profile.' },
@@ -129,9 +92,9 @@ export default function Home() {
   const navigate = useNavigate();
   const loaderComplete = useLoaderComplete();
   const [heroAnimate, setHeroAnimate] = useState(false);
-  const [overview, setOverview] = useState<HomeOverviewResponse | null>(null);
-  const [testimonials, setTestimonials] = useState<HomeTestimonial[]>([]);
-  const [activeSlide, setActiveSlide] = useState(0);
+  const [testimonials, setTestimonials] = useState<{ id?: string; name: string; role: string; text: string; rating: number; image: string }[]>(FALLBACK_TESTIMONIALS);
+  const [selectedService, setSelectedService] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     if (!loaderComplete) return;
@@ -184,64 +147,9 @@ export default function Home() {
     };
   }, []);
 
-  useEffect(() => {
-    if (testimonials.length <= 1) return;
-    const interval = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % testimonials.length);
-    }, 5500);
-    return () => window.clearInterval(interval);
-  }, [testimonials.length]);
-
-  useEffect(() => {
-    if (testimonials.length === 0) {
-      setActiveSlide(0);
-      return;
-    }
-    setActiveSlide((prev) => Math.min(prev, testimonials.length - 1));
-  }, [testimonials.length]);
-
-  const stats = useMemo(
-    () => [
-      {
-        value: formatCompactNumber(overview?.stats.gyms_onboarded ?? 0),
-        rawValue: overview?.stats.gyms_onboarded ?? 0,
-        label: 'Gyms Onboarded',
-        icon: Dumbbell,
-      },
-      {
-        value: formatCompactNumber(overview?.stats.active_members ?? 0),
-        rawValue: overview?.stats.active_members ?? 0,
-        label: 'Active Members',
-        icon: Users,
-      },
-      {
-        value: formatCompactNumber(overview?.stats.ai_plans_generated ?? 0),
-        rawValue: overview?.stats.ai_plans_generated ?? 0,
-        label: 'AI Plans Generated',
-        icon: Brain,
-      },
-      {
-        value: overview?.stats.uptime_display ?? '0s',
-        rawValue: overview?.stats.uptime_seconds ?? 0,
-        label: 'Uptime',
-        icon: Clock3,
-      },
-    ],
-    [overview]
-  );
-
-  const verifiedGyms = overview?.verified_gyms ?? [];
-  const visiblePartners = verifiedGyms.slice(0, 12);
-  const marqueePartners = visiblePartners.length > 0 ? [...visiblePartners, ...visiblePartners] : [];
-
-  const handlePrevSlide = () => {
-    if (testimonials.length <= 1) return;
-    setActiveSlide((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  };
-
-  const handleNextSlide = () => {
-    if (testimonials.length <= 1) return;
-    setActiveSlide((prev) => (prev + 1) % testimonials.length);
+  const openService = (serviceData: any) => {
+    setSelectedService(serviceData);
+    setIsModalOpen(true);
   };
 
   return (
@@ -374,20 +282,22 @@ export default function Home() {
                 Designed for operators who want reliability, measurable outcomes, and a premium member experience.
               </p>
             </div>
-            <div className="stagger-children grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {features.map((f) => (
-                <div key={f.title} className="tilt-hover group relative p-7 rounded-2xl bg-card border border-border shadow-card hover:shadow-elevated transition-all duration-500 overflow-hidden">
-                  <div className={`absolute inset-0 bg-gradient-to-br ${f.color} opacity-0 group-hover:opacity-[0.05] transition-opacity duration-500`} />
-                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${f.color} flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-                    <f.icon className="w-7 h-7 text-primary-foreground" />
-                  </div>
-                  <h3 className="font-display text-xl font-semibold text-foreground mb-3">{f.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{f.description}</p>
-                  <Link to={f.href} className="inline-flex items-center gap-2 text-sm font-semibold text-primary mt-5">
-                    Explore feature <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              ))}
+            <div className="stagger-children grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+              {services.map((service, index) => {
+                const Icon = featureIcons[index] ?? Sparkles;
+                const color = featureColors[index] ?? 'from-primary to-emerald-400';
+
+                return (
+                  <ServiceCard
+                    key={service.id}
+                    title={service.title}
+                    description={service.shortDescription}
+                    Icon={Icon}
+                    color={color}
+                    onClick={() => openService({ ...service, Icon, color })}
+                  />
+                );
+              })}
             </div>
           </div>
         </section>
@@ -820,6 +730,12 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <ServiceModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          serviceData={selectedService}
+        />
       </div>
     </PublicLayout>
   );

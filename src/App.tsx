@@ -53,7 +53,7 @@ import PlansManage from "./pages/dashboard/PlansManage";
 import AuditLog from "./pages/dashboard/AuditLog";
 import Notifications from "./pages/dashboard/Notifications";
 import Testimonials from "./pages/dashboard/Testimonials";
-import WebsiteManagement from "./pages/dashboard/WebsiteManagement";
+import ServiceDetail from "./pages/ServiceDetail";
 
 
 const queryClient = new QueryClient();
@@ -80,9 +80,7 @@ const App = () => {
               <Route path="/pricing" element={<Pricing />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/blog" element={<Blog />} />
-              <Route path="/multi-location" element={<MultiLocationGym />} />
-              <Route path="/enterprise" element={<Enterprise />} />
-              <Route path="/security" element={<Security />} />
+              <Route path="/service/:id" element={<ServiceDetail />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<TermsOfService />} />
               <Route path="/login" element={<Login />} />

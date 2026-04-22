@@ -202,14 +202,9 @@ export default function About() {
                     <h3 className="font-display text-lg font-semibold text-foreground mb-2 flex items-center gap-2">
                       <Goal className="w-5 h-5 text-primary" /> Mission
                     </h3>
-                    <ul className="space-y-2 text-sm sm:text-base text-muted-foreground leading-relaxed">
-                      {missionPoints.map((point) => (
-                        <li key={point} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-primary mt-1 shrink-0" />
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                      Headquartered in India, we serve clients and product users across the country and are built for the Indian market — from local compliance and currency (INR) to language and support preferences.
+                    </p>
                   </div>
                 </div>
                 <div className="reveal-right">
