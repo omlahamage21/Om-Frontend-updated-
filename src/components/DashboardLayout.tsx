@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -6,7 +6,7 @@ import {
   Brain, Settings, LogOut, Menu, ChevronLeft, Building2,
   UserCheck, Apple, Activity, HeartPulse, GraduationCap, Crown, Camera, X,
   UserCog, BarChart3, Headphones, FileText, Bell, IndianRupee, Quote,
-  Search, ChevronDown, UserCircle,
+  Search, ChevronDown, UserCircle, Globe, Palette, ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -38,6 +38,20 @@ const allNavItems = [
   { label: 'Plans & Pricing', path: '/dashboard/plans', icon: IndianRupee, roles: ['master_admin'], section: 'platform' },
   { label: 'Support Tickets', path: '/dashboard/support-tickets', icon: Headphones, roles: ['master_admin'], section: 'support' },
   { label: 'Testimonials', path: '/dashboard/testimonials', icon: Quote, roles: ['master_admin'], section: 'platform' },
+  { label: 'Website Overview', path: '/dashboard/website/overview', icon: Globe, roles: ['master_admin'], section: 'website' },
+  { label: 'Pages & Layouts', path: '/dashboard/website/pages', icon: FileText, roles: ['master_admin'], section: 'website' },
+  { label: 'Navigation & Menus', path: '/dashboard/website/navigation', icon: Menu, roles: ['master_admin'], section: 'website' },
+  { label: 'Content Management', path: '/dashboard/website/content', icon: MessageSquare, roles: ['master_admin'], section: 'website' },
+  { label: 'Media Library', path: '/dashboard/website/media', icon: Camera, roles: ['master_admin'], section: 'website' },
+  { label: 'SEO & Metadata', path: '/dashboard/website/seo', icon: Search, roles: ['master_admin'], section: 'website' },
+  { label: 'Blog & News', path: '/dashboard/website/blog', icon: Quote, roles: ['master_admin'], section: 'website' },
+  { label: 'Promotions & Banners', path: '/dashboard/website/promotions', icon: Bell, roles: ['master_admin'], section: 'website' },
+  { label: 'Forms & Lead Capture', path: '/dashboard/website/forms', icon: UserCheck, roles: ['master_admin'], section: 'website' },
+  { label: 'Legal & Compliance', path: '/dashboard/website/legal', icon: ShieldCheck, roles: ['master_admin'], section: 'website' },
+  { label: 'Integrations', path: '/dashboard/website/integrations', icon: Settings, roles: ['master_admin'], section: 'website' },
+  { label: 'Redirects & Aliases', path: '/dashboard/website/redirects', icon: ChevronDown, roles: ['master_admin'], section: 'website' },
+  { label: 'Brand Assets', path: '/dashboard/website/branding', icon: Palette, roles: ['master_admin'], section: 'website' },
+  { label: 'Tracking & Analytics', path: '/dashboard/website/analytics', icon: BarChart3, roles: ['master_admin'], section: 'website' },
   { label: 'Audit Log', path: '/dashboard/audit-log', icon: FileText, roles: ['master_admin'], section: 'support' },
   { label: 'Notifications', path: '/dashboard/notifications', icon: Bell, roles: ['master_admin'], section: 'support' },
   { label: 'Trainers', path: '/dashboard/trainers', icon: GraduationCap, roles: ['gym_admin'], section: 'gym' },
@@ -59,6 +73,7 @@ const sectionLabels: Record<string, string> = {
   overview: 'Overview',
   platform: 'Platform',
   analytics: 'Analytics',
+  website: 'Website Management',
   support: 'Support & Compliance',
   gym: 'Gym Management',
   plans: 'Plans',
@@ -75,6 +90,38 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const sidebarScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const persistSidebarScroll = () => {
+    const el = sidebarScrollRef.current;
+    if (!el) return;
+    sessionStorage.setItem('gympoint-sidebar-scroll', String(el.scrollTop));
+  };
+
+  useEffect(() => {
+    const el = sidebarScrollRef.current;
+    if (!el) return;
+    const handleScroll = () => {
+      sessionStorage.setItem('gympoint-sidebar-scroll', String(el.scrollTop));
+    };
+    el.addEventListener('scroll', handleScroll);
+    return () => {
+      handleScroll();
+      el.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = sidebarScrollRef.current;
+    if (!el) return;
+    const saved = sessionStorage.getItem('gympoint-sidebar-scroll');
+    if (!saved) return;
+    const nextTop = Number(saved);
+    if (Number.isNaN(nextTop)) return;
+    requestAnimationFrame(() => {
+      el.scrollTop = nextTop;
+    });
+  }, [location.pathname]);
 
   const navItems = allNavItems.filter((item) => user && item.roles.includes(user.role));
   const searchResults = searchQuery.trim()
@@ -92,7 +139,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     acc[section].push(item);
     return acc;
   }, {});
-  const sectionOrder = ['overview', 'platform', 'analytics', 'support', 'gym', 'plans', 'member', 'account', 'main'];
+  const sectionOrder = ['overview', 'platform', 'website', 'analytics', 'support', 'gym', 'plans', 'member', 'account', 'main'];
   const orderedSections = sectionOrder.filter((s) => navBySection[s]?.length);
 
   const handleLogout = () => {
@@ -120,15 +167,13 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </button>
       </div>
 
-      {!collapsed && user && (
-        <div className="px-4 py-3 border-b border-sidebar-border">
-          <span className="text-[10px] uppercase tracking-wider font-bold text-sidebar-primary">
-            {roleLabel[user.role] || user.role}
-          </span>
-        </div>
-      )}
+      {/* Role label hidden for cleaner sidebar */}
 
-      <nav className="flex-1 py-3 px-3 space-y-0.5 overflow-y-auto overflow-x-hidden min-h-0">
+      <nav
+        ref={sidebarScrollRef}
+        className="flex-1 py-3 px-3 space-y-0.5 overflow-y-auto overflow-x-hidden min-h-0 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        style={{ scrollbarWidth: 'none' }}
+      >
         {orderedSections.map((sectionKey) => {
           const items = navBySection[sectionKey];
           const label = sectionLabels[sectionKey];
@@ -137,7 +182,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <div key={sectionKey} className={sectionKey !== orderedSections[0] ? 'mt-4' : ''}>
               {showSectionLabel && (
                 <div className="px-3 mb-1.5">
-                  <span className="text-[10px] uppercase tracking-wider font-semibold text-sidebar-foreground/60">
+                  <span className="text-[9px] uppercase tracking-[0.25em] font-medium text-sidebar-foreground/40">
                     {label}
                   </span>
                 </div>
@@ -148,7 +193,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                   <Link
                     key={item.path}
                     to={item.path}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => {
+                      persistSidebarScroll();
+                      setMobileOpen(false);
+                    }}
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors min-h-[44px] touch-manipulation ${
                       active
                         ? 'bg-sidebar-primary text-sidebar-primary-foreground'
@@ -290,24 +338,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               </DropdownMenu>
             </div>
           </div>
-          {user?.role === 'master_admin' && navItems.length > 0 && (
-            <div className="px-3 sm:px-4 md:px-6 pb-2 pt-0 flex gap-1.5 overflow-x-auto overflow-y-hidden scrollbar-thin min-w-0">
-              {navItems.map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 touch-manipulation ${
-                    location.pathname === item.path
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground'
-                  }`}
-                >
-                  <item.icon className="w-3.5 h-3.5 shrink-0" />
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          )}
         </header>
         <main className="flex-1 min-h-0 min-w-0 w-full max-w-full p-3 sm:p-4 md:p-6 overflow-y-auto overflow-x-hidden">{children}</main>
 

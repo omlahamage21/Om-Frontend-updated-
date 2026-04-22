@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { authExtraService } from '@/services/endpoints';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'sonner';
-import { LockKeyhole, ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
+import gymPointLogo from '@/assets/gympoint-logo.png';
 
 function useQuery() {
   const { search } = useLocation();
@@ -24,7 +25,7 @@ export default function ResetPassword() {
 
   useEffect(() => {
     const initial = query.get('email') || '';
-    if (initial) setEmail(initial);
+    if (initial) setEmail(initial.trim().toLowerCase());
   }, [query]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -61,8 +62,8 @@ export default function ResetPassword() {
           Back to Sign In
         </Link>
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center">
-            <LockKeyhole className="w-5 h-5 text-primary-foreground" />
+          <div className="w-10 h-10 rounded-xl bg-background border border-border shadow-card flex items-center justify-center overflow-hidden">
+            <img src={gymPointLogo} alt="GymPoint" className="w-7 h-7 object-contain" />
           </div>
           <div>
             <h1 className="font-display text-xl md:text-2xl font-bold text-foreground">
@@ -79,11 +80,13 @@ export default function ResetPassword() {
             <Input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value.trim().toLowerCase())}
               placeholder="you@example.com"
               required
               className="bg-card"
+              readOnly
             />
+            <p className="text-xs text-muted-foreground">This email is linked from your reset request.</p>
           </div>
           <div className="space-y-2">
             <Label>Reset code</Label>

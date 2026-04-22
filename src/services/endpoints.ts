@@ -23,6 +23,29 @@ export interface User {
   gym_id?: number | string;
   gym_name?: string | null;
   onboarding_completed?: boolean;
+  phone?: string | null;
+  title?: string | null;
+  bio?: string | null;
+  address?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+  timezone?: string | null;
+  language?: string | null;
+  profile_image_url?: string | null;
+  preferences?: {
+    theme?: 'light' | 'dark' | 'system';
+    notifications_enabled?: boolean;
+    email_digest?: boolean;
+    product_updates?: boolean;
+    security_alerts?: boolean;
+    timezone?: string | null;
+    language?: string | null;
+    platform_name?: string | null;
+    support_email?: string | null;
+    support_phone?: string | null;
+    company_address?: string | null;
+  };
 }
 
 export const authService = {
@@ -35,7 +58,28 @@ export const authService = {
 };
 
 export const profileService = {
-  updateProfile: (data: { name: string }) => api.patch<User>('/profile', data),
+  updateProfile: (data: {
+    name: string;
+    phone?: string | null;
+    title?: string | null;
+    bio?: string | null;
+    address?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
+    timezone?: string | null;
+    language?: string | null;
+  }) => api.patch<User>('/profile', data),
+  updatePreferences: (data: {
+    theme?: 'light' | 'dark' | 'system';
+    notifications_enabled?: boolean;
+    email_digest?: boolean;
+    product_updates?: boolean;
+    security_alerts?: boolean;
+    timezone?: string | null;
+    language?: string | null;
+  }) => api.patch<User>('/profile/preferences', data),
+  uploadAvatar: (data: { data_url: string }) => api.post<{ profile_image_url: string }>('/profile/avatar', data),
   changePassword: (data: { current_password: string; new_password: string }) =>
     api.post<{ detail: string }>('/profile/change-password', data),
 };
@@ -55,6 +99,8 @@ export interface Gym {
   plan?: string;
   status?: string;
   subscription_expiry?: string | null;
+  is_verified?: boolean;
+  verified_at?: string | null;
   created_at?: string;
   member_count?: number;
 }
@@ -64,7 +110,7 @@ export const gymService = {
     api.post<Gym>('/gym/create', data),
   list: () => api.get<Gym[]>('/gym/list'),
   listPublic: () => api.get<{ id: string; name: string }[]>('/gym/list-public'),
-  update: (id: string, data: Partial<{ name: string; address: string; plan: string; status: string; subscription_expiry: string }>) =>
+  update: (id: string, data: Partial<{ name: string; address: string; plan: string; status: string; subscription_expiry: string; is_verified: boolean }>) =>
     api.put<Gym>(`/gym/${id}`, data),
   delete: (id: string) => api.delete(`/gym/${id}`),
   getDashboard: () => api.get<{ total_members: number; total_gyms: number; total_payments: number; active_memberships: number }>('/gym/dashboard'),
@@ -196,7 +242,19 @@ export interface Ticket {
 }
 
 export const ticketService = {
-  create: (data: { subject: string; category?: string; message: string; email: string; name?: string; phone?: string }) =>
+  create: (data: {
+    subject: string;
+    category?: string;
+    message: string;
+    email: string;
+    name?: string;
+    phone?: string;
+    company?: string;
+    gym_name?: string;
+    priority?: 'low' | 'medium' | 'high' | 'urgent';
+    preferred_contact?: 'email' | 'phone' | 'whatsapp';
+    page_url?: string;
+  }) =>
     api.post<Ticket>('/tickets', data),
   contact: (data: { name: string; email: string; phone?: string; company?: string; subject: string; category?: string; message: string }) =>
     api.post<{ detail: string }>('/tickets/contact', data),
@@ -204,4 +262,37 @@ export const ticketService = {
   get: (id: string) => api.get<Ticket>(`/tickets/${id}`),
   update: (id: string, data: { status?: string; admin_notes?: string }) =>
     api.patch<Ticket>(`/tickets/${id}`, data),
+};
+
+export interface HomeOverviewStats {
+  gyms_onboarded: number;
+  active_members: number;
+  ai_plans_generated: number;
+  uptime_seconds: number;
+  uptime_display: string;
+}
+
+export interface HomeCoverage {
+  cities_count: number;
+  cities: string[];
+}
+
+export interface HomeVerifiedGym {
+  id: string;
+  name: string;
+  address?: string | null;
+  city?: string | null;
+  member_count: number;
+  is_verified: boolean;
+  verified_at?: string | null;
+}
+
+export interface HomeOverviewResponse {
+  stats: HomeOverviewStats;
+  coverage: HomeCoverage;
+  verified_gyms: HomeVerifiedGym[];
+}
+
+export const homeService = {
+  getPublicOverview: () => api.get<HomeOverviewResponse>('/gym/public-overview'),
 };

@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { profileService, authService } from '@/services/endpoints';
 import type { User } from '@/services/endpoints';
@@ -22,6 +24,7 @@ import {
   CheckCircle,
   Settings,
   KeyRound,
+  UploadCloud,
 } from 'lucide-react';
 import {
   Dialog,
@@ -32,6 +35,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const roleLabels: Record<string, string> = {
   master_admin: 'Master Admin',
@@ -46,6 +56,17 @@ export default function Profile() {
   const [profile, setProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState('');
+  const [title, setTitle] = useState('');
+  const [phone, setPhone] = useState('');
+  const [bio, setBio] = useState('');
+  const [address, setAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [country, setCountry] = useState('');
+  const [timezone, setTimezone] = useState('Asia/Kolkata');
+  const [language, setLanguage] = useState('en');
+  const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [saving, setSaving] = useState(false);
   const [changePwOpen, setChangePwOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -78,6 +99,16 @@ export default function Profile() {
 
   useEffect(() => {
     if (profile?.name) setName(profile.name);
+    if (profile?.title) setTitle(profile.title);
+    if (profile?.phone) setPhone(profile.phone);
+    if (profile?.bio) setBio(profile.bio);
+    if (profile?.address) setAddress(profile.address);
+    if (profile?.city) setCity(profile.city);
+    if (profile?.state) setState(profile.state);
+    if (profile?.country) setCountry(profile.country);
+    if (profile?.timezone) setTimezone(profile.timezone);
+    if (profile?.language) setLanguage(profile.language);
+    if (profile?.profile_image_url) setProfileImageUrl(profile.profile_image_url);
   }, [profile]);
 
   const displayUser = profile ?? user;
@@ -90,7 +121,18 @@ export default function Profile() {
     }
     setSaving(true);
     profileService
-      .updateProfile({ name: trimmed })
+      .updateProfile({
+        name: trimmed,
+        title: title.trim() || null,
+        phone: phone.trim() || null,
+        bio: bio.trim() || null,
+        address: address.trim() || null,
+        city: city.trim() || null,
+        state: state.trim() || null,
+        country: country.trim() || null,
+        timezone,
+        language,
+      })
       .then((res) => {
         const updated = res.data;
         updateUser({ ...user!, ...updated });
@@ -99,6 +141,31 @@ export default function Profile() {
       })
       .catch((err) => toast({ title: 'Error', description: getApiErrorMessage(err), variant: 'destructive' }))
       .finally(() => setSaving(false));
+  };
+
+  const handleAvatarUpload = (file: File | null) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast({ title: 'Invalid file', description: 'Please upload an image file.', variant: 'destructive' });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result?.toString();
+      if (!dataUrl) return;
+      setUploadingAvatar(true);
+      profileService
+        .uploadAvatar({ data_url: dataUrl })
+        .then((res) => {
+          const nextUrl = res.data.profile_image_url;
+          setProfileImageUrl(nextUrl);
+          updateUser({ ...user!, profile_image_url: nextUrl });
+          toast({ title: 'Avatar updated', description: 'Your profile photo has been saved.' });
+        })
+        .catch((err) => toast({ title: 'Upload failed', description: getApiErrorMessage(err), variant: 'destructive' }))
+        .finally(() => setUploadingAvatar(false));
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleChangePassword = () => {
@@ -140,7 +207,7 @@ export default function Profile() {
 
   return (
     <DashboardLayout>
-      <div className="w-full max-w-full min-w-0 max-w-3xl space-y-6">
+      <div className="w-full min-w-0 max-w-none space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">Profile</h2>
@@ -158,8 +225,35 @@ export default function Profile() {
           <CardContent className="p-0">
             <div className="bg-muted/30 px-6 py-4 sm:py-6">
               <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-                <div className="w-20 h-20 rounded-full gradient-primary flex items-center justify-center text-primary-foreground text-2xl font-bold shrink-0">
-                  {displayUser?.name?.charAt(0)?.toUpperCase() || 'U'}
+                <div className="flex items-center gap-4">
+                  <Avatar className="w-20 h-20 shadow-sm">
+                    <AvatarImage src={profileImageUrl ?? undefined} alt={displayUser?.name ?? 'Profile'} />
+                    <AvatarFallback className="gradient-primary text-primary-foreground text-2xl font-bold">
+                      {displayUser?.name?.charAt(0)?.toUpperCase() || 'U'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="avatar-upload" className="text-xs text-muted-foreground">Profile photo</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="avatar-upload"
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleAvatarUpload(e.target.files?.[0] ?? null)}
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => document.getElementById('avatar-upload')?.click()}
+                        disabled={uploadingAvatar}
+                        className="gap-2"
+                      >
+                        {uploadingAvatar ? <Loader2 className="w-4 h-4 animate-spin" /> : <UploadCloud className="w-4 h-4" />}
+                        Upload
+                      </Button>
+                    </div>
+                  </div>
                 </div>
                 <div className="flex-1 text-center sm:text-left min-w-0">
                   <h3 className="font-display text-xl font-semibold text-foreground truncate">
@@ -188,7 +282,7 @@ export default function Profile() {
             <CardTitle className="flex items-center gap-2 text-lg">
               <UserIcon className="w-5 h-5 text-primary" /> Personal information
             </CardTitle>
-            <CardDescription>Update your display name. Email is managed by your account and cannot be changed here.</CardDescription>
+            <CardDescription>Update your contact details and professional profile. Email is managed by your account and cannot be changed here.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -202,11 +296,105 @@ export default function Profile() {
                 />
               </div>
               <div className="space-y-2">
+                <Label htmlFor="profile-title">Title</Label>
+                <Input
+                  id="profile-title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Master Admin, Operations Lead"
+                />
+              </div>
+              <div className="space-y-2">
                 <Label className="flex items-center gap-2 text-muted-foreground">
                   <Mail className="w-4 h-4" /> Email address
                 </Label>
                 <Input value={displayUser?.email ?? ''} disabled className="bg-muted" />
                 <p className="text-xs text-muted-foreground">Email cannot be changed. Contact support if you need to update it.</p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="profile-phone">Phone</Label>
+                <Input
+                  id="profile-phone"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+91 6390420225"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="profile-bio">Professional bio</Label>
+              <Textarea
+                id="profile-bio"
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Share a short summary of your role and responsibilities"
+                className="min-h-[120px]"
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="profile-address">Address</Label>
+                <Input
+                  id="profile-address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Street, building, suite"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="profile-city">City</Label>
+                <Input
+                  id="profile-city"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Pune"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="profile-state">State</Label>
+                <Input
+                  id="profile-state"
+                  value={state}
+                  onChange={(e) => setState(e.target.value)}
+                  placeholder="Maharashtra"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="profile-country">Country</Label>
+                <Input
+                  id="profile-country"
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  placeholder="India"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Timezone</Label>
+                <Select value={timezone} onValueChange={setTimezone}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select timezone" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Asia/Kolkata">Asia/Kolkata (IST)</SelectItem>
+                    <SelectItem value="Asia/Dubai">Asia/Dubai (GST)</SelectItem>
+                    <SelectItem value="Europe/London">Europe/London (GMT)</SelectItem>
+                    <SelectItem value="America/New_York">America/New_York (ET)</SelectItem>
+                    <SelectItem value="America/Los_Angeles">America/Los_Angeles (PT)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Language</Label>
+                <Select value={language} onValueChange={setLanguage}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select language" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="en">English</SelectItem>
+                    <SelectItem value="hi">Hindi</SelectItem>
+                    <SelectItem value="mr">Marathi</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <Button

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
 import gymPointLogo from '@/assets/gympoint-logo.png';
+import { useEffect, useState } from 'react';
+
 
 export default function PageLoader({ onComplete }: { onComplete: () => void }) {
   const [visible, setVisible] = useState(true);

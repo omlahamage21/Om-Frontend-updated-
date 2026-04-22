@@ -100,7 +100,7 @@ We may suspend or terminate your access and report to authorities if we reasonab
   },
   {
     title: '8. Intellectual Property',
-    content: `**Our rights:** The Service, including its software, design, text, graphics, logos, and branding, is owned by GymPoint Technologies Pvt. Ltd. or our licensors and is protected by copyright, trademark, and other intellectual property laws.
+    content: `**Our rights:** The Service, including its software, design, text, graphics, logos, and branding, is owned by Rudransh Infotech Private Limited and is protected by copyright, trademark, and other intellectual property laws.
 
 **License to you:** Subject to your compliance with these Terms and your subscription, we grant you a limited, non-exclusive, non-transferable, revocable license to access and use the Service for your internal business or personal use in accordance with your plan.
 
@@ -142,7 +142,7 @@ We may suspend or terminate your access and report to authorities if we reasonab
     title: '14. Governing Law and Disputes',
     content: `**Governing law:** These Terms are governed by the laws of India, without regard to conflict of law principles.
 
-**Jurisdiction:** Any dispute, claim, or controversy arising out of or relating to these Terms or the Service shall be subject to the **exclusive jurisdiction** of the courts in Mumbai, Maharashtra, India. You consent to personal jurisdiction in such courts.
+  **Jurisdiction:** Any dispute, claim, or controversy arising out of or relating to these Terms or the Service shall be subject to the **exclusive jurisdiction** of the courts in Pune, Maharashtra, India. You consent to personal jurisdiction in such courts.
 
 **Informal resolution:** Before initiating any formal proceeding, you agree to contact us and attempt to resolve the dispute informally. We will do the same.`,
   },
@@ -162,10 +162,10 @@ We may suspend or terminate your access and report to authorities if we reasonab
     title: '16. Contact Information',
     content: `For questions about these Terms or the Service:
 
-**Email:** legal@gympoint.com  
-**Support:** support@gympoint.com  
-**Address:** GymPoint Technologies Pvt. Ltd., Mumbai, Maharashtra, India  
-**Phone:** +91 98765 43210
+  **Email:** support@gympoint.in  
+  **Support:** support@gympoint.in  
+  **Address:** Rudransh Infotech Private Limited, Pune, Maharashtra, India  
+  **Phone:** +91 6390420225
 
 We will respond to legitimate inquiries within a reasonable time.`,
   },
@@ -188,16 +188,28 @@ export default function TermsOfService() {
             </div>
             <h1 className="reveal-blur font-display text-4xl md:text-5xl font-bold text-primary-foreground mb-4">Terms of Service</h1>
             <p className="reveal text-primary-foreground/60">Last updated: March 6, 2026</p>
+            <p className="reveal text-primary-foreground/60 max-w-2xl mx-auto mt-4">
+              Clear, practical terms that define how GymPoint operates for gyms, members, and partners.
+            </p>
           </div>
         </section>
 
         <section className="py-16 md:py-20 bg-background">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto">
-              <div className="reveal-flip bg-card border border-border rounded-2xl p-8 md:p-12 shadow-card mb-8">
-                <p className="text-muted-foreground leading-relaxed">
-                  Welcome to GymPoint. These Terms of Service ("Terms") govern your use of the GymPoint platform, including our website, applications, and API. Please read them carefully before using our services.
-                </p>
+              <div className="reveal-flip bg-card border border-border rounded-2xl p-8 md:p-10 shadow-card mb-8">
+                <div className="grid sm:grid-cols-3 gap-4">
+                  {[
+                    { title: 'Scope', text: 'Covers GymPoint platform, web, mobile, and API usage.' },
+                    { title: 'Eligibility', text: 'Users must be 18+ and authorized to act for their gym.' },
+                    { title: 'Accountability', text: 'Defines responsible use, billing, and data obligations.' },
+                  ].map((item) => (
+                    <div key={item.title} className="rounded-2xl bg-muted/40 border border-border p-4">
+                      <h3 className="text-sm font-semibold text-foreground mb-1">{item.title}</h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{item.text}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
               <div className="space-y-6">
                 {sections.map((section, i) => (

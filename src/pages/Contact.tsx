@@ -136,12 +136,12 @@ export default function Contact() {
               <div className="space-y-6">
                 <div className="reveal-right bg-card border border-border rounded-2xl p-8 shadow-card space-y-5">
                   <h2 className="font-display text-2xl font-bold text-foreground mb-2">Contact Info</h2>
-                  <div className="flex items-start gap-3"><Mail className="w-5 h-5 text-primary mt-0.5" /><div><p className="text-sm font-medium text-foreground">Email</p><p className="text-sm text-muted-foreground">support@gympoint.com</p></div></div>
+                  <div className="flex items-start gap-3"><Mail className="w-5 h-5 text-primary mt-0.5" /><div><p className="text-sm font-medium text-foreground">Email</p><p className="text-sm text-muted-foreground">support@gympoint.in</p></div></div>
                   <div className="flex items-start gap-3"><Phone className="w-5 h-5 text-primary mt-0.5" /><div><p className="text-sm font-medium text-foreground">Phone</p><p className="text-sm text-muted-foreground">+91 98765 43210</p></div></div>
-                  <div className="flex items-start gap-3"><MapPin className="w-5 h-5 text-primary mt-0.5" /><div><p className="text-sm font-medium text-foreground">Address</p><p className="text-sm text-muted-foreground">Mumbai, Maharashtra, India</p></div></div>
+                  <div className="flex items-start gap-3"><MapPin className="w-5 h-5 text-primary mt-0.5" /><div><p className="text-sm font-medium text-foreground">Address</p><p className="text-sm text-muted-foreground">Pune, Maharashtra, India</p></div></div>
                 </div>
                 <div className="reveal-scale rounded-2xl overflow-hidden border border-border h-[220px]">
-                  <iframe title="Location" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d241317.11609823277!2d72.74109995709657!3d19.08219783958221!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c6306644edc1%3A0x5da4ed8f8d648c69!2sMumbai%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" />
+                  <iframe title="Location" src="https://www.google.com/maps?q=Pune%2C%20Maharashtra&output=embed" width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" />
                 </div>
               </div>
             </div>

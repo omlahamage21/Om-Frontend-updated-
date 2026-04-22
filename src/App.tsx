@@ -40,6 +40,9 @@ import Login from "./pages/Login";
 import About from "./pages/About";
 import Home from "./pages/Home";
 import Blog from "./pages/Blog";
+import MultiLocationGym from "./pages/MultiLocationGym";
+import Enterprise from "./pages/Enterprise";
+import Security from "./pages/Security";
 import VerifyEmail from "./pages/VerifyEmail";
 import ResetPassword from "./pages/ResetPassword";
 import Onboarding from "./pages/Onboarding";
@@ -105,6 +108,8 @@ const App = () => {
               <Route path="/dashboard/audit-log" element={<ProtectedRoute allowedRoles={['master_admin']}><AuditLog /></ProtectedRoute>} />
               <Route path="/dashboard/notifications" element={<ProtectedRoute allowedRoles={['master_admin']}><Notifications /></ProtectedRoute>} />
               <Route path="/dashboard/testimonials" element={<ProtectedRoute allowedRoles={['master_admin']}><Testimonials /></ProtectedRoute>} />
+              <Route path="/dashboard/website" element={<ProtectedRoute allowedRoles={['master_admin']}><WebsiteManagement /></ProtectedRoute>} />
+              <Route path="/dashboard/website/:section" element={<ProtectedRoute allowedRoles={['master_admin']}><WebsiteManagement /></ProtectedRoute>} />
               <Route path="/dashboard/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/dashboard/settings" element={<ProtectedRoute allowedRoles={['master_admin', 'gym_admin']}><SettingsPage /></ProtectedRoute>} />
 

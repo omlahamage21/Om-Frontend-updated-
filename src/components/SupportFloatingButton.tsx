@@ -11,23 +11,38 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Headphones, X, Send, Loader2 } from 'lucide-react';
+import { Headphones, X, Send, Loader2, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { ticketService } from '@/services/endpoints';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'sonner';
 
+const INITIAL_FORM = {
+  subject: '',
+  category: 'general',
+  priority: 'medium',
+  message: '',
+  email: '',
+  name: '',
+  phone: '',
+  company: '',
+  gym_name: '',
+  preferred_contact: 'email',
+};
+
 export default function SupportFloatingButton() {
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { user } = useAuth();
-  const [form, setForm] = useState({
-    subject: '',
-    category: 'general',
-    message: '',
-    email: '',
-    name: '',
-  });
+  const [form, setForm] = useState(INITIAL_FORM);
+
+  const pageUrl = useMemo(() => {
+    if (typeof window !== 'undefined') {
+      return `${window.location.origin}${location.pathname}`;
+    }
+    return location.pathname;
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -42,28 +57,47 @@ export default function SupportFloatingButton() {
 
   const handleOpen = () => {
     setOpen(true);
-    if (user) {
-      setForm((f) => ({ ...f, email: user.email || f.email, name: user.name || f.name }));
-    }
+    setForm((f) => ({
+      ...f,
+      email: user?.email || f.email,
+      name: user?.name || f.name,
+      gym_name: user?.gym_name || f.gym_name,
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.subject.trim() || !form.message.trim() || !form.email.trim()) {
-      toast.error('Please fill subject, email and message.');
+
+    if (!form.subject.trim() || !form.message.trim() || !form.email.trim() || !form.name.trim()) {
+      toast.error('Please fill name, subject, email, and message.');
       return;
     }
+
     setSubmitting(true);
+
+    const requestPayload = {
+      subject: form.subject.trim(),
+      category: form.category,
+      priority: form.priority as 'low' | 'medium' | 'high' | 'urgent',
+      preferred_contact: form.preferred_contact as 'email' | 'phone' | 'whatsapp',
+      message: form.message.trim(),
+      email: form.email.trim(),
+      name: form.name.trim(),
+      phone: form.phone.trim() || undefined,
+      company: form.company.trim() || undefined,
+      gym_name: form.gym_name.trim() || undefined,
+      page_url: pageUrl,
+    };
+
     try {
-      await ticketService.create({
-        subject: form.subject.trim(),
-        category: form.category,
-        message: form.message.trim(),
-        email: form.email.trim(),
-        name: form.name.trim() || undefined,
-      });
-      toast.success('Support ticket submitted. We will get back to you soon.');
-      setForm((f) => ({ ...f, subject: '', message: '' }));
+      await ticketService.create(requestPayload);
+      toast.success('Support request submitted successfully. A confirmation email has been sent.');
+      setForm((f) => ({
+        ...INITIAL_FORM,
+        email: f.email,
+        name: f.name,
+        gym_name: f.gym_name,
+      }));
       setOpen(false);
     } catch (err) {
       toast.error(getApiErrorMessage(err, 'Failed to submit ticket.'));
