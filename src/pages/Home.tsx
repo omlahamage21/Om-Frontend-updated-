@@ -22,7 +22,7 @@ const FALLBACK_TESTIMONIALS: { name: string; role: string; text: string; rating:
 ];
 
 const featureIcons = [Brain, Users, CreditCard, BarChart3, Shield, Sparkles];
-const featureColors = ['from-primary to-emerald-400', 'from-secondary to-blue-400', 'from-amber-500 to-orange-400', 'from-purple-500 to-pink-400', 'from-cyan-500 to-teal-400', 'from-rose-500 to-red-400'];
+const featureColors = ['from-emerald-400 to-green-300', 'from-sky-400 to-blue-300', 'from-orange-400 to-amber-300', 'from-violet-400 to-purple-300', 'from-teal-400 to-cyan-300', 'from-rose-400 to-red-300'];
 
 const steps = [
   { icon: Target, step: '01', title: 'Register Your Gym', description: 'Sign up and configure your gym profile in minutes.' },
@@ -200,7 +200,7 @@ export default function Home() {
               </h2>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">From AI-generated plans to payment tracking, GymPoint covers every aspect of gym management.</p>
             </div>
-            <div className="stagger-children grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="stagger-children grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
               {services.map((service, index) => {
                 const Icon = featureIcons[index] ?? Sparkles;
                 const color = featureColors[index] ?? 'from-primary to-emerald-400';
@@ -208,7 +208,8 @@ export default function Home() {
                 return (
                   <ServiceCard
                     key={service.id}
-                    service={service}
+                    title={service.title}
+                    description={service.shortDescription}
                     Icon={Icon}
                     color={color}
                     onClick={() => openService({ ...service, Icon, color })}

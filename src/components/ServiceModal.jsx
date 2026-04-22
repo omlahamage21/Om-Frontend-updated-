@@ -1,72 +1,49 @@
-import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogDescription,
   DialogContent,
-  DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { ArrowRight } from 'lucide-react';
+import { Sparkles, X } from 'lucide-react';
 
-export default function ServiceModal({ isOpen, onClose, serviceData }) {
+export default function ServiceModal({
+  isOpen,
+  onClose,
+  serviceData,
+  title,
+  description,
+}) {
+  const resolvedTitle = title ?? serviceData?.title ?? 'Blog Preview';
+  const resolvedDescription =
+    description ?? serviceData?.description ?? serviceData?.shortDescription ?? '';
+  const Icon = serviceData?.Icon ?? Sparkles;
+  const color = serviceData?.color ?? 'from-primary to-emerald-400';
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => (!open ? onClose?.() : null)}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0">
-        {serviceData ? (
-          <>
-            <div className="relative overflow-hidden h-40 md:h-48 shrink-0">
-              <div className="absolute inset-0 gradient-hero" />
-              <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+      <DialogContent className="max-h-[92vh] w-[92vw] max-w-[680px] overflow-hidden rounded-xl border-0 bg-transparent p-0 shadow-2xl duration-300 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 [&>button]:hidden">
+        <article className="overflow-hidden rounded-xl bg-white shadow-xl">
+          <div className="relative p-6 md:p-8">
+            <button
+              type="button"
+              onClick={() => onClose?.()}
+              className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700"
+              aria-label="Close preview"
+            >
+              <X className="h-5 w-5" />
+            </button>
 
-              <DialogHeader className="absolute inset-x-0 bottom-0 p-6 pt-12 text-left">
-                <div className="flex items-center gap-4">
-                  {serviceData.Icon ? (
-                    <div
-                      className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${serviceData.color ?? 'from-primary to-emerald-400'} flex items-center justify-center shadow-lg`}
-                      aria-hidden="true"
-                    >
-                      <serviceData.Icon className="w-6 h-6 text-primary-foreground" />
-                    </div>
-                  ) : null}
-                  <div className="min-w-0">
-                    <DialogTitle className="text-xl md:text-2xl text-primary-foreground">
-                      {serviceData.title}
-                    </DialogTitle>
-                    {serviceData.shortDescription ? (
-                      <p className="text-xs md:text-sm text-primary-foreground/70 mt-1 line-clamp-2">
-                        {serviceData.shortDescription}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-              </DialogHeader>
+            <div className={`mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br ${color} shadow-sm shadow-slate-900/10`}>
+              <Icon className="h-6 w-6 text-white" />
             </div>
-
-            <div className="p-6 overflow-y-auto flex-1">
-              <div className="prose prose-sm dark:prose-invert max-w-none text-muted-foreground">
-                {(serviceData.description ?? '')
-                  .split('\n\n')
-                  .filter(Boolean)
-                  .map((para, i) => (
-                    <p key={i} className="mb-4 last:mb-0">
-                      {para}
-                    </p>
-                  ))}
-              </div>
-
-              <div className="pt-6 mt-6 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <p className="text-sm text-muted-foreground">
-                  Ready to try this feature?
-                </p>
-                <Button
-                  className="gradient-primary border-0 text-primary-foreground rounded-xl"
-                  onClick={() => onClose?.()}
-                >
-                  Get Started <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-          </>
-        ) : null}
+            <DialogTitle className="pr-12 text-2xl font-bold leading-tight text-gray-900 md:text-3xl">
+              {resolvedTitle}
+            </DialogTitle>
+            <DialogDescription className="mt-4 text-base leading-relaxed text-gray-600 md:text-[1.05rem]">
+              {resolvedDescription}
+            </DialogDescription>
+          </div>
+        </article>
       </DialogContent>
     </Dialog>
   );
