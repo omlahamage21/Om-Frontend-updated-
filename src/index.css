@@ -582,8 +582,8 @@
 }
 
 .loader-logo-wrap {
-  width: 104px;
-  height: 104px;
+  width: 140px;
+  height: 140px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -591,14 +591,14 @@
 }
 
 .loader-logo {
-  width: 84%;
-  height: 84%;
+  width: 88%;
+  height: 88%;
   object-fit: contain;
 }
 
 .loader-brand {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
   color: hsl(var(--primary-foreground));
   letter-spacing: -0.02em;
