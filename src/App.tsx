@@ -54,6 +54,7 @@ import AuditLog from "./pages/dashboard/AuditLog";
 import Notifications from "./pages/dashboard/Notifications";
 import Testimonials from "./pages/dashboard/Testimonials";
 import ServiceDetail from "./pages/ServiceDetail";
+import WebsiteManagement from "./pages/dashboard/WebsiteManagement";
 
 
 const queryClient = new QueryClient();
