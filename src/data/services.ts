@@ -22,14 +22,7 @@ export const services: ServiceItem[] = [
     description:
       "Manage onboarding, attendance, member profiles, performance logs, and communication in one flow. Keep your team aligned with actionable updates and reduce manual tracking across spreadsheets or separate tools.",
   },
-  {
-    id: "payment-billing",
-    title: "Payment & Billing",
-    shortDescription:
-      "Seamless payment tracking, membership renewals, and revenue analytics.",
-    description:
-      "Track invoices, dues, renewals, and payment history from a centralized dashboard. Automated reminders reduce missed payments, while reporting tools help you monitor cash flow and growth by location or plan type.",
-  },
+
   {
     id: "analytics-dashboard",
     title: "Analytics Dashboard",
@@ -47,11 +40,36 @@ export const services: ServiceItem[] = [
       "Protect sensitive member and business data with role-based permissions and strict tenant isolation. Ensure each gym location accesses only its own data while admins maintain centralized oversight.",
   },
   {
-    id: "inquiry-management",
-    title: "Inquiry Management",
+    id: "membership-plans",
+    title: "Membership Plans & Subscriptions",
     shortDescription:
-      "Capture leads, track follow-ups, and convert inquiries into memberships.",
+      "Flexible membership tiers with automated renewals and subscription management.",
     description:
-      "Handle incoming leads with structured follow-up stages and reminders. Monitor conversion performance, identify bottlenecks, and give your sales and front-desk teams a clear process from first contact to sign-up.",
+      "Create unlimited membership plans with custom durations, pricing, and benefits. Automate renewals, send timely reminders, and track expiration dates. Give members seamless subscription experiences while reducing administrative overhead.",
   },
+  {
+    id: "trainer-scheduling",
+    title: "Trainer Scheduling & Assignments",
+    shortDescription:
+      "Intelligent scheduling, session management, and trainer-member assignments.",
+    description:
+      "Coordinate trainer availability, book sessions, and manage assignments efficiently. Track training history, session notes, and member progress. Optimize trainer utilization and enhance member satisfaction with personalized coaching.",
+  },
+  {
+    id: "performance-reports",
+    title: "Performance Reports & Compliance",
+    shortDescription:
+      "Automated reports for member progress, gym metrics, and regulatory compliance.",
+    description:
+      "Generate professional reports on member transformations, attendance patterns, and business metrics. Maintain audit trails, compliance records, and data retention policies for enterprise-grade governance.",
+  },
+  {
+    id: "member-communications",
+    title: "Member Communications Hub",
+    shortDescription:
+      "Email, SMS, and in-app notifications for member engagement and retention.",
+    description:
+      "Reach members with targeted announcements, reminders, and personalized offers. Automate birthday greetings, renewal notices, and achievement celebrations. Build community engagement and reduce churn with consistent communication.",
+  },
+
 ];

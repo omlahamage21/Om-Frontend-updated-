@@ -2,11 +2,13 @@ import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  LayoutDashboard, Users, CreditCard, Receipt,   MessageSquare,
+  LayoutDashboard, Users, CreditCard, Receipt, MessageSquare,
   Brain, Settings, LogOut, Menu, ChevronLeft, Building2,
   UserCheck, Apple, Activity, HeartPulse, GraduationCap, Crown, Camera, X,
   UserCog, BarChart3, Headphones, FileText, Bell, IndianRupee, Quote,
   Search, ChevronDown, UserCircle, Globe, Palette, ShieldCheck,
+  Zap, TrendingUp, Lock, DollarSign, Package, AlertCircle, BookOpen,
+  Code2, Database, Server, Eye, Shield, Grid3x3,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,6 +30,320 @@ import {
 import { Input } from '@/components/ui/input';
 import gymPointLogo from '@/assets/gympoint-logo.png';
 
+type NavItem = {
+  label: string;
+  path?: string;
+  icon: any;
+  roles: string[];
+  children?: NavItem[];
+  section?: string;
+};
+
+const masterAdminNav: NavItem[] = [
+  {
+    label: 'Dashboard',
+    path: '/dashboard',
+    icon: LayoutDashboard,
+    roles: ['master_admin'],
+    section: 'overview',
+  },
+  {
+    label: 'Business Management',
+    icon: Building2,
+    roles: ['master_admin'],
+    section: 'business',
+    children: [
+      {
+        label: 'Gyms',
+        path: '/dashboard/gyms',
+        icon: Building2,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Memberships',
+        path: '/dashboard/memberships',
+        icon: CreditCard,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Subscriptions',
+        path: '/dashboard/subscriptions',
+        icon: Crown,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Plans & Pricing',
+        path: '/dashboard/plans',
+        icon: IndianRupee,
+        roles: ['master_admin'],
+      },
+    ],
+  },
+  {
+    label: 'Users & Access',
+    icon: Users,
+    roles: ['master_admin'],
+    section: 'users',
+    children: [
+      {
+        label: 'Platform Users',
+        path: '/dashboard/users',
+        icon: UserCog,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Members',
+        path: '/dashboard/members',
+        icon: Users,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Trainers',
+        path: '/dashboard/trainers',
+        icon: GraduationCap,
+        roles: ['master_admin'],
+      },
+    ],
+  },
+  {
+    label: 'Revenue & Finance',
+    icon: DollarSign,
+    roles: ['master_admin'],
+    section: 'finance',
+    children: [
+      {
+        label: 'Payments',
+        path: '/dashboard/payments',
+        icon: Receipt,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Financial Reports',
+        path: '/dashboard/financial-reports',
+        icon: BarChart3,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Invoices',
+        path: '/dashboard/invoices',
+        icon: FileText,
+        roles: ['master_admin'],
+      },
+    ],
+  },
+  {
+    label: 'Analytics & Insights',
+    icon: BarChart3,
+    roles: ['master_admin'],
+    section: 'analytics',
+    children: [
+      {
+        label: 'Reports',
+        path: '/dashboard/reports',
+        icon: FileText,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Performance Metrics',
+        path: '/dashboard/metrics',
+        icon: TrendingUp,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'User Insights',
+        path: '/dashboard/insights',
+        icon: Eye,
+        roles: ['master_admin'],
+      },
+    ],
+  },
+  {
+    label: 'Content & Engagement',
+    icon: MessageSquare,
+    roles: ['master_admin'],
+    section: 'content',
+    children: [
+      {
+        label: 'Testimonials',
+        path: '/dashboard/testimonials',
+        icon: Quote,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'News & Updates',
+        path: '/dashboard/news',
+        icon: BookOpen,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Announcements',
+        path: '/dashboard/announcements',
+        icon: Bell,
+        roles: ['master_admin'],
+      },
+    ],
+  },
+  {
+    label: 'Website Management',
+    icon: Globe,
+    roles: ['master_admin'],
+    section: 'website',
+    children: [
+      {
+        label: 'Website Overview',
+        path: '/dashboard/website/overview',
+        icon: Eye,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Pages & Layouts',
+        path: '/dashboard/website/pages',
+        icon: Grid3x3,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Navigation & Menus',
+        path: '/dashboard/website/navigation',
+        icon: Menu,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Content',
+        path: '/dashboard/website/content',
+        icon: MessageSquare,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Media Library',
+        path: '/dashboard/website/media',
+        icon: Camera,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'SEO & Metadata',
+        path: '/dashboard/website/seo',
+        icon: Search,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Blog & News',
+        path: '/dashboard/website/blog',
+        icon: BookOpen,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Promotions & Banners',
+        path: '/dashboard/website/promotions',
+        icon: Bell,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Forms & Lead Capture',
+        path: '/dashboard/website/forms',
+        icon: UserCheck,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Brand Assets',
+        path: '/dashboard/website/branding',
+        icon: Palette,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Integrations',
+        path: '/dashboard/website/integrations',
+        icon: Code2,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Tracking & Analytics',
+        path: '/dashboard/website/analytics',
+        icon: BarChart3,
+        roles: ['master_admin'],
+      },
+    ],
+  },
+  {
+    label: 'Support & Operations',
+    icon: Headphones,
+    roles: ['master_admin'],
+    section: 'support',
+    children: [
+      {
+        label: 'Support Tickets',
+        path: '/dashboard/support-tickets',
+        icon: Headphones,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Inquiries',
+        path: '/dashboard/inquiries',
+        icon: MessageSquare,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Audit Log',
+        path: '/dashboard/audit-log',
+        icon: Database,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Notifications',
+        path: '/dashboard/notifications',
+        icon: Bell,
+        roles: ['master_admin'],
+      },
+    ],
+  },
+  {
+    label: 'Security & Compliance',
+    icon: Shield,
+    roles: ['master_admin'],
+    section: 'security',
+    children: [
+      {
+        label: 'Legal & Compliance',
+        path: '/dashboard/website/legal',
+        icon: ShieldCheck,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Security Settings',
+        path: '/dashboard/security',
+        icon: Lock,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'Access Control',
+        path: '/dashboard/access-control',
+        icon: UserCog,
+        roles: ['master_admin'],
+      },
+      {
+        label: 'API Keys',
+        path: '/dashboard/api-keys',
+        icon: Code2,
+        roles: ['master_admin'],
+      },
+    ],
+  },
+  {
+    label: 'System Settings',
+    path: '/dashboard/settings',
+    icon: Settings,
+    roles: ['master_admin'],
+    section: 'system',
+  },
+  {
+    label: 'Profile',
+    path: '/dashboard/profile',
+    icon: UserCircle,
+    roles: ['master_admin'],
+    section: 'account',
+  },
+];
+
+// Fallback navigation for other roles
 const allNavItems = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, roles: ['master_admin', 'gym_admin', 'trainer', 'member'], section: 'overview' },
   { label: 'Gyms', path: '/dashboard/gyms', icon: Building2, roles: ['master_admin'], section: 'platform' },
@@ -38,22 +354,6 @@ const allNavItems = [
   { label: 'Plans & Pricing', path: '/dashboard/plans', icon: IndianRupee, roles: ['master_admin'], section: 'platform' },
   { label: 'Support Tickets', path: '/dashboard/support-tickets', icon: Headphones, roles: ['master_admin'], section: 'support' },
   { label: 'Testimonials', path: '/dashboard/testimonials', icon: Quote, roles: ['master_admin'], section: 'platform' },
-  { label: 'Website Overview', path: '/dashboard/website/overview', icon: Globe, roles: ['master_admin'], section: 'website' },
-  { label: 'Pages & Layouts', path: '/dashboard/website/pages', icon: FileText, roles: ['master_admin'], section: 'website' },
-  { label: 'Navigation & Menus', path: '/dashboard/website/navigation', icon: Menu, roles: ['master_admin'], section: 'website' },
-  { label: 'Content Management', path: '/dashboard/website/content', icon: MessageSquare, roles: ['master_admin'], section: 'website' },
-  { label: 'Media Library', path: '/dashboard/website/media', icon: Camera, roles: ['master_admin'], section: 'website' },
-  { label: 'SEO & Metadata', path: '/dashboard/website/seo', icon: Search, roles: ['master_admin'], section: 'website' },
-  { label: 'Blog & News', path: '/dashboard/website/blog', icon: Quote, roles: ['master_admin'], section: 'website' },
-  { label: 'Promotions & Banners', path: '/dashboard/website/promotions', icon: Bell, roles: ['master_admin'], section: 'website' },
-  { label: 'Forms & Lead Capture', path: '/dashboard/website/forms', icon: UserCheck, roles: ['master_admin'], section: 'website' },
-  { label: 'Legal & Compliance', path: '/dashboard/website/legal', icon: ShieldCheck, roles: ['master_admin'], section: 'website' },
-  { label: 'Integrations', path: '/dashboard/website/integrations', icon: Settings, roles: ['master_admin'], section: 'website' },
-  { label: 'Redirects & Aliases', path: '/dashboard/website/redirects', icon: ChevronDown, roles: ['master_admin'], section: 'website' },
-  { label: 'Brand Assets', path: '/dashboard/website/branding', icon: Palette, roles: ['master_admin'], section: 'website' },
-  { label: 'Tracking & Analytics', path: '/dashboard/website/analytics', icon: BarChart3, roles: ['master_admin'], section: 'website' },
-  { label: 'Audit Log', path: '/dashboard/audit-log', icon: FileText, roles: ['master_admin'], section: 'support' },
-  { label: 'Notifications', path: '/dashboard/notifications', icon: Bell, roles: ['master_admin'], section: 'support' },
   { label: 'Trainers', path: '/dashboard/trainers', icon: GraduationCap, roles: ['gym_admin'], section: 'gym' },
   { label: 'Memberships', path: '/dashboard/memberships', icon: CreditCard, roles: ['gym_admin'], section: 'gym' },
   { label: 'Payments', path: '/dashboard/payments', icon: Receipt, roles: ['gym_admin'], section: 'gym' },
@@ -61,25 +361,12 @@ const allNavItems = [
   { label: 'AI Plans', path: '/dashboard/ai-plans', icon: Brain, roles: ['gym_admin', 'trainer', 'member'], section: 'plans' },
   { label: 'Workout Plans', path: '/dashboard/workouts', icon: Activity, roles: ['member'], section: 'member' },
   { label: 'Meal Plans', path: '/dashboard/meals', icon: Apple, roles: ['member'], section: 'member' },
-  { label: 'Meal Scanner', path: '/dashboard/meal-scanner', icon: Camera, roles: ['member'], section: 'member' },
   { label: 'Fitness Tracker', path: '/dashboard/fitness', icon: Activity, roles: ['member'], section: 'member' },
   { label: 'Health & Wellness', path: '/dashboard/health', icon: HeartPulse, roles: ['member'], section: 'member' },
   { label: 'My Trainer', path: '/dashboard/my-trainer', icon: UserCheck, roles: ['member'], section: 'member' },
   { label: 'Profile', path: '/dashboard/profile', icon: UserCircle, roles: ['master_admin', 'gym_admin', 'trainer', 'member'], section: 'account' },
   { label: 'Settings', path: '/dashboard/settings', icon: Settings, roles: ['master_admin', 'gym_admin'], section: 'account' },
 ];
-
-const sectionLabels: Record<string, string> = {
-  overview: 'Overview',
-  platform: 'Platform',
-  analytics: 'Analytics',
-  website: 'Website Management',
-  support: 'Support & Compliance',
-  gym: 'Gym Management',
-  plans: 'Plans',
-  member: 'My Activity',
-  account: 'Account',
-};
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
@@ -90,7 +377,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [expandedMenus, setExpandedMenus] = useState<Set<string>>(() => {
+    const saved = sessionStorage.getItem('gympoint-expanded-menus');
+    return saved ? new Set(JSON.parse(saved)) : new Set();
+  });
   const sidebarScrollRef = useRef<HTMLDivElement | null>(null);
+
+  // Persist expanded menus state
+  useEffect(() => {
+    sessionStorage.setItem('gympoint-expanded-menus', JSON.stringify(Array.from(expandedMenus)));
+  }, [expandedMenus]);
 
   const persistSidebarScroll = () => {
     const el = sidebarScrollRef.current;
@@ -123,100 +419,147 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     });
   }, [location.pathname]);
 
-  const navItems = allNavItems.filter((item) => user && item.roles.includes(user.role));
-  const searchResults = searchQuery.trim()
-    ? navItems.filter(
-        (item) =>
-          item.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.path.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-    : navItems.slice(0, 12);
+  // Get navigation based on user role
+  const getNavigation = (): NavItem[] => {
+    if (user?.role === 'master_admin') {
+      return masterAdminNav.filter(item => item.roles.includes(user.role));
+    }
+    return allNavItems.filter(item => user && item.roles.includes(user.role)) as NavItem[];
+  };
 
-  // Group nav items by section for master_admin (and others with many items)
-  const navBySection = navItems.reduce<Record<string, typeof navItems>>((acc, item) => {
-    const section = (item as { section?: string }).section ?? 'main';
-    if (!acc[section]) acc[section] = [];
-    acc[section].push(item);
-    return acc;
-  }, {});
-  const sectionOrder = ['overview', 'platform', 'website', 'analytics', 'support', 'gym', 'plans', 'member', 'account', 'main'];
-  const orderedSections = sectionOrder.filter((s) => navBySection[s]?.length);
+  const navItems = getNavigation();
+
+  // Flatten all navigation items for search
+  const flattenNavItems = (items: NavItem[]): NavItem[] => {
+    return items.reduce<NavItem[]>((acc, item) => {
+      acc.push(item);
+      if (item.children) {
+        acc.push(...flattenNavItems(item.children));
+      }
+      return acc;
+    }, []);
+  };
+
+  const flattenedItems = flattenNavItems(navItems);
+  const searchResults = searchQuery.trim()
+    ? flattenedItems.filter(
+        item =>
+          item.path &&
+          (item.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            item.path.toLowerCase().includes(searchQuery.toLowerCase())),
+      )
+    : [];
+
+  const toggleMenu = (label: string) => {
+    const newExpanded = new Set(expandedMenus);
+    if (newExpanded.has(label)) {
+      newExpanded.delete(label);
+    } else {
+      newExpanded.add(label);
+    }
+    setExpandedMenus(newExpanded);
+  };
+
+  const isMenuOpen = (label: string) => expandedMenus.has(label);
+
+  const isItemActive = (item: NavItem): boolean => {
+    if (item.path && location.pathname === item.path) return true;
+    if (item.children) {
+      return item.children.some(child => isItemActive(child));
+    }
+    return false;
+  };
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
-  const roleLabel: Record<string, string> = {
-    master_admin: 'Master Admin',
-    gym_admin: 'Gym Admin',
-    trainer: 'Trainer',
-    member: 'Member',
+  const NavItemComponent = ({ item, isNested = false }: { item: NavItem; isNested?: boolean }) => {
+    const active = isItemActive(item);
+    const hasChildren = item.children && item.children.length > 0;
+    const menuOpen = isMenuOpen(item.label);
+
+    if (hasChildren) {
+      return (
+        <div key={item.label}>
+          <button
+            onClick={() => toggleMenu(item.label)}
+            className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 min-h-[44px] touch-manipulation ${
+              active
+                ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+                : 'text-sidebar-foreground hover:bg-sidebar-accent'
+            }`}
+          >
+            <item.icon className="w-5 h-5 shrink-0" />
+            {!collapsed && (
+              <>
+                <span className="flex-1 text-left truncate">{item.label}</span>
+                <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
+              </>
+            )}
+          </button>
+          {!collapsed && menuOpen && (
+            <div className="ml-2 mt-1 space-y-1 border-l-2 border-sidebar-accent/40 pl-3">
+              {item.children!.map(child => (
+                <NavItemComponent key={child.label} item={child} isNested={true} />
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (item.path) {
+      return (
+        <Link
+          key={item.path}
+          to={item.path}
+          onClick={() => {
+            persistSidebarScroll();
+            setMobileOpen(false);
+          }}
+          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 min-h-[44px] touch-manipulation ${
+            active
+              ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+              : 'text-sidebar-foreground hover:bg-sidebar-accent'
+          }`}
+        >
+          <item.icon className={`w-5 h-5 shrink-0 ${isNested ? 'ml-2' : ''}`} />
+          {!collapsed && <span className="truncate">{item.label}</span>}
+        </Link>
+      );
+    }
+
+    return null;
   };
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full min-h-0">
       <div className="flex items-center justify-between gap-2 px-4 h-16 border-b border-sidebar-border">
-        <Link to="/" className="flex items-center gap-2">
+        <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
           <img src={gymPointLogo} alt="GymPoint" className="w-8 h-8 rounded-lg object-contain shrink-0" />
           {!collapsed && <span className="font-display text-lg font-bold text-sidebar-foreground">GymPoint</span>}
         </Link>
-        {/* Close button for mobile */}
         <button onClick={() => setMobileOpen(false)} className="md:hidden text-sidebar-foreground/60 hover:text-sidebar-foreground">
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      {/* Role label hidden for cleaner sidebar */}
-
       <nav
         ref={sidebarScrollRef}
-        className="flex-1 py-3 px-3 space-y-0.5 overflow-y-auto overflow-x-hidden min-h-0 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        className="flex-1 py-4 px-2 space-y-0.5 overflow-y-auto overflow-x-hidden min-h-0 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         style={{ scrollbarWidth: 'none' }}
       >
-        {orderedSections.map((sectionKey) => {
-          const items = navBySection[sectionKey];
-          const label = sectionLabels[sectionKey];
-          const showSectionLabel = !collapsed && label && items.length > 0 && (items.length > 1 || sectionKey === 'overview' || sectionKey === 'account');
-          return (
-            <div key={sectionKey} className={sectionKey !== orderedSections[0] ? 'mt-4' : ''}>
-              {showSectionLabel && (
-                <div className="px-3 mb-1.5">
-                  <span className="text-[9px] uppercase tracking-[0.25em] font-medium text-sidebar-foreground/40">
-                    {label}
-                  </span>
-                </div>
-              )}
-              {items.map((item) => {
-                const active = location.pathname === item.path;
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => {
-                      persistSidebarScroll();
-                      setMobileOpen(false);
-                    }}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors min-h-[44px] touch-manipulation ${
-                      active
-                        ? 'bg-sidebar-primary text-sidebar-primary-foreground'
-                        : 'text-sidebar-foreground hover:bg-sidebar-accent'
-                    }`}
-                  >
-                    <item.icon className="w-5 h-5 shrink-0" />
-                    {!collapsed && <span className="truncate">{item.label}</span>}
-                  </Link>
-                );
-              })}
-            </div>
-          );
-        })}
+        {navItems.map(item => (
+          <NavItemComponent key={item.label} item={item} />
+        ))}
       </nav>
 
-      <div className="p-3 border-t border-sidebar-border">
+      <div className="p-3 border-t border-sidebar-border space-y-2">
         {!collapsed && user && (
-          <div className="px-3 py-2 mb-2">
-            <p className="text-sm font-medium text-sidebar-foreground truncate">{user.name}</p>
+          <div className="px-3 py-2 rounded-lg bg-sidebar-accent/50">
+            <p className="text-sm font-semibold text-sidebar-foreground truncate">{user.name}</p>
             <p className="text-xs text-sidebar-foreground/60 capitalize">{user.role.replace('_', ' ')}</p>
           </div>
         )}
@@ -233,26 +576,26 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-[100dvh] bg-background">
-      {/* Desktop Sidebar: fixed, full viewport height, does not scroll with page */}
+      {/* Desktop Sidebar */}
       <aside
-        className={`hidden md:flex fixed top-0 left-0 z-40 h-[100dvh] flex-col bg-sidebar border-r border-sidebar-border transition-[width] duration-300 ease-out ${collapsed ? 'w-16' : 'w-60'}`}
+        className={`hidden md:flex fixed top-0 left-0 z-40 h-[100dvh] flex-col bg-sidebar border-r border-sidebar-border transition-[width] duration-300 ease-out ${collapsed ? 'w-16' : 'w-64'}`}
       >
         <SidebarContent />
       </aside>
 
-      {/* Mobile overlay / drawer */}
+      {/* Mobile Sidebar */}
       {mobileOpen && (
         <div className="md:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="w-72 max-w-[85vw] h-[100dvh] max-h-[100dvh] bg-sidebar border-r border-sidebar-border shadow-xl flex flex-col pl-4 sm:pl-0 overflow-hidden">
+          <div className="w-72 max-w-[85vw] h-[100dvh] max-h-[100dvh] bg-sidebar border-r border-sidebar-border shadow-xl flex flex-col overflow-hidden">
             <SidebarContent />
           </div>
           <div className="flex-1 min-w-0 bg-foreground/40 backdrop-blur-sm" onClick={() => setMobileOpen(false)} aria-hidden />
         </div>
       )}
 
-      {/* Main content area: offset by sidebar width on desktop; width = viewport minus sidebar so nothing goes behind sidebar */}
+      {/* Main Content */}
       <div
-        className={`flex flex-col h-[100dvh] min-h-[100dvh] w-full transition-[margin,width] duration-300 ease-out ${collapsed ? 'md:ml-16 md:w-[calc(100%-4rem)]' : 'md:ml-60 md:w-[calc(100%-15rem)]'}`}
+        className={`flex flex-col h-[100dvh] min-h-[100dvh] w-full transition-[margin,width] duration-300 ease-out ${collapsed ? 'md:ml-16 md:w-[calc(100%-4rem)]' : 'md:ml-64 md:w-[calc(100%-16rem)]'}`}
       >
         <header className="border-b border-border bg-card shrink-0 min-w-0 overflow-hidden">
           <div className="h-14 sm:h-14 md:h-16 flex items-center justify-between gap-2 px-3 sm:px-4 md:px-6 min-w-0">
@@ -398,7 +741,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                   {searchResults.map((item) => (
                     <li key={item.path}>
                       <Link
-                        to={item.path}
+                        to={item.path!}
                         onClick={() => setSearchOpen(false)}
                         className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                           location.pathname === item.path

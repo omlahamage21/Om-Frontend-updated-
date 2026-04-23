@@ -86,15 +86,6 @@ const Footer = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
             >
               Rudransh Infotech Private Limited
             </a>
-            <span className="hidden sm:inline">·</span>
-            <a
-              href="https://www.rudranshiinfotech.com"
-              target="_blank"
-              rel="noreferrer"
-              className="text-primary hover:underline font-medium"
-            >
-              www.rudranshiinfotech.com
-            </a>
           </div>
         </div>
       </div>

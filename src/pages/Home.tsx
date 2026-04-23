@@ -25,9 +25,10 @@ import {
   Clock3,
   ChevronLeft,
   Quote,
+  Lock,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { testimonialService, type Testimonial } from '@/services/endpoints';
+import { testimonialService, homeService, type Testimonial, type HomeOverviewResponse } from '@/services/endpoints';
 import { services } from '@/data/services';
 import ServiceModal from '@/components/ServiceModal';
 import ServiceCard from '@/components/ServiceCard';
@@ -70,22 +71,7 @@ const FALLBACK_TESTIMONIALS: HomeTestimonial[] = [
   },
 ];
 
-// Mock home service until API is available
-const homeService = {
-  getPublicOverview: async () => ({
-    data: {
-      stats: {
-        gyms_onboarded: 0,
-        active_members: 0,
-        ai_plans_generated: 0,
-      },
-      coverage: {
-        cities_count: 0,
-      },
-      partners: [],
-    } as OverviewData,
-  }),
-};
+
 
 const featureIcons = [Brain, Users, CreditCard, BarChart3, Shield, Sparkles];
 const featureColors = ['from-emerald-400 to-green-300', 'from-sky-400 to-blue-300', 'from-orange-400 to-amber-300', 'from-violet-400 to-purple-300', 'from-teal-400 to-cyan-300', 'from-rose-400 to-red-300'];
@@ -494,54 +480,75 @@ export default function Home() {
         </section>
 
         {/* POWERED BY GYMPOINT */}
-        <section className="py-24 md:py-32 bg-muted/30 relative overflow-hidden">
-          <div className="absolute inset-0 mesh-gradient opacity-40" />
+        <section className="py-24 md:py-32 bg-gradient-to-b from-background to-primary/5 relative overflow-hidden">
+          <div className="absolute inset-0 mesh-gradient opacity-20" />
           <div className="container mx-auto px-4 relative z-10">
-            <div className="reveal-rotate text-center mb-16">
+            <div className="reveal-rotate text-center mb-20">
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4">Powered by GymPoint</span>
-              <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">Empowering <span className="text-gradient">Fitness Everywhere</span></h2>
-              <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
-                A professional operating layer for gyms that want dependable systems, premium service, and measurable growth.
+              <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-6">Enterprise-Grade <span className="text-gradient">Fitness Management</span></h2>
+              <p className="text-muted-foreground text-lg max-w-3xl mx-auto leading-relaxed">
+                Built for fitness operators who demand reliability, real-time insights, and seamless integration across all gym operations.
               </p>
             </div>
 
-            <div className="grid lg:grid-cols-2 gap-8">
-              <div className="reveal-left rounded-3xl bg-card border border-border shadow-card p-8">
-                <h3 className="font-display text-2xl font-bold text-foreground mb-3">Operational Intelligence, Not Just Software</h3>
-                <p className="text-muted-foreground mb-8 leading-relaxed">
-                  GymPoint connects onboarding, member management, AI planning, and support processes with data-backed visibility.
-                </p>
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="rounded-xl border border-border bg-background p-4">
-                    <div className="text-xs text-muted-foreground mb-1">Verified gyms</div>
-                    <div className="font-display text-2xl font-bold text-foreground">{(overview?.stats.gyms_onboarded ?? 0).toLocaleString('en-IN')}</div>
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
+              <div className="reveal-left space-y-8">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-lg gradient-primary flex items-center justify-center flex-shrink-0">
+                    <CheckCircle2 className="w-6 h-6 text-primary-foreground" />
                   </div>
-                  <div className="rounded-xl border border-border bg-background p-4">
-                    <div className="text-xs text-muted-foreground mb-1">Active members</div>
-                    <div className="font-display text-2xl font-bold text-foreground">{(overview?.stats.active_members ?? 0).toLocaleString('en-IN')}</div>
+                  <div>
+                    <h3 className="font-display text-xl font-bold text-foreground mb-2">Unified Operations Hub</h3>
+                    <p className="text-muted-foreground leading-relaxed">Centralize member management, AI planning, payments, and support in one professional platform.</p>
                   </div>
-                  <div className="rounded-xl border border-border bg-background p-4">
-                    <div className="text-xs text-muted-foreground mb-1">AI plans generated</div>
-                    <div className="font-display text-2xl font-bold text-foreground">{(overview?.stats.ai_plans_generated ?? 0).toLocaleString('en-IN')}</div>
+                </div>
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-lg gradient-primary flex items-center justify-center flex-shrink-0">
+                    <BarChart3 className="w-6 h-6 text-primary-foreground" />
                   </div>
-                  <div className="rounded-xl border border-border bg-background p-4">
-                    <div className="text-xs text-muted-foreground mb-1">Cities covered</div>
-                    <div className="font-display text-2xl font-bold text-foreground">{(overview?.coverage.cities_count ?? 0).toLocaleString('en-IN')}</div>
+                  <div>
+                    <h3 className="font-display text-xl font-bold text-foreground mb-2">Real-Time Analytics</h3>
+                    <p className="text-muted-foreground leading-relaxed">Track member retention, revenue trends, gym performance, and growth metrics with live dashboards.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-lg gradient-primary flex items-center justify-center flex-shrink-0">
+                    <Lock className="w-6 h-6 text-primary-foreground" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-xl font-bold text-foreground mb-2">Enterprise Security</h3>
+                    <p className="text-muted-foreground leading-relaxed">Bank-grade encryption, multi-tenant isolation, and role-based access controls for complete data protection.</p>
                   </div>
                 </div>
               </div>
 
-              <div className="reveal-right grid sm:grid-cols-2 gap-4">
-                {poweredByCards.map((item) => (
-                  <div key={item.title} className="rounded-2xl bg-card border border-border shadow-card p-6">
-                    <div className="w-11 h-11 rounded-xl gradient-primary flex items-center justify-center mb-4">
-                      <item.icon className="w-5 h-5 text-primary-foreground" />
+              <div className="reveal-right">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="group">
+                    <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 hover:bg-primary/10 transition-colors duration-300">
+                      <div className="text-4xl font-display font-bold text-primary mb-2">{(overview?.stats.gyms_onboarded ?? 0).toLocaleString('en-IN')}</div>
+                      <div className="text-sm text-muted-foreground">Verified Gyms</div>
                     </div>
-                    <h4 className="font-display text-lg font-semibold text-foreground mb-2">{item.title}</h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
                   </div>
-                ))}
+                  <div className="group">
+                    <div className="rounded-2xl border border-secondary/20 bg-secondary/5 p-6 hover:bg-secondary/10 transition-colors duration-300">
+                      <div className="text-4xl font-display font-bold text-secondary mb-2">{(overview?.stats.active_members ?? 0).toLocaleString('en-IN')}</div>
+                      <div className="text-sm text-muted-foreground">Active Members</div>
+                    </div>
+                  </div>
+                  <div className="group">
+                    <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-6 hover:bg-emerald-500/10 transition-colors duration-300">
+                      <div className="text-4xl font-display font-bold text-emerald-600 mb-2">{(overview?.stats.ai_plans_generated ?? 0).toLocaleString('en-IN')}</div>
+                      <div className="text-sm text-muted-foreground">AI Plans Generated</div>
+                    </div>
+                  </div>
+                  <div className="group">
+                    <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-6 hover:bg-amber-500/10 transition-colors duration-300">
+                      <div className="text-4xl font-display font-bold text-amber-600 mb-2">{(overview?.coverage.cities_count ?? 0).toLocaleString('en-IN')}</div>
+                      <div className="text-sm text-muted-foreground">Cities Covered</div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -555,7 +562,7 @@ export default function Home() {
                 <Building2 className="w-3.5 h-3.5" /> Trusted Partners
               </span>
               <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-foreground mb-4">
-                Trusted by <span className="text-shimmer">{formatCompactNumber(overview?.stats.gyms_onboarded ?? 0)} Verified Gyms</span>
+                Trusted by <span className="text-shimmer">Verified Gyms</span>
               </h2>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
                 Across {(overview?.coverage.cities_count ?? 0).toLocaleString('en-IN')} cities in India with verified operational profiles.
@@ -699,26 +706,7 @@ export default function Home() {
                     ))}
                   </div>
 
-                  {testimonials.length > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={handlePrevSlide}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/90 border border-border text-foreground hover:text-primary flex items-center justify-center transition-colors"
-                        aria-label="Previous testimonial"
-                      >
-                        <ChevronLeft className="w-5 h-5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleNextSlide}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/90 border border-border text-foreground hover:text-primary flex items-center justify-center transition-colors"
-                        aria-label="Next testimonial"
-                      >
-                        <ChevronRight className="w-5 h-5" />
-                      </button>
-                    </>
-                  )}
+
                 </div>
 
                 {testimonials.length > 1 && (
