@@ -41,6 +41,52 @@ type HomeTestimonial = {
   image: string;
 };
 
+type OverviewData = {
+  stats: {
+    gyms_onboarded: number;
+    active_members: number;
+    ai_plans_generated: number;
+  };
+  coverage: {
+    cities_count: number;
+  };
+  partners?: Array<{
+    id: string;
+    name: string;
+    city?: string;
+    address?: string;
+    member_count?: number;
+  }>;
+};
+
+const FALLBACK_TESTIMONIALS: HomeTestimonial[] = [
+  {
+    id: '1',
+    name: 'Alex Johnson',
+    role: 'Gym Owner',
+    text: 'GymPoint has transformed how we manage our gym operations. The AI plans are a game-changer for member engagement.',
+    rating: 5,
+    image: '',
+  },
+];
+
+// Mock home service until API is available
+const homeService = {
+  getPublicOverview: async () => ({
+    data: {
+      stats: {
+        gyms_onboarded: 0,
+        active_members: 0,
+        ai_plans_generated: 0,
+      },
+      coverage: {
+        cities_count: 0,
+      },
+      partners: [],
+    } as OverviewData,
+  }),
+};
+
 const featureIcons = [Brain, Users, CreditCard, BarChart3, Shield, Sparkles];
 const featureColors = ['from-emerald-400 to-green-300', 'from-sky-400 to-blue-300', 'from-orange-400 to-amber-300', 'from-violet-400 to-purple-300', 'from-teal-400 to-cyan-300', 'from-rose-400 to-red-300'];
 
@@ -92,9 +138,11 @@ export default function Home() {
   const navigate = useNavigate();
   const loaderComplete = useLoaderComplete();
   const [heroAnimate, setHeroAnimate] = useState(false);
+  const [overview, setOverview] = useState<OverviewData | null>(null);
   const [testimonials, setTestimonials] = useState<{ id?: string; name: string; role: string; text: string; rating: number; image: string }[]>(FALLBACK_TESTIMONIALS);
   const [selectedService, setSelectedService] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
     if (!loaderComplete) return;
@@ -146,6 +194,55 @@ export default function Home() {
       mounted = false;
     };
   }, []);
+
+  // Derived data from overview
+  const stats = useMemo(
+    () => [
+      {
+        icon: Building2,
+        label: 'Verified Gyms',
+        value: formatCompactNumber(overview?.stats.gyms_onboarded ?? 0),
+        rawValue: overview?.stats.gyms_onboarded,
+      },
+      {
+        icon: Users,
+        label: 'Active Members',
+        value: formatCompactNumber(overview?.stats.active_members ?? 0),
+        rawValue: overview?.stats.active_members,
+      },
+      {
+        icon: Brain,
+        label: 'AI Plans',
+        value: formatCompactNumber(overview?.stats.ai_plans_generated ?? 0),
+        rawValue: overview?.stats.ai_plans_generated,
+      },
+      {
+        icon: MapPin,
+        label: 'Cities',
+        value: formatCompactNumber(overview?.coverage.cities_count ?? 0),
+        rawValue: overview?.coverage.cities_count,
+      },
+    ],
+    [overview]
+  );
+
+  const visiblePartners = useMemo(
+    () => overview?.partners ?? [],
+    [overview]
+  );
+
+  const marqueePartners = useMemo(
+    () => (visiblePartners.length === 0 ? visiblePartners : [...visiblePartners, ...visiblePartners]),
+    [visiblePartners]
+  );
+
+  const handlePrevSlide = () => {
+    setActiveSlide((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1));
+  };
+
+  const handleNextSlide = () => {
+    setActiveSlide((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1));
+  };
 
   const openService = (serviceData: any) => {
     setSelectedService(serviceData);

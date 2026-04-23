@@ -582,8 +582,8 @@
 }
 
 .loader-logo-wrap {
-  width: 104px;
-  height: 104px;
+  width: 140px;
+  height: 140px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -591,8 +591,8 @@
 }
 
 .loader-logo {
-  width: 84%;
-  height: 84%;
+  width: 90%;
+  height: 90%;
   object-fit: contain;
 }
 
