@@ -84,6 +84,9 @@ const App = () => {
               <Route path="/contact" element={<Contact />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/service/:id" element={<ServiceDetail />} />
+              <Route path="/multi-location" element={<MultiLocationGym />} />
+              <Route path="/enterprise" element={<Enterprise />} />
+              <Route path="/security" element={<Security />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<TermsOfService />} />
               <Route path="/login" element={<Login />} />

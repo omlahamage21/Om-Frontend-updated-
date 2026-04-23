@@ -172,29 +172,36 @@ export default function Login() {
         </div>
         <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }} className="relative z-10 text-center p-12">
           <Link to="/">
-            <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="w-24 h-24 rounded-3xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon cursor-pointer">
-              <img src={gymPointLogo} alt="GymPoint" className="w-14 h-14 object-contain" />
+            <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.3, stiffness: 200 }} className="w-40 h-40 flex items-center justify-center mx-auto mb-8 cursor-pointer">
+              <img src={gymPointLogo} alt="GymPoint" className="w-28 h-28 object-contain" />
             </motion.div>
           </Link>
           <h2 className="font-display text-5xl font-bold text-white mb-4">Welcome Back</h2>
-          <p className="text-white/50 text-lg max-w-md">Access your gym dashboard, manage members, and leverage AI-powered health plans.</p>
-          <div className="mt-12 grid grid-cols-3 gap-4">
-            {[{ val: '500+', label: 'Gyms' }, { val: '50K+', label: 'Members' }, { val: '99.9%', label: 'Uptime' }].map((s, i) => (
-              <motion.div key={s.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 + i * 0.1 }} className="glass-dark rounded-xl p-4 border border-white/5">
-                <div className="text-primary text-2xl font-bold font-display">{s.val}</div>
-                <div className="text-white/40 text-xs">{s.label}</div>
-              </motion.div>
-            ))}
+          <p className="text-white/50 text-lg max-w-md mx-auto">Access your gym dashboard, manage members, and leverage AI-powered health plans.</p>
+          <div className="mt-12 flex justify-center">
+            <div className="grid grid-cols-2 gap-4 w-fit">
+              {[
+                { val: overviewLoading ? '...' : `${formatCompactNumber(overview?.stats.gyms_onboarded ?? 0)}+`, label: 'Gyms' },
+                { val: overviewLoading ? '...' : `${formatCompactNumber(overview?.stats.active_members ?? 0)}+`, label: 'Members' }
+              ].map((s, i) => (
+                <motion.div key={s.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 + i * 0.1 }} className="glass-dark rounded-xl p-4 border border-white/5">
+                  <div className="text-primary text-2xl font-bold font-display">{s.val}</div>
+                  <div className="text-white/40 text-xs">{s.label}</div>
+                </motion.div>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-7 flex items-center gap-3 text-xs text-white">
-            <span className="inline-flex items-center gap-2">
-              <Check className="w-4 h-4 text-primary" /> Live overview
-            </span>
-            <span className="h-1 w-1 rounded-full bg-white/30" />
-            <span className="inline-flex items-center gap-2">
-              <Shield className="w-4 h-4 text-primary" /> Secure access
-            </span>
+          <div className="mt-7 flex flex-col items-center gap-3 text-xs text-white">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center gap-2">
+                <Check className="w-4 h-4 text-primary" /> Live overview
+              </span>
+              <span className="h-1 w-1 rounded-full bg-white/30" />
+              <span className="inline-flex items-center gap-2">
+                <Shield className="w-4 h-4 text-primary" /> Secure access
+              </span>
+            </div>
           </div>
         </motion.div>
       </div>
