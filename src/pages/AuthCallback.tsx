@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { authService } from '@/services/endpoints';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { Loader2, AlertTriangle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const AUTH_TOKEN_KEY = 'auth_token';
 
@@ -22,10 +23,16 @@ export default function AuthCallback() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [status, setStatus] = useState<'loading' | 'done' | 'error'>('loading');
+  const [errorMessage, setErrorMessage] = useState<string>('');
 
   useEffect(() => {
+    console.log('[AuthCallback] Processing callback...');
+    console.log('[AuthCallback] Current URL hash:', window.location.hash);
+    
     const hash = window.location.hash;
     const params = parseHashParams(hash);
+
+    console.log('[AuthCallback] Parsed params:', Object.keys(params));
 
     const error = params.error;
     if (error) {
@@ -36,12 +43,14 @@ export default function AuthCallback() {
         invalid_state: 'Invalid state. Please try again.',
         no_email: 'Your Google account did not provide an email.',
         email_exists: 'An account already exists with this email. Please sign in with your password.',
-        server_error: 'Something went wrong. Please try again.',
+        server_error: 'Something went wrong on the server. Please try again.',
       };
+      const message = messages[error] || 'OAuth authentication failed. Please try again.';
+      setErrorMessage(message);
+      console.error('[AuthCallback] OAuth error:', error, message);
       toast.error('Sign-in failed', {
-        description: messages[error] || 'Please try again.',
+        description: message,
       });
-      navigate('/login', { replace: true });
       return;
     }
 
@@ -50,17 +59,21 @@ export default function AuthCallback() {
 
     if (!token) {
       setStatus('error');
+      const message = 'No authentication token received. Please try again.';
+      setErrorMessage(message);
+      console.error('[AuthCallback] No token received');
       toast.error('No token received.');
-      navigate('/login', { replace: true });
       return;
     }
 
+    console.log('[AuthCallback] Token received, storing and fetching profile...');
     localStorage.setItem(AUTH_TOKEN_KEY, token);
     authService
       .getProfile()
       .then((res) => {
         const user = res.data;
-        if (!user) throw new Error('No user');
+        if (!user) throw new Error('No user data returned');
+        console.log('[AuthCallback] Profile loaded successfully:', user.email);
         login(token, user);
         setStatus('done');
         if (onboardingRequired) {
@@ -71,11 +84,13 @@ export default function AuthCallback() {
           navigate('/dashboard', { replace: true });
         }
       })
-      .catch(() => {
+      .catch((err) => {
         setStatus('error');
+        const message = 'Could not load your profile. Please try again.';
+        setErrorMessage(message);
         localStorage.removeItem(AUTH_TOKEN_KEY);
+        console.error('[AuthCallback] Profile load failed:', err);
         toast.error('Could not load profile.');
-        navigate('/login', { replace: true });
       });
   }, [login, navigate]);
 
@@ -89,7 +104,24 @@ export default function AuthCallback() {
           </>
         )}
         {status === 'error' && (
-          <p className="text-muted-foreground">Redirecting to login…</p>
+          <div className="max-w-md mx-auto">
+            <div className="mb-4 flex justify-center">
+              <div className="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center">
+                <AlertTriangle className="w-6 h-6 text-destructive" />
+              </div>
+            </div>
+            <h2 className="text-lg font-semibold text-foreground mb-2">Authentication Failed</h2>
+            <p className="text-muted-foreground mb-6">{errorMessage}</p>
+            <Button onClick={() => navigate('/login', { replace: true })}>
+              Back to Login
+            </Button>
+          </div>
+        )}
+        {status === 'done' && (
+          <>
+            <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
+            <p className="text-muted-foreground">Redirecting…</p>
+          </>
         )}
       </div>
     </div>

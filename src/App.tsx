@@ -9,6 +9,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { Toaster } from "@/components/ui/toaster";
 import PageLoader from "@/components/PageLoader";
 import { LoaderProvider } from "@/contexts/LoaderContext";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useState, useCallback } from 'react';
 
 import FitnessTracker from "./pages/dashboard/FitnessTracker";
@@ -64,14 +65,15 @@ const App = () => {
   const handleLoaded = useCallback(() => setLoading(false), []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner position="top-right" richColors closeButton />
-          {loading && <PageLoader onComplete={handleLoaded} />}
-          <LoaderProvider loaderComplete={!loading}>
-          <BrowserRouter>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner position="top-right" richColors closeButton />
+            {loading && <PageLoader onComplete={handleLoaded} />}
+            <LoaderProvider loaderComplete={!loading}>
+            <BrowserRouter>
             <ScrollToTop />
             <SupportFloatingButton />
             <Routes>
@@ -129,6 +131,7 @@ const App = () => {
         </TooltipProvider>
       </AuthProvider>
     </QueryClientProvider>
+    </ErrorBoundary>
   );
 };
 
