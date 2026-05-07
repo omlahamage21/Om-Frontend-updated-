@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, ReactNode, useEffect } from 'react';
-import type { User } from '@/services/endpoints';
+import { authService, type User } from '@/services/endpoints';
 
 const AUTH_TOKEN_KEY = 'auth_token';
 const USER_KEY = 'user';
@@ -54,6 +54,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [auth, setAuth] = useState<{ token: string; user: User; expiresAt: number } | null>(readStoredAuth);
   const [isTokenExpired, setIsTokenExpired] = useState(false);
+  const [hydratedOnce, setHydratedOnce] = useState(false);
 
   // Check token expiry periodically
   useEffect(() => {
@@ -70,12 +71,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(interval);
   }, [auth]);
 
+  // Hydrate user from /profile so avatar loads immediately (no need to visit Profile page).
+  useEffect(() => {
+    if (!auth?.token || isTokenExpired || hydratedOnce) return;
+
+    let cancelled = false;
+    authService
+      .getProfile()
+      .then((res) => {
+        if (cancelled) return;
+        const full = res.data;
+        if (full && full.id != null && full.email) {
+          setAuth((prev) => {
+            if (!prev) return prev;
+            const merged = { ...prev.user, ...full };
+            localStorage.setItem(USER_KEY, JSON.stringify(merged));
+            return { ...prev, user: merged };
+          });
+        }
+      })
+      .catch(() => {
+        // Non-blocking; fallback to stored user.
+      })
+      .finally(() => {
+        if (!cancelled) setHydratedOnce(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [auth?.token, isTokenExpired, hydratedOnce]);
+
   const login = useCallback((newToken: string, newUser: User) => {
     const expiresAt = Date.now() + TOKEN_EXPIRY_MS;
     const newAuth = { token: newToken, user: newUser, expiresAt };
     
     setAuth(newAuth);
     setIsTokenExpired(false);
+    setHydratedOnce(false);
     localStorage.setItem(AUTH_TOKEN_KEY, newToken);
     localStorage.setItem(USER_KEY, JSON.stringify(newUser));
     localStorage.setItem(TOKEN_EXPIRY_KEY, expiresAt.toString());
@@ -91,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     setAuth(null);
     setIsTokenExpired(false);
+    setHydratedOnce(false);
     localStorage.removeItem(AUTH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(TOKEN_EXPIRY_KEY);

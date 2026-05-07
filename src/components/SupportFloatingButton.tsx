@@ -55,6 +55,11 @@ export default function SupportFloatingButton() {
     };
   }, [open]);
 
+  // Hide support widget on master admin dashboard for a cleaner admin UI.
+  // Keep this AFTER hooks so hook order is consistent across renders.
+  const hidden = user?.role === 'master_admin' && location.pathname.startsWith('/dashboard');
+  if (hidden) return null;
+
   const handleOpen = () => {
     setOpen(true);
     setForm((f) => ({

@@ -78,9 +78,28 @@ export default function Careers() {
         {/* Team Image */}
         <section className="py-16 gradient-hero relative overflow-hidden">
           <div className="container mx-auto px-4">
-                { title: 'Senior Full-Stack Developer', department: 'Engineering', location: 'Pune, India (Hybrid)', type: 'Full-time', description: 'Build and scale our AI-powered gym management platform using React, FastAPI, and modern cloud infrastructure.' },
-                { title: 'Product Designer (UI/UX)', department: 'Design', location: 'Pune, India (Hybrid)', type: 'Full-time', description: 'Craft beautiful, intuitive experiences for gym owners, trainers, and members across web and mobile.' },
-                { title: 'Customer Success Manager', department: 'Operations', location: 'Pune, India', type: 'Full-time', description: 'Onboard gym owners, provide training, and ensure maximum value from the GymPoint platform.' },
+            <div className="grid lg:grid-cols-2 gap-10 items-center">
+              <div className="reveal-left">
+                <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6 sm:p-8 shadow-card">
+                  <h3 className="font-display text-xl font-bold text-foreground mb-4">Who you’ll work with</h3>
+                  <div className="space-y-3">
+                    {[
+                      { title: 'Senior Full-Stack Developer', department: 'Engineering', location: 'Pune (Hybrid)', type: 'Full-time', description: 'Build and scale the GymPoint platform with React, APIs, and modern cloud tooling.' },
+                      { title: 'Product Designer (UI/UX)', department: 'Design', location: 'Pune (Hybrid)', type: 'Full-time', description: 'Craft clean, intuitive workflows for gym owners, trainers, and members.' },
+                      { title: 'Customer Success Manager', department: 'Operations', location: 'Pune', type: 'Full-time', description: 'Onboard gyms, support teams, and drive adoption with measurable outcomes.' },
+                    ].map((job) => (
+                      <div key={job.title} className="rounded-2xl border border-border bg-background p-4">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">{job.department}</span>
+                          <span className="text-xs text-muted-foreground bg-muted px-2.5 py-0.5 rounded-full">{job.type}</span>
+                          <span className="text-xs text-muted-foreground bg-muted px-2.5 py-0.5 rounded-full">{job.location}</span>
+                        </div>
+                        <div className="font-semibold text-foreground">{job.title}</div>
+                        <div className="text-sm text-muted-foreground">{job.description}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
               <div className="reveal-right">
                 <h2 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-4">

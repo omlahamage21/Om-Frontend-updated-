@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -35,11 +35,28 @@ import {
 import { gymService, type Gym } from '@/services/endpoints';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { useToast } from '@/hooks/use-toast';
+import { Link } from 'react-router-dom';
+
+type PendingGym = {
+  id: string;
+  name: string;
+  address?: string | null;
+  city?: string | null;
+  plan?: string;
+  status?: string;
+  created_at?: string;
+  created_by?: string | null;
+  created_by_name?: string | null;
+  created_by_email?: string | null;
+};
 
 export default function Gyms() {
   const [gyms, setGyms] = useState<Gym[]>([]);
+  const [pendingGyms, setPendingGyms] = useState<PendingGym[]>([]);
   const [loading, setLoading] = useState(true);
+  const [pendingLoading, setPendingLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [pendingError, setPendingError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [viewOpen, setViewOpen] = useState(false);
@@ -48,7 +65,21 @@ export default function Gyms() {
   const [selected, setSelected] = useState<Gym | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [verifyingId, setVerifyingId] = useState<string | null>(null);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
   const { toast } = useToast();
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectTarget, setRejectTarget] = useState<PendingGym | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+
+  // Professional list controls
+  const [query, setQuery] = useState('');
+  const [planFilter, setPlanFilter] = useState<'all' | 'basic' | 'pro' | 'enterprise'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'suspended'>('all');
+  const [verifyFilter, setVerifyFilter] = useState<'all' | 'verified' | 'pending'>('all');
+  const [sort, setSort] = useState<'newest' | 'oldest' | 'name'>('newest');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<10 | 20 | 50>(10);
 
   const [form, setForm] = useState({
     name: '',
@@ -68,9 +99,48 @@ export default function Gyms() {
       .finally(() => setLoading(false));
   };
 
+  const loadPending = () => {
+    setPendingLoading(true);
+    setPendingError(null);
+    gymService
+      .pending()
+      .then((res) => setPendingGyms(res.data ?? []))
+      .catch((err) => setPendingError(getApiErrorMessage(err)))
+      .finally(() => setPendingLoading(false));
+  };
+
   useEffect(() => {
     loadGyms();
+    loadPending();
   }, []);
+
+  const filteredGyms = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    let list = gyms;
+    if (planFilter !== 'all') list = list.filter((g) => (g.plan || 'basic') === planFilter);
+    if (statusFilter !== 'all') list = list.filter((g) => (g.status || 'active') === statusFilter);
+    if (verifyFilter === 'verified') list = list.filter((g) => g.is_verified !== false);
+    if (verifyFilter === 'pending') list = list.filter((g) => g.is_verified === false);
+    if (q) {
+      list = list.filter((g) => {
+        const hay = `${g.name} ${g.address || ''} ${g.plan || ''} ${g.status || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+    if (sort === 'name') return [...list].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    if (sort === 'oldest') return [...list].reverse();
+    return list; // newest (already sorted by API)
+  }, [gyms, planFilter, statusFilter, verifyFilter, query, sort]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [query, planFilter, statusFilter, verifyFilter, sort, pageSize]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredGyms.length / pageSize));
+  const pagedGyms = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return filteredGyms.slice(start, start + pageSize);
+  }, [filteredGyms, page, pageSize]);
 
   const openCreate = () => {
     setForm({ name: '', address: '', plan: 'basic', status: 'active', subscription_expiry: '' });
@@ -148,14 +218,42 @@ export default function Gyms() {
       .catch((err) => toast({ title: 'Error', description: getApiErrorMessage(err), variant: 'destructive' }));
   };
 
-  const verifyGym = (gym: Gym) => {
-    gymService
-      .update(gym.id, { is_verified: true })
-      .then(() => {
-        toast({ title: 'Success', description: 'Gym verified.' });
-        loadGyms();
-      })
-      .catch((err) => toast({ title: 'Error', description: getApiErrorMessage(err), variant: 'destructive' }));
+  const verifyGym = async (gym: { id: string; name?: string }) => {
+    setVerifyingId(gym.id);
+    try {
+      const res = await gymService.verify(gym.id);
+      toast({ title: 'Gym verified', description: res.data?.message || `"${gym.name || 'Gym'}" is now verified.` });
+      loadGyms();
+      loadPending();
+    } catch (err) {
+      toast({ title: 'Error', description: getApiErrorMessage(err), variant: 'destructive' });
+    } finally {
+      setVerifyingId(null);
+    }
+  };
+
+  const openReject = (gym: PendingGym) => {
+    setRejectTarget(gym);
+    setRejectReason('');
+    setRejectOpen(true);
+  };
+
+  const submitReject = async () => {
+    if (!rejectTarget) return;
+    setRejectingId(rejectTarget.id);
+    try {
+      const res = await gymService.reject(rejectTarget.id, { reason: rejectReason.trim() || undefined });
+      toast({ title: 'Request rejected', description: res.data?.message || 'Gym request rejected.' });
+      setRejectOpen(false);
+      setRejectTarget(null);
+      setRejectReason('');
+      loadGyms();
+      loadPending();
+    } catch (err) {
+      toast({ title: 'Error', description: getApiErrorMessage(err), variant: 'destructive' });
+    } finally {
+      setRejectingId(null);
+    }
   };
 
   const handleDelete = () => {
@@ -278,6 +376,80 @@ export default function Gyms() {
         <p className="text-destructive text-sm mb-4">{error}</p>
       )}
 
+      {/* Filters + paging */}
+      <div className="mb-4 sm:mb-6 flex flex-col lg:flex-row gap-3 lg:items-center">
+        <div className="flex-1 min-w-0">
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search gyms (name, address, plan, status)..." className="bg-card" />
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Select value={verifyFilter} onValueChange={(v) => setVerifyFilter(v as any)}>
+            <SelectTrigger className="w-full sm:w-[160px] bg-card"><SelectValue placeholder="Verification" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="verified">Verified</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={planFilter} onValueChange={(v) => setPlanFilter(v as any)}>
+            <SelectTrigger className="w-full sm:w-[150px] bg-card"><SelectValue placeholder="Plan" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All plans</SelectItem>
+              <SelectItem value="basic">Basic</SelectItem>
+              <SelectItem value="pro">Pro</SelectItem>
+              <SelectItem value="enterprise">Enterprise</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as any)}>
+            <SelectTrigger className="w-full sm:w-[150px] bg-card"><SelectValue placeholder="Status" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="suspended">Suspended</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={sort} onValueChange={(v) => setSort(v as any)}>
+            <SelectTrigger className="w-full sm:w-[170px] bg-card"><SelectValue placeholder="Sort" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="newest">Newest first</SelectItem>
+              <SelectItem value="oldest">Oldest first</SelectItem>
+              <SelectItem value="name">Name (A–Z)</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={String(pageSize)} onValueChange={(v) => setPageSize(Number(v) as 10 | 20 | 50)}>
+            <SelectTrigger className="w-full sm:w-[140px] bg-card"><SelectValue placeholder="Page size" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10 / page</SelectItem>
+              <SelectItem value="20">20 / page</SelectItem>
+              <SelectItem value="50">50 / page</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Verification requests summary (link to dedicated page) */}
+      <div className="mb-5 sm:mb-6 rounded-xl border border-border bg-card shadow-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary">
+              {pendingLoading ? 'Loading…' : `${pendingGyms.length} pending`}
+            </Badge>
+            <h3 className="font-display text-base sm:text-lg font-bold text-foreground">Verification requests</h3>
+          </div>
+          <p className="text-sm text-muted-foreground mt-1">
+            Approve newly registered gyms. Verified gyms are published on the website under Trusted Partners.
+          </p>
+          {pendingError && <p className="text-destructive text-sm mt-2">{pendingError}</p>}
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={loadPending} disabled={pendingLoading}>
+            Refresh
+          </Button>
+          <Button asChild className="gradient-primary border-0 text-primary-foreground">
+            <Link to="/dashboard/verification-requests">Open queue</Link>
+          </Button>
+        </div>
+      </div>
+
       <div className="bg-card border border-border rounded-xl shadow-card overflow-x-auto max-w-full">
         <Table className="min-w-[640px]">
           <TableHeader>
@@ -293,11 +465,17 @@ export default function Gyms() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {gyms.map((g) => (
+            {pagedGyms.map((g) => (
               <TableRow key={g.id}>
                 <TableCell className="font-medium text-foreground">
                   <div className="flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-primary" />
+                    <div className="w-7 h-7 rounded-lg overflow-hidden border border-border bg-card flex items-center justify-center shrink-0">
+                      {g.logo_url ? (
+                        <img src={g.logo_url} alt="" className="w-full h-full object-cover" loading="lazy" />
+                      ) : (
+                        <Building2 className="w-4 h-4 text-primary" />
+                      )}
+                    </div>
                     {g.name}
                   </div>
                 </TableCell>
@@ -340,6 +518,11 @@ export default function Gyms() {
                           <CheckCircle className="w-4 h-4 mr-2 text-primary" /> Verify gym
                         </DropdownMenuItem>
                       )}
+                      {g.is_verified === false && (
+                        <DropdownMenuItem onClick={() => openReject({ id: g.id, name: g.name, address: g.address ?? null })}>
+                          <XCircle className="w-4 h-4 mr-2 text-destructive" /> Reject request
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuSeparator />
                       {g.status === 'active' ? (
                         <DropdownMenuItem onClick={() => toggleStatus(g)}>
@@ -367,10 +550,25 @@ export default function Gyms() {
             ))}
           </TableBody>
         </Table>
-        {!loading && gyms.length === 0 && (
+        {!loading && filteredGyms.length === 0 && (
           <div className="p-8 text-center text-muted-foreground">No gyms yet. Add one to get started.</div>
         )}
       </div>
+
+      {/* Pagination */}
+      {!loading && filteredGyms.length > 0 && (
+        <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="text-sm text-muted-foreground">
+            Page <span className="font-medium text-foreground">{page}</span> of{' '}
+            <span className="font-medium text-foreground">{totalPages}</span> •{' '}
+            <span className="font-medium text-foreground">{filteredGyms.length}</span> total
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1}>Prev</Button>
+            <Button variant="outline" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages}>Next</Button>
+          </div>
+        </div>
+      )}
 
       {/* View gym details — full details popup */}
       <Dialog open={viewOpen} onOpenChange={(open) => { setViewOpen(open); if (!open) setSelected(null); }}>
@@ -494,6 +692,39 @@ export default function Gyms() {
             <Button variant="outline" onClick={() => setDeleteOpen(false)}>Cancel</Button>
             <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
               {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Trash2 className="w-4 h-4 mr-2" /> Delete</>}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reject dialog */}
+      <Dialog open={rejectOpen} onOpenChange={(open) => { setRejectOpen(open); if (!open) { setRejectTarget(null); setRejectReason(''); } }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reject verification request</DialogTitle>
+            <DialogDescription>
+              This keeps the gym unverified and stores the reason for audit/reference.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <Label>Reason (optional)</Label>
+            <Input
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="E.g. Incomplete address / duplicate listing / needs documents"
+            />
+            <p className="text-xs text-muted-foreground">
+              Gym: <span className="font-medium text-foreground">{rejectTarget?.name || '—'}</span>
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectOpen(false)}>Cancel</Button>
+            <Button
+              variant="destructive"
+              onClick={submitReject}
+              disabled={!rejectTarget || rejectingId === rejectTarget?.id}
+            >
+              {rejectingId === rejectTarget?.id ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Reject'}
             </Button>
           </DialogFooter>
         </DialogContent>

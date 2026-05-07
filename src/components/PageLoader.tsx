@@ -6,8 +6,8 @@ export default function PageLoader({ onComplete }: { onComplete: () => void }) {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const hideAt = 1200;
-    const completeAt = 1800;
+    const hideAt = 380;
+    const completeAt = 520;
     const hideTimer = setTimeout(() => setVisible(false), hideAt);
     const completeTimer = setTimeout(() => onComplete(), completeAt);
     return () => {

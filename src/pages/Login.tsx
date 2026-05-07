@@ -4,6 +4,7 @@ import { getApiBaseUrl } from '@/config/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Eye, EyeOff, Shield, Users, Dumbbell, Activity, Mail, Lock, ArrowRight, Loader2, Check, Building2, Brain, MapPin } from 'lucide-react';
 import gymPointLogo from '@/assets/gympoint-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
@@ -56,6 +57,9 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [approvalDialogOpen, setApprovalDialogOpen] = useState(false);
+  const [approvalDialogStatus, setApprovalDialogStatus] = useState<'pending' | 'rejected' | null>(null);
+  const [approvalDialogMessage, setApprovalDialogMessage] = useState<string>('');
   const [overview, setOverview] = useState<HomeOverviewResponse | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(true);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'registered' | 'not-registered'>('idle');
@@ -153,8 +157,36 @@ export default function Login() {
         navigate('/dashboard');
       }
     } catch (err: unknown) {
-      const errorMsg = getApiErrorMessage(err, 'Invalid credentials. Please check your email and password.');
-      toast.error('Sign in failed', { description: errorMsg });
+      const anyErr = err as any;
+      const status = anyErr?.response?.status;
+      const approvalStatus = anyErr?.response?.data?.approval_status as 'pending' | 'rejected' | undefined;
+      const detail = String(anyErr?.response?.data?.detail || '');
+      const accessExpiresAt = anyErr?.response?.data?.access_expires_at as string | undefined;
+
+      if (status === 403 && accessExpiresAt) {
+        setApprovalDialogStatus('pending');
+        setApprovalDialogMessage(
+          `${detail || 'Your account access has expired.'} Expires at: ${new Date(accessExpiresAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`
+        );
+        setApprovalDialogOpen(true);
+      } else
+      if (status === 403 && (approvalStatus === 'pending' || approvalStatus === 'rejected')) {
+        setApprovalDialogStatus(approvalStatus);
+        setApprovalDialogMessage(
+          detail ||
+            (approvalStatus === 'rejected'
+              ? 'Your account was rejected by the gym admin. Please contact the gym for help.'
+              : 'Your account is pending approval by the gym admin. Please wait for approval to sign in.')
+        );
+        setApprovalDialogOpen(true);
+      } else if (status === 403 && detail.toLowerCase().includes('pending approval')) {
+        setApprovalDialogStatus('pending');
+        setApprovalDialogMessage(detail);
+        setApprovalDialogOpen(true);
+      } else {
+        const errorMsg = getApiErrorMessage(err, 'Invalid credentials. Please check your email and password.');
+        toast.error('Sign in failed', { description: errorMsg });
+      }
     } finally {
       setLoading(false);
     }
@@ -162,6 +194,31 @@ export default function Login() {
 
   return (
     <div className="min-h-screen lg:h-screen flex overflow-hidden">
+      <Dialog open={approvalDialogOpen} onOpenChange={setApprovalDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {approvalDialogStatus === 'rejected'
+                ? 'Account not approved'
+                : 'Waiting for gym admin verification'}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2 text-sm text-muted-foreground">
+            <p>{approvalDialogMessage || 'Please wait for your gym admin to verify your account.'}</p>
+            {approvalDialogStatus !== 'rejected' ? (
+              <p>You can try signing in again after approval.</p>
+            ) : (
+              <p>If you believe this is a mistake, please contact your gym admin.</p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button type="button" className="gradient-primary border-0 text-primary-foreground" onClick={() => setApprovalDialogOpen(false)}>
+              OK
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Left branding */}
       <div className="hidden lg:flex lg:w-[45%] h-full gradient-hero items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0">

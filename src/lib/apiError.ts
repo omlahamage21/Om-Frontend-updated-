@@ -11,8 +11,11 @@ export function getApiErrorMessage(
     message?: string;
     code?: string;
   };
-  const detail = anyErr?.response?.data?.detail;
+  const data = anyErr?.response?.data as { detail?: unknown; error?: unknown; message?: string } | undefined;
+  const detail = data?.detail;
   if (typeof detail === 'string') return detail;
+  if (data?.error != null && typeof data.error === 'string') return data.error;
+  if (typeof data?.message === 'string' && data.message.length > 0) return data.message;
   if (Array.isArray(detail)) return detail.join('. ');
   if (anyErr?.response?.status === 401) return 'Invalid email or password.';
   if (anyErr?.response?.status === 403) return 'You do not have permission.';

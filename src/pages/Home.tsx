@@ -51,11 +51,21 @@ type OverviewData = {
   coverage: {
     cities_count: number;
   };
+  verified_gyms?: Array<{
+    id: string;
+    name: string;
+    city?: string | null;
+    address?: string | null;
+    logo_url?: string | null;
+    member_count?: number;
+    verified_at?: string | null;
+  }>;
   partners?: Array<{
     id: string;
     name: string;
     city?: string;
     address?: string;
+    logo_url?: string | null;
     member_count?: number;
   }>;
 };
@@ -126,7 +136,7 @@ export default function Home() {
   const [heroAnimate, setHeroAnimate] = useState(false);
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [testimonials, setTestimonials] = useState<{ id?: string; name: string; role: string; text: string; rating: number; image: string }[]>(FALLBACK_TESTIMONIALS);
-  const [selectedService, setSelectedService] = useState<any>(null);
+  const [selectedService, setSelectedService] = useState<unknown>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -142,7 +152,15 @@ export default function Home() {
       .getPublicOverview()
       .then((res) => {
         if (!mounted) return;
-        setOverview(res.data);
+        // Backend returns `verified_gyms`; UI uses `partners` for the Trusted Partners section.
+        const data = res.data as OverviewData;
+        const verified = Array.isArray(data.verified_gyms) ? data.verified_gyms : [];
+        setOverview({
+          ...data,
+          partners: (data.partners && data.partners.length > 0)
+            ? data.partners
+            : verified,
+        });
       })
       .catch(() => {
         if (!mounted) return;
@@ -230,7 +248,7 @@ export default function Home() {
     setActiveSlide((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1));
   };
 
-  const openService = (serviceData: any) => {
+  const openService = (serviceData: unknown) => {
     setSelectedService(serviceData);
     setIsModalOpen(true);
   };
@@ -581,8 +599,14 @@ export default function Home() {
                   {marqueePartners.map((gym, index) => (
                     <div key={`${gym.id}-${index}`} className="group flex-shrink-0 w-[280px] sm:w-[300px] rounded-2xl bg-background border border-border shadow-card p-6 hover:shadow-elevated transition-all duration-400">
                       <div className="flex items-start justify-between gap-4 mb-4">
-                        <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center shadow-md">
-                          <Building2 className="w-6 h-6 text-primary-foreground" />
+                        <div className="w-12 h-12 rounded-xl bg-card border border-border flex items-center justify-center shadow-sm overflow-hidden">
+                          {gym.logo_url ? (
+                            <img src={gym.logo_url} alt={`${gym.name} logo`} className="w-full h-full object-cover" loading="lazy" />
+                          ) : (
+                            <div className="w-full h-full gradient-primary flex items-center justify-center">
+                              <span className="font-display font-bold text-lg text-primary-foreground">{getInitial(gym.name)}</span>
+                            </div>
+                          )}
                         </div>
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                           <BadgeCheck className="w-3.5 h-3.5" /> Verified

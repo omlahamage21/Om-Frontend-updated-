@@ -55,7 +55,7 @@ export default function AuthCallback() {
     }
 
     const token = params.token;
-    const onboardingRequired = params.onboarding_required === 'true';
+    const onboardingRequiredFromHash = params.onboarding_required === 'true';
 
     if (!token) {
       setStatus('error');
@@ -76,6 +76,7 @@ export default function AuthCallback() {
         console.log('[AuthCallback] Profile loaded successfully:', user.email);
         login(token, user);
         setStatus('done');
+        const onboardingRequired = onboardingRequiredFromHash || user.onboarding_completed === false;
         if (onboardingRequired) {
           toast.success('Welcome!', { description: 'Complete your profile to continue.' });
           navigate('/onboarding', { replace: true });

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Button } from '@/components/ui/button';
@@ -53,6 +53,7 @@ const roleLabels: Record<string, string> = {
 export default function Profile() {
   const { user, updateUser } = useAuth();
   const { toast } = useToast();
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const [profile, setProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState('');
@@ -113,6 +114,7 @@ export default function Profile() {
 
   const displayUser = profile ?? user;
 
+
   const handleSaveProfile = () => {
     const trimmed = name.trim();
     if (!trimmed) {
@@ -143,26 +145,42 @@ export default function Profile() {
       .finally(() => setSaving(false));
   };
 
+
   const handleAvatarUpload = (file: File | null) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       toast({ title: 'Invalid file', description: 'Please upload an image file.', variant: 'destructive' });
       return;
     }
+    const maxBytes = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxBytes) {
+      toast({ title: 'File too large', description: 'Please choose an image under 5MB.', variant: 'destructive' });
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result?.toString();
       if (!dataUrl) return;
+      const previousUrl = profileImageUrl;
+      setProfileImageUrl(dataUrl); // instant preview
       setUploadingAvatar(true);
       profileService
         .uploadAvatar({ data_url: dataUrl })
         .then((res) => {
-          const nextUrl = res.data.profile_image_url;
+          // Cloudinary may overwrite the same public_id; append a cache-buster so UI always refreshes immediately.
+          const nextUrl = `${res.data.profile_image_url}${res.data.profile_image_url.includes('?') ? '&' : '?'}t=${Date.now()}`;
           setProfileImageUrl(nextUrl);
           updateUser({ ...user!, profile_image_url: nextUrl });
           toast({ title: 'Avatar updated', description: 'Your profile photo has been saved.' });
         })
-        .catch((err) => toast({ title: 'Upload failed', description: getApiErrorMessage(err), variant: 'destructive' }))
+        .catch((err) => {
+          setProfileImageUrl(previousUrl ?? null);
+          const msg = getApiErrorMessage(err);
+          const hint = msg.toLowerCase().includes('cloudinary') || msg.toLowerCase().includes('not configured')
+            ? 'Cloudinary is not configured on the server. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET.'
+            : msg;
+          toast({ title: 'Upload failed', description: hint, variant: 'destructive' });
+        })
         .finally(() => setUploadingAvatar(false));
     };
     reader.readAsDataURL(file);
@@ -226,12 +244,19 @@ export default function Profile() {
             <div className="bg-muted/30 px-6 py-4 sm:py-6">
               <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
                 <div className="flex items-center gap-4">
+                  <div className="relative">
                   <Avatar className="w-20 h-20 shadow-sm">
                     <AvatarImage src={profileImageUrl ?? undefined} alt={displayUser?.name ?? 'Profile'} />
                     <AvatarFallback className="gradient-primary text-primary-foreground text-2xl font-bold">
                       {displayUser?.name?.charAt(0)?.toUpperCase() || 'U'}
                     </AvatarFallback>
                   </Avatar>
+                  {uploadingAvatar && (
+                    <div className="absolute -mt-20 ml-0 w-20 h-20 rounded-full bg-black/40 flex items-center justify-center pointer-events-none">
+                      <Loader2 className="w-6 h-6 animate-spin text-white" />
+                    </div>
+                  )}
+                  </div>
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="avatar-upload" className="text-xs text-muted-foreground">Profile photo</Label>
                     <div className="flex items-center gap-2">
@@ -240,17 +265,23 @@ export default function Profile() {
                         type="file"
                         accept="image/*"
                         className="hidden"
-                        onChange={(e) => handleAvatarUpload(e.target.files?.[0] ?? null)}
+                        ref={avatarInputRef}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] ?? null;
+                          // allow selecting same file again
+                          e.currentTarget.value = '';
+                          handleAvatarUpload(f);
+                        }}
                       />
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => document.getElementById('avatar-upload')?.click()}
+                        onClick={() => avatarInputRef.current?.click()}
                         disabled={uploadingAvatar}
                         className="gap-2"
                       >
                         {uploadingAvatar ? <Loader2 className="w-4 h-4 animate-spin" /> : <UploadCloud className="w-4 h-4" />}
-                        Upload
+                        {uploadingAvatar ? 'Uploading…' : 'Upload'}
                       </Button>
                     </div>
                   </div>
@@ -435,6 +466,22 @@ export default function Profile() {
             </div>
           </CardContent>
         </Card>
+
+        {displayUser?.role === 'gym_admin' && (
+          <Card className="border-border shadow-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Building2 className="w-5 h-5 text-primary" /> Gym profile
+              </CardTitle>
+              <CardDescription>Business details, map location, and photos are managed on the dedicated Gym Profile page.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild className="gradient-primary border-0 text-primary-foreground">
+                <Link to="/dashboard/gym-profile">Open Gym Profile</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Security */}
         <Card id="password" className="border-border shadow-card scroll-mt-6">
