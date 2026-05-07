@@ -1,16 +1,20 @@
-import { useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { MapPin, Navigation, Loader2, ArrowRight, Building2, UserCheck } from 'lucide-react';
+import { MapPin, Navigation, Loader2, ArrowRight, Building2, UserCheck, Search, UsersRound } from 'lucide-react';
 import gymPointLogo from '@/assets/gympoint-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
-import { authService } from '@/services/endpoints';
+import { authService, gymService, type Gym } from '@/services/endpoints';
 import { getApiErrorMessage } from '@/lib/apiError';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
+import leafletIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import leafletIcon from 'leaflet/dist/images/marker-icon.png';
+import leafletShadow from 'leaflet/dist/images/marker-shadow.png';
 
 export default function Onboarding() {
   const [form, setForm] = useState({
@@ -19,14 +23,33 @@ export default function Onboarding() {
     gym_location: '',
     lat: 0,
     lng: 0,
+    gym_id: '',
+    phone: '',
   });
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [gymsLoading, setGymsLoading] = useState(false);
+  const [gyms, setGyms] = useState<Array<{ id: string; name: string; address?: string | null; city?: string | null; logo_url?: string | null }>>([]);
+  const [gymSearch, setGymSearch] = useState('');
+  const [pendingDialogOpen, setPendingDialogOpen] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<any>(null);
-  const markerRef = useRef<any>(null);
-  const { user, updateUser, isAuthenticated } = useAuth();
+  const mapInstanceRef = useRef<unknown>(null);
+  const markerRef = useRef<unknown>(null);
+  const { user, updateUser, logout, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    // Clear role-specific fields when switching roles
+    setForm((f) => ({
+      ...f,
+      gym_name: f.role === 'gym_admin' ? f.gym_name : '',
+      gym_location: f.role === 'gym_admin' ? f.gym_location : '',
+      lat: f.role === 'gym_admin' ? f.lat : 0,
+      lng: f.role === 'gym_admin' ? f.lng : 0,
+      gym_id: f.role === 'gym_admin' ? '' : f.gym_id,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.role]);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -43,6 +66,13 @@ export default function Onboarding() {
     const initMap = async () => {
       const L = (await import('leaflet')).default;
       await import('leaflet/dist/leaflet.css');
+      // Fix missing marker icons in production builds (Vite doesn't expose Leaflet's default images at site root).
+      delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl;
+      L.Icon.Default.mergeOptions({
+        iconRetinaUrl: leafletIcon2x,
+        iconUrl: leafletIcon,
+        shadowUrl: leafletShadow,
+      });
       if (mapInstanceRef.current) mapInstanceRef.current.remove();
       const lat = form.lat || 20.5937;
       const lng = form.lng || 78.9629;
@@ -72,6 +102,41 @@ export default function Onboarding() {
     };
   }, [form.role]);
 
+  useEffect(() => {
+    if (form.role === 'gym_admin') return;
+    let cancelled = false;
+    setGymsLoading(true);
+    gymService
+      .listPublic()
+      .then((res) => {
+        if (cancelled) return;
+        const list = Array.isArray(res.data) ? (res.data as any[]) : [];
+        setGyms(list);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setGyms([]);
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setGymsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [form.role]);
+
+  const filteredGyms = useMemo(() => {
+    const q = gymSearch.trim().toLowerCase();
+    if (!q) return gyms;
+    return gyms.filter((g) => {
+      const name = String(g.name || '').toLowerCase();
+      const city = String((g as any).city || '').toLowerCase();
+      const address = String((g as any).address || '').toLowerCase();
+      return name.includes(q) || city.includes(q) || address.includes(q);
+    });
+  }, [gyms, gymSearch]);
+
   const reverseGeocode = async (lat: number, lng: number) => {
     try {
       const res = await fetch(
@@ -95,17 +160,23 @@ export default function Onboarding() {
         const { latitude, longitude } = pos.coords;
         setForm((f) => ({ ...f, lat: latitude, lng: longitude }));
         if (mapInstanceRef.current && markerRef.current) {
-          mapInstanceRef.current.setView([latitude, longitude], 14);
-          markerRef.current.setLatLng([latitude, longitude]);
+          const map = mapInstanceRef.current as { setView: (p: [number, number], z: number) => void };
+          const marker = markerRef.current as { setLatLng: (p: [number, number]) => void };
+          map.setView([latitude, longitude], 14);
+          marker.setLatLng([latitude, longitude]);
         }
         reverseGeocode(latitude, longitude);
         setLocating(false);
         toast.success('Location detected');
       },
-      () => {
+      (err) => {
         setLocating(false);
-        toast.error('Unable to get your location');
-      }
+        if (err?.code === 1) toast.error('Location permission denied', { description: 'Enable location access in your browser settings and try again.' });
+        else if (err?.code === 2) toast.error('Location unavailable', { description: 'Move to an open area, enable GPS, and try again.' });
+        else if (err?.code === 3) toast.error('Location request timed out', { description: 'Try again. If you are on iOS, ensure “Precise Location” is enabled.' });
+        else toast.error('Unable to get your location');
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   };
 
@@ -117,15 +188,21 @@ export default function Onboarding() {
         role: form.role,
         gym_name: form.role === 'gym_admin' ? (form.gym_name || undefined) : undefined,
         gym_location: form.role === 'gym_admin' ? (form.gym_location || undefined) : undefined,
+        gym_id: form.role !== 'gym_admin' ? (form.gym_id || undefined) : undefined,
+        phone: form.phone?.trim() ? form.phone.trim() : null,
       });
       const updatedUser = res.data?.user;
-      if (updatedUser) {
-        updateUser(updatedUser);
+      if (form.role === 'trainer' || form.role === 'member') {
+        // Important: don't update user locally to onboarding_completed=true (it would auto-redirect to dashboard).
+        // Instead show a blocking dialog and then log out + send to login.
+        setPendingDialogOpen(true);
+      } else {
+        if (updatedUser) updateUser(updatedUser);
+        toast.success('Profile complete', {
+          description: 'You can now access your dashboard.',
+        });
+        navigate('/dashboard', { replace: true });
       }
-      toast.success('Profile complete', {
-        description: 'You can now access your dashboard.',
-      });
-      navigate('/dashboard', { replace: true });
     } catch (err: unknown) {
       toast.error('Could not save', {
         description: getApiErrorMessage(err, 'Please try again.'),
@@ -141,6 +218,37 @@ export default function Onboarding() {
 
   return (
     <div className="min-h-screen flex overflow-hidden">
+      <Dialog open={pendingDialogOpen} onOpenChange={setPendingDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Waiting for gym admin approval</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2 text-sm text-muted-foreground">
+            <p>
+              Your {form.role === 'trainer' ? 'trainer' : 'member'} profile was submitted successfully.
+            </p>
+            <p>
+              You can’t access the dashboard until your gym admin verifies and approves your account.
+            </p>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              type="button"
+              className="gradient-primary border-0 text-primary-foreground"
+              onClick={() => {
+                toast.success('Request submitted', {
+                  description: 'Please wait until your gym admin approves your account.',
+                });
+                logout();
+                navigate('/login', { replace: true });
+              }}
+            >
+              OK, take me to sign in
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <div className="hidden lg:flex lg:w-[45%] gradient-hero items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0">
           <img
@@ -157,13 +265,8 @@ export default function Onboarding() {
           transition={{ duration: 0.9 }}
           className="relative z-10 text-center p-12"
         >
-          <motion.div
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', delay: 0.3, stiffness: 200 }}
-            className="w-24 h-24 rounded-3xl gradient-primary flex items-center justify-center mx-auto mb-8 shadow-neon"
-          >
-            <UserCheck className="w-14 h-14 text-primary-foreground" />
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="flex justify-center mb-10">
+            <img src={gymPointLogo} alt="GymPoint" className="h-16 w-auto object-contain" />
           </motion.div>
           <h2 className="font-display text-5xl font-bold text-white mb-4">Complete your profile</h2>
           <p className="text-white/50 text-lg max-w-md">
@@ -207,6 +310,17 @@ export default function Onboarding() {
                   <SelectItem value="member">Member</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Phone (optional)</Label>
+              <Input
+                placeholder="+91 98xxxxxxx"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className="bg-card"
+                inputMode="tel"
+              />
             </div>
 
             {form.role === 'gym_admin' && (
@@ -265,10 +379,82 @@ export default function Onboarding() {
               </motion.div>
             )}
 
+            {(form.role === 'trainer' || form.role === 'member') && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                className="space-y-3 overflow-hidden"
+              >
+                <div className="rounded-xl border border-border bg-card p-3">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <UsersRound className="w-4 h-4 text-primary" />
+                    Select your gym
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Choose the gym you belong to. Your account will be active after gym admin approval.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <Search className="w-4 h-4 text-primary" /> Search gyms
+                  </Label>
+                  <Input
+                    placeholder="Search by name, city, or address"
+                    value={gymSearch}
+                    onChange={(e) => setGymSearch(e.target.value)}
+                    className="bg-card"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Gym</Label>
+                  <Select
+                    value={form.gym_id}
+                    onValueChange={(v) => setForm({ ...form, gym_id: v })}
+                    disabled={gymsLoading}
+                  >
+                    <SelectTrigger className="bg-card">
+                      <SelectValue placeholder={gymsLoading ? 'Loading gyms…' : 'Select a gym'} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {filteredGyms.length === 0 ? (
+                        <SelectItem value="__none" disabled>
+                          {gymsLoading ? 'Loading…' : 'No gyms found'}
+                        </SelectItem>
+                      ) : (
+                        filteredGyms.slice(0, 100).map((g) => (
+                          <SelectItem key={g.id} value={g.id}>
+                            <span className="flex items-center gap-2">
+                              <span className="w-5 h-5 rounded-md bg-muted overflow-hidden border border-border flex items-center justify-center">
+                                {g.logo_url ? (
+                                  <img src={g.logo_url} alt="" className="w-full h-full object-cover" loading="lazy" />
+                                ) : (
+                                  <span className="text-[10px] font-bold text-muted-foreground">{(g.name || 'G')[0]?.toUpperCase?.() ?? 'G'}</span>
+                                )}
+                              </span>
+                              <span className="truncate">{g.name}</span>
+                            </span>
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Showing {Math.min(filteredGyms.length, 100)} of {filteredGyms.length} matches.
+                  </p>
+                </div>
+              </motion.div>
+            )}
+
             <Button
               type="submit"
               className="w-full gradient-primary border-0 text-primary-foreground h-12 text-base shadow-lg"
-              disabled={loading || (form.role === 'gym_admin' && !form.gym_name?.trim())}
+              disabled={
+                loading ||
+                (form.role === 'gym_admin' && !form.gym_name?.trim()) ||
+                ((form.role === 'trainer' || form.role === 'member') && (!form.gym_id || form.gym_id === '__none'))
+              }
             >
               {loading ? (
                 <span className="flex items-center gap-2">
@@ -277,7 +463,7 @@ export default function Onboarding() {
                 </span>
               ) : (
                 <span className="flex items-center gap-2">
-                  Continue to dashboard <ArrowRight className="w-4 h-4" />
+                  Continue <ArrowRight className="w-4 h-4" />
                 </span>
               )}
             </Button>

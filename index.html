@@ -3,6 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Razorpay and other SDKs probe motion sensors; denying them here cuts console noise on our origin. Payment still works via Razorpay’s own checkout context. -->
+    <meta
+      http-equiv="Permissions-Policy"
+      content="accelerometer=(), gyroscope=(), magnetometer=(), device-orientation=()"
+    />
     <title>GymPoint - AI-Powered Gym Management</title>
     <meta name="description" content="GymPoint is an AI-powered gym management platform for modern fitness businesses." />
     <meta name="author" content="GymPoint" />

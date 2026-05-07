@@ -1,16 +1,26 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ChevronDown, LayoutDashboard, UserCircle, Settings, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import gymPointLogo from '@/assets/gympoint-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const navLinks = [
   { label: 'Home', path: '/' },
   { label: 'About', path: '/about' },
   { label: 'Pricing', path: '/pricing' },
   { label: 'Blog', path: '/blog' },
+  { label: 'Inquiry', path: '/inquiry' },
   { label: 'Contact', path: '/contact' },
 ];
 
@@ -18,7 +28,7 @@ const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
 
   return (
     <nav
@@ -58,22 +68,54 @@ const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
         <div className="hidden md:flex items-center gap-3">
           {isAuthenticated ? (
             <>
-              <Button
-                variant="ghost"
-                onClick={() => navigate('/dashboard')}
-                className="text-foreground hover:text-primary"
-              >
-                Dashboard
-              </Button>
-              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-muted border border-border text-xs">
-                <div className="w-6 h-6 rounded-full gradient-primary flex items-center justify-center text-primary-foreground text-[11px] font-bold">
-                  {user?.name?.charAt(0) || 'U'}
-                </div>
-                <div className="flex flex-col leading-tight">
-                  <span className="font-medium text-foreground">{user?.name || 'Profile'}</span>
-                  <span className="text-[10px] text-muted-foreground capitalize">{user?.role?.replace('_', ' ')}</span>
-                </div>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="flex items-center gap-2 rounded-full px-2 h-9 border border-border/60 bg-muted/30 hover:bg-muted"
+                  >
+                    <Avatar className="h-8 w-8 shrink-0">
+                      <AvatarImage src={user?.profile_image_url ?? undefined} alt={user?.name ?? 'User'} />
+                      <AvatarFallback className="gradient-primary text-primary-foreground text-[11px] font-bold">
+                        {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col leading-tight text-left max-w-[140px] min-w-0">
+                      <span className="text-xs font-semibold text-foreground truncate">{user?.name || 'Account'}</span>
+                      <span className="text-[10px] text-muted-foreground capitalize truncate">{user?.role?.replace('_', ' ')}</span>
+                    </div>
+                    <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>
+                    <div className="flex flex-col min-w-0">
+                      <span className="font-medium truncate">{user?.name}</span>
+                      <span className="text-xs text-muted-foreground font-normal truncate">{user?.email}</span>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => navigate('/dashboard')}>
+                    <LayoutDashboard className="w-4 h-4 mr-2" /> Dashboard
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/dashboard/profile')}>
+                    <UserCircle className="w-4 h-4 mr-2" /> Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/dashboard/settings')}>
+                    <Settings className="w-4 h-4 mr-2" /> Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onClick={() => {
+                      logout();
+                      navigate('/login');
+                    }}
+                  >
+                    <LogOut className="w-4 h-4 mr-2" /> Log out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           ) : (
             <>
@@ -143,15 +185,60 @@ const Navbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
               </div>
               <div className="px-6 pb-8 flex flex-col gap-2">
                 {isAuthenticated ? (
-                  <Button
-                    className="w-full gradient-primary border-0 text-primary-foreground"
-                    onClick={() => {
-                      setOpen(false);
-                      navigate('/dashboard');
-                    }}
-                  >
-                    Open Dashboard
-                  </Button>
+                  <>
+                    <div className="rounded-xl border border-border bg-muted/20 p-4 flex items-center gap-3">
+                      <Avatar className="h-10 w-10 shrink-0">
+                        <AvatarImage src={user?.profile_image_url ?? undefined} alt={user?.name ?? 'User'} />
+                        <AvatarFallback className="gradient-primary text-primary-foreground font-bold">
+                          {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-foreground truncate">{user?.name}</div>
+                        <div className="text-xs text-muted-foreground capitalize truncate">{user?.role?.replace('_', ' ')}</div>
+                      </div>
+                    </div>
+                    <Button
+                      className="w-full gradient-primary border-0 text-primary-foreground"
+                      onClick={() => {
+                        setOpen(false);
+                        navigate('/dashboard');
+                      }}
+                    >
+                      Open Dashboard
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => {
+                        setOpen(false);
+                        navigate('/dashboard/profile');
+                      }}
+                    >
+                      Profile
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => {
+                        setOpen(false);
+                        navigate('/dashboard/settings');
+                      }}
+                    >
+                      Settings
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      className="w-full"
+                      onClick={() => {
+                        setOpen(false);
+                        logout();
+                        navigate('/login');
+                      }}
+                    >
+                      Log out
+                    </Button>
+                  </>
                 ) : (
                   <>
                     <Button variant="outline" asChild className="w-full">

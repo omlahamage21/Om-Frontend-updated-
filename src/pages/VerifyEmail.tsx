@@ -221,7 +221,8 @@ export default function VerifyEmail() {
         {showSendCodeFirst && (
           <div className="mt-4 space-y-3">
             <Button
-              type="submit"
+              type="button"
+              onClick={handleSendOrResendCode}
               className="w-full gradient-primary border-0 text-primary-foreground"
               disabled={resending || !email?.trim()}
             >

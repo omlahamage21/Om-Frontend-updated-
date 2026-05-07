@@ -8,9 +8,13 @@ import { Eye, EyeOff, MapPin, Navigation, Loader2, ArrowRight, Building2, CheckC
 import gymPointLogo from '@/assets/gympoint-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
 import { authService, gymService } from '@/services/endpoints';
+import { getApiBaseUrl } from '@/config/api';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
+import leafletIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import leafletIcon from 'leaflet/dist/images/marker-icon.png';
+import leafletShadow from 'leaflet/dist/images/marker-shadow.png';
 
 const PASSWORD_MIN_LENGTH = 8;
 const EMAIL_DEBOUNCE_MS = 500;
@@ -42,6 +46,7 @@ export default function Register() {
   const [form, setForm] = useState({
     name: '', email: '', password: '', role: 'gym_admin' as 'gym_admin' | 'trainer' | 'member',
     gym_name: '', gym_location: '', gym_id: '',
+    phone: '',
     lat: 0, lng: 0,
   });
   const [showPw, setShowPw] = useState(false);
@@ -50,15 +55,15 @@ export default function Register() {
   const [emailCheckStatus, setEmailCheckStatus] = useState<EmailCheckStatus>('idle');
   
   // Gym search functionality
-  const [gymsList, setGymsList] = useState<{ id: string; name: string }[]>([]);
+  const [gymsList, setGymsList] = useState<Array<{ id: string; name: string; city?: string | null; address?: string | null; logo_url?: string | null }>>([]);
   const [gymsLoading, setGymsLoading] = useState(false);
   const [gymSearch, setGymSearch] = useState('');
   const [showGymOptions, setShowGymOptions] = useState(false);
 
   const emailCheckRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<any>(null);
-  const markerRef = useRef<any>(null);
+  const mapInstanceRef = useRef<unknown>(null);
+  const markerRef = useRef<unknown>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -146,7 +151,7 @@ export default function Register() {
 
   const selectedGym = gymsList.find((g) => g.id === form.gym_id);
 
-  const handleGymSelect = (gym: { id: string; name: string }) => {
+  const handleGymSelect = (gym: { id: string; name: string; logo_url?: string | null }) => {
     setForm((f) => ({ ...f, gym_id: gym.id }));
     setGymSearch('');
     setShowGymOptions(false);
@@ -187,13 +192,17 @@ export default function Register() {
         name: form.name.trim(),
         email: form.email.trim().toLowerCase(),
         password: form.password,
+        phone: form.phone?.trim() ? form.phone.trim() : null,
         role: form.role,
         gym_name: form.role === 'gym_admin' ? form.gym_name.trim() : undefined,
         gym_location: form.role === 'gym_admin' ? form.gym_location.trim() : undefined,
         gym_id: showGymDropdown && form.gym_id ? form.gym_id : undefined,
       });
       toast.success('Account created!', {
-        description: 'We sent a 6-digit verification code to your email.',
+        description:
+          form.role === 'gym_admin'
+            ? 'We sent a 6-digit verification code. Your gym will be marked “Pending verification” until approved by the Master Admin.'
+            : 'We sent a 6-digit verification code to your email.',
       });
       navigate(`/verify-email?email=${encodeURIComponent(form.email)}`);
     } catch (err: unknown) {
@@ -209,20 +218,27 @@ export default function Register() {
     const initMap = async () => {
       const L = (await import('leaflet')).default;
       await import('leaflet/dist/leaflet.css');
-      if (mapInstanceRef.current) mapInstanceRef.current.remove();
+      // Fix missing marker icons in production builds (Vite doesn't expose Leaflet's default images at site root).
+      delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl;
+      L.Icon.Default.mergeOptions({
+        iconRetinaUrl: leafletIcon2x,
+        iconUrl: leafletIcon,
+        shadowUrl: leafletShadow,
+      });
+      if (mapInstanceRef.current) (mapInstanceRef.current as any).remove?.();
       const lat = form.lat || 20.5937;
       const lng = form.lng || 78.9629;
       const map = L.map(mapRef.current!, { scrollWheelZoom: false }).setView([lat, lng], form.lat ? 14 : 5);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
       const marker = L.marker([lat, lng], { draggable: true }).addTo(map);
       marker.on('dragend', () => { const pos = marker.getLatLng(); setForm((f) => ({ ...f, lat: pos.lat, lng: pos.lng })); reverseGeocode(pos.lat, pos.lng); });
-      map.on('click', (e: any) => { marker.setLatLng(e.latlng); setForm((f) => ({ ...f, lat: e.latlng.lat, lng: e.latlng.lng })); reverseGeocode(e.latlng.lat, e.latlng.lng); });
+      map.on('click', (e: { latlng: { lat: number; lng: number } }) => { marker.setLatLng(e.latlng); setForm((f) => ({ ...f, lat: e.latlng.lat, lng: e.latlng.lng })); reverseGeocode(e.latlng.lat, e.latlng.lng); });
       mapInstanceRef.current = map;
       markerRef.current = marker;
       setTimeout(() => map.invalidateSize(), 200);
     };
     initMap();
-    return () => { if (mapInstanceRef.current) { mapInstanceRef.current.remove(); mapInstanceRef.current = null; } };
+    return () => { if (mapInstanceRef.current) { (mapInstanceRef.current as any).remove?.(); mapInstanceRef.current = null; } };
   }, [form.role]);
 
   const reverseGeocode = async (lat: number, lng: number) => {
@@ -240,12 +256,25 @@ export default function Register() {
       (pos) => {
         const { latitude, longitude } = pos.coords;
         setForm((f) => ({ ...f, lat: latitude, lng: longitude }));
-        if (mapInstanceRef.current && markerRef.current) { mapInstanceRef.current.setView([latitude, longitude], 14); markerRef.current.setLatLng([latitude, longitude]); }
+        if (mapInstanceRef.current && markerRef.current) {
+          const map = mapInstanceRef.current as { setView: (p: [number, number], z: number) => void };
+          const marker = markerRef.current as { setLatLng: (p: [number, number]) => void };
+          map.setView([latitude, longitude], 14);
+          marker.setLatLng([latitude, longitude]);
+        }
         reverseGeocode(latitude, longitude);
         setLocating(false);
         toast.success('Location detected!');
       },
-      () => { setLocating(false); toast.error('Unable to get location'); },
+      (err) => {
+        setLocating(false);
+        // iOS/Safari may transiently emit kCLErrorLocationUnknown — treat as retryable.
+        if (err?.code === 1) toast.error('Location permission denied', { description: 'Enable location access in your browser settings and try again.' });
+        else if (err?.code === 2) toast.error('Location unavailable', { description: 'Move to an open area, enable GPS, and try again.' });
+        else if (err?.code === 3) toast.error('Location request timed out', { description: 'Try again. If you are on iOS, ensure “Precise Location” is enabled.' });
+        else toast.error('Unable to get location');
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   };
 
@@ -306,6 +335,20 @@ export default function Register() {
               </div>
               {emailCheckStatus === 'available' && <p className="text-xs text-green-600 dark:text-green-500">Email is available</p>}
               {emailCheckStatus === 'taken' && <p className="text-xs text-destructive">This email is already registered</p>}
+            </motion.div>
+
+            <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }}>
+              <Label>Mobile number</Label>
+              <Input
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="+91 98xxxxxxx"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className="bg-card"
+              />
+              <p className="text-xs text-muted-foreground">Optional. Used for account recovery and gym communication.</p>
             </motion.div>
 
             <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
@@ -458,8 +501,14 @@ export default function Register() {
                       className="bg-emerald-500/10 border-2 border-emerald-500/50 rounded-lg p-3 sm:p-4 flex items-center justify-between gap-2 sm:gap-3"
                     >
                       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                        <div className="flex items-center justify-center w-9 sm:w-10 h-9 sm:h-10 rounded-lg bg-emerald-500/20 shrink-0">
-                          <CheckCircle className="w-4 sm:w-5 h-4 sm:h-5 text-emerald-600 dark:text-emerald-500" />
+                        <div className="w-9 sm:w-10 h-9 sm:h-10 rounded-lg overflow-hidden border border-emerald-500/30 bg-card shrink-0 flex items-center justify-center">
+                          {selectedGym && (selectedGym as any).logo_url ? (
+                            <img src={(selectedGym as any).logo_url} alt="" className="w-full h-full object-cover" loading="lazy" />
+                          ) : (
+                            <div className="w-full h-full bg-emerald-500/20 flex items-center justify-center">
+                              <CheckCircle className="w-4 sm:w-5 h-4 sm:h-5 text-emerald-600 dark:text-emerald-500" />
+                            </div>
+                          )}
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs sm:text-sm font-semibold text-foreground truncate">{selectedGym?.name}</p>
@@ -585,8 +634,16 @@ export default function Register() {
                                 className="w-full text-left px-3 sm:px-4 py-3 sm:py-4 hover:bg-primary/8 active:bg-primary/12 transition-all rounded-lg mx-0.5 sm:mx-1 flex items-center justify-between group focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-primary/10"
                               >
                                 <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-                                  <div className="flex items-center justify-center w-9 sm:w-11 h-9 sm:h-11 rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 shrink-0 group-hover:from-primary/30 group-hover:to-primary/20 transition-all">
-                                    <Building2 className="w-4 sm:w-5 h-4 sm:h-5 text-primary" />
+                                  <div className="w-9 sm:w-11 h-9 sm:h-11 rounded-lg overflow-hidden border border-border bg-card shrink-0 flex items-center justify-center">
+                                    {(gym as any).logo_url ? (
+                                      <img src={(gym as any).logo_url} alt="" className="w-full h-full object-cover" loading="lazy" />
+                                    ) : (
+                                      <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center group-hover:from-primary/30 group-hover:to-primary/20 transition-all">
+                                        <span className="text-xs sm:text-sm font-bold text-primary">
+                                          {(gym.name || 'G')[0]?.toUpperCase?.() ?? 'G'}
+                                        </span>
+                                      </div>
+                                    )}
                                   </div>
                                   <div className="min-w-0 flex-1">
                                     <p className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">
@@ -632,6 +689,27 @@ export default function Register() {
                 {loading ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Creating...</span> : <span className="flex items-center gap-2">Create Account <ArrowRight className="w-4 h-4" /></span>}
               </Button>
             </motion.div>
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
+              <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-3 text-muted-foreground font-medium">or</span></div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full h-12 border-border bg-card hover:bg-muted/50"
+              onClick={() => { window.location.href = `${getApiBaseUrl()}/auth/google`; }}
+              disabled={loading}
+            >
+              <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              </svg>
+              Continue with Google
+            </Button>
           </form>
 
           <p className="text-center text-sm text-muted-foreground mt-6">

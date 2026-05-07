@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { getApiBaseUrl } from '@/config/api';
-import { authService, profileService } from '@/services/endpoints';
+import { authService, platformInvoiceService, profileService, type PlatformInvoiceSettingsDoc } from '@/services/endpoints';
 import {
   Shield,
   User,
@@ -20,8 +20,10 @@ import {
   Building2,
   Mail,
   Globe,
+  Receipt,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -32,6 +34,24 @@ import {
 import { Switch } from '@/components/ui/switch';
 
 const THEME_KEY = 'gympoint-theme';
+
+const INVOICE_DEFAULTS: Omit<PlatformInvoiceSettingsDoc, '_id' | 'updated_at'> = {
+  legal_name: 'RUDRANSH INFOTECH PRIVATE LIMITED',
+  registered_office: 'Tasgaon, Sangli, Maharashtra – 416312',
+  website: 'https://www.rudranshiinfotech.com',
+  support_email: 'support@rudranshiinfotech.com',
+  support_phone: '',
+  company_gstin: '',
+  gst_enabled: false,
+  gst_rate_percent: 18,
+  invoice_due_days: 7,
+  notes_text:
+    '- This is a subscription-based service for GymPoint SaaS platform.\n- Access will be active for the billing period mentioned above.\n- Late payments may result in temporary suspension of services.',
+  terms_text:
+    '1. Subscription is billed in advance.\n2. No refunds once the billing cycle starts.\n3. Renewal is automatic unless cancelled before due date.\n4. All disputes are subject to Sangli jurisdiction.',
+  signatory_block: '',
+  logo_data_url: null,
+};
 
 function getStoredTheme(): 'light' | 'dark' | 'system' {
   if (typeof window === 'undefined') return 'system';
@@ -55,6 +75,8 @@ function applyTheme(theme: 'light' | 'dark' | 'system') {
 export default function SettingsPage() {
   const { user, updateUser } = useAuth();
   const { toast } = useToast();
+  const location = useLocation();
+  const invoiceSectionRef = useRef<HTMLDivElement>(null);
   const isMasterAdmin = user?.role === 'master_admin';
   const appName = import.meta.env.VITE_APP_NAME || 'GymPoint';
 
@@ -70,6 +92,9 @@ export default function SettingsPage() {
   const [companyAddress, setCompanyAddress] = useState('');
   const [savingPlatform, setSavingPlatform] = useState(false);
   const [loadingPreferences, setLoadingPreferences] = useState(false);
+  const [invoiceDraft, setInvoiceDraft] = useState(INVOICE_DEFAULTS);
+  const [loadingInvoice, setLoadingInvoice] = useState(false);
+  const [savingInvoice, setSavingInvoice] = useState(false);
 
   useEffect(() => {
     applyTheme(theme);
@@ -108,6 +133,84 @@ export default function SettingsPage() {
       .finally(() => setLoadingPreferences(false));
   }, []);
 
+  useEffect(() => {
+    if (!isMasterAdmin) return;
+    let cancelled = false;
+    setLoadingInvoice(true);
+    platformInvoiceService
+      .get()
+      .then((res) => {
+        if (cancelled) return;
+        const d = res.data;
+        setInvoiceDraft({
+          legal_name: d.legal_name ?? INVOICE_DEFAULTS.legal_name,
+          registered_office: d.registered_office ?? INVOICE_DEFAULTS.registered_office,
+          website: d.website ?? INVOICE_DEFAULTS.website,
+          support_email: d.support_email ?? INVOICE_DEFAULTS.support_email,
+          support_phone: d.support_phone ?? INVOICE_DEFAULTS.support_phone,
+          company_gstin: d.company_gstin ?? INVOICE_DEFAULTS.company_gstin,
+          gst_enabled: Boolean(d.gst_enabled),
+          gst_rate_percent: d.gst_rate_percent ?? INVOICE_DEFAULTS.gst_rate_percent,
+          invoice_due_days: d.invoice_due_days ?? INVOICE_DEFAULTS.invoice_due_days,
+          notes_text: d.notes_text ?? INVOICE_DEFAULTS.notes_text,
+          terms_text: d.terms_text ?? INVOICE_DEFAULTS.terms_text,
+          signatory_block: d.signatory_block ?? INVOICE_DEFAULTS.signatory_block,
+          logo_data_url: d.logo_data_url ?? null,
+        });
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setLoadingInvoice(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isMasterAdmin]);
+
+  useEffect(() => {
+    if (!isMasterAdmin || location.hash !== '#invoice-format') return;
+    const t = window.setTimeout(() => {
+      invoiceSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+    return () => window.clearTimeout(t);
+  }, [isMasterAdmin, location.hash, location.pathname]);
+
+  const handleSaveInvoiceSettings = () => {
+    setSavingInvoice(true);
+    platformInvoiceService
+      .update(invoiceDraft)
+      .then((res) => {
+        const d = res.data;
+        setInvoiceDraft({
+          legal_name: d.legal_name ?? INVOICE_DEFAULTS.legal_name,
+          registered_office: d.registered_office ?? INVOICE_DEFAULTS.registered_office,
+          website: d.website ?? INVOICE_DEFAULTS.website,
+          support_email: d.support_email ?? INVOICE_DEFAULTS.support_email,
+          support_phone: d.support_phone ?? INVOICE_DEFAULTS.support_phone,
+          company_gstin: d.company_gstin ?? INVOICE_DEFAULTS.company_gstin,
+          gst_enabled: Boolean(d.gst_enabled),
+          gst_rate_percent: d.gst_rate_percent ?? INVOICE_DEFAULTS.gst_rate_percent,
+          invoice_due_days: d.invoice_due_days ?? INVOICE_DEFAULTS.invoice_due_days,
+          notes_text: d.notes_text ?? INVOICE_DEFAULTS.notes_text,
+          terms_text: d.terms_text ?? INVOICE_DEFAULTS.terms_text,
+          signatory_block: d.signatory_block ?? INVOICE_DEFAULTS.signatory_block,
+          logo_data_url: d.logo_data_url ?? null,
+        });
+        toast({
+          title: 'Invoice format saved',
+          description: 'Gym admin PDF downloads and post-payment invoice emails will use this template.',
+        });
+      })
+      .catch((err) =>
+        toast({
+          title: 'Could not save',
+          description: err?.response?.data?.detail || 'Try again.',
+          variant: 'destructive',
+        }),
+      )
+      .finally(() => setSavingInvoice(false));
+  };
+
   const handleSavePlatformSettings = () => {
     setSavingPlatform(true);
     profileService
@@ -134,7 +237,7 @@ export default function SettingsPage() {
 
   return (
     <DashboardLayout>
-      <div className="w-full min-w-0 max-w-none space-y-6">
+      <div className="w-full min-w-0 max-w-5xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">Settings</h2>
@@ -311,32 +414,185 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        {/* API / Developer */}
-        <Card className="border-border shadow-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Server className="w-5 h-5 text-primary" /> API & connection
-            </CardTitle>
-            <CardDescription>
-              Backend API URL used by this app. Change via environment or config.json in production.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label>Backend URL</Label>
-              <Input value={getApiBaseUrl()} disabled className="bg-muted font-mono text-sm" />
-              <p className="text-xs text-muted-foreground">
-                Set <code className="rounded bg-muted px-1">VITE_API_BASE_URL</code> in <code className="rounded bg-muted px-1">gympoint/.env</code> or
-                use <code className="rounded bg-muted px-1">public/config.json</code> for runtime override. Restart dev server after changing .env.
-              </p>
-            </div>
-            <Button variant="ghost" size="sm" asChild>
-              <a href={getApiBaseUrl()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5">
-                <ExternalLink className="w-3.5 h-3.5" /> Open API in new tab
-              </a>
-            </Button>
-          </CardContent>
-        </Card>
+        {isMasterAdmin && (
+          <Card
+            id="invoice-format"
+            ref={invoiceSectionRef}
+            className="border-border shadow-card scroll-mt-24 ring-offset-background"
+          >
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Receipt className="w-5 h-5 text-primary" /> Platform invoice format
+              </CardTitle>
+              <CardDescription>
+                Defines the legal header, GST behaviour, notes, terms, and logo for{' '}
+                <strong>subscription tax invoices</strong> (PDF from Billing and automated email after Razorpay payment).
+                Member gym invoices on the Finance page are separate once that module ships.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {loadingInvoice && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="w-4 h-4 animate-spin" /> Loading invoice template…
+                </div>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2 sm:col-span-2">
+                  <Label>Legal name</Label>
+                  <Input
+                    value={invoiceDraft.legal_name || ''}
+                    onChange={(e) => setInvoiceDraft((p) => ({ ...p, legal_name: e.target.value }))}
+                    className="bg-background"
+                  />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label>Registered office</Label>
+                  <Input
+                    value={invoiceDraft.registered_office || ''}
+                    onChange={(e) => setInvoiceDraft((p) => ({ ...p, registered_office: e.target.value }))}
+                    className="bg-background"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Website</Label>
+                  <Input
+                    value={invoiceDraft.website || ''}
+                    onChange={(e) => setInvoiceDraft((p) => ({ ...p, website: e.target.value }))}
+                    className="bg-background"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Support email</Label>
+                  <Input
+                    type="email"
+                    value={invoiceDraft.support_email || ''}
+                    onChange={(e) => setInvoiceDraft((p) => ({ ...p, support_email: e.target.value }))}
+                    className="bg-background"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Phone (optional)</Label>
+                  <Input
+                    value={invoiceDraft.support_phone || ''}
+                    onChange={(e) => setInvoiceDraft((p) => ({ ...p, support_phone: e.target.value }))}
+                    className="bg-background"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Company GSTIN (optional)</Label>
+                  <Input
+                    value={invoiceDraft.company_gstin || ''}
+                    onChange={(e) => setInvoiceDraft((p) => ({ ...p, company_gstin: e.target.value }))}
+                    className="bg-background"
+                    placeholder="27AAAAA0000A1Z5"
+                  />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border p-4 sm:col-span-2">
+                  <div>
+                    <p className="font-medium text-foreground">Show GST breakdown</p>
+                    <p className="text-sm text-muted-foreground">
+                      When on, total paid is split into taxable value + GST at the rate below (reverse calculation).
+                    </p>
+                  </div>
+                  <Switch
+                    checked={Boolean(invoiceDraft.gst_enabled)}
+                    onCheckedChange={(c) => setInvoiceDraft((p) => ({ ...p, gst_enabled: c }))}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>GST rate (%)</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={40}
+                    step={0.01}
+                    value={invoiceDraft.gst_rate_percent ?? 18}
+                    onChange={(e) =>
+                      setInvoiceDraft((p) => ({ ...p, gst_rate_percent: Number(e.target.value) || 0 }))
+                    }
+                    disabled={!invoiceDraft.gst_enabled}
+                    className="bg-background"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Due date (days after invoice date)</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={90}
+                    value={invoiceDraft.invoice_due_days ?? 7}
+                    onChange={(e) =>
+                      setInvoiceDraft((p) => ({ ...p, invoice_due_days: Number(e.target.value) || 0 }))
+                    }
+                    className="bg-background"
+                  />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label>Header logo (PNG/JPG, max ~500KB)</Label>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="max-w-xs bg-background"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        if (f.size > 520000) {
+                          toast({ title: 'File too large', description: 'Use a smaller image.', variant: 'destructive' });
+                          return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = () =>
+                          setInvoiceDraft((p) => ({ ...p, logo_data_url: String(reader.result || '') }));
+                        reader.readAsDataURL(f);
+                      }}
+                    />
+                    {invoiceDraft.logo_data_url ? (
+                      <Button type="button" variant="ghost" size="sm" onClick={() => setInvoiceDraft((p) => ({ ...p, logo_data_url: null }))}>
+                        Remove logo
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label>Notes (PDF)</Label>
+                  <Textarea
+                    rows={4}
+                    value={invoiceDraft.notes_text || ''}
+                    onChange={(e) => setInvoiceDraft((p) => ({ ...p, notes_text: e.target.value }))}
+                    className="bg-background font-mono text-xs"
+                  />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label>Terms &amp; conditions (PDF)</Label>
+                  <Textarea
+                    rows={5}
+                    value={invoiceDraft.terms_text || ''}
+                    onChange={(e) => setInvoiceDraft((p) => ({ ...p, terms_text: e.target.value }))}
+                    className="bg-background font-mono text-xs"
+                  />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label>Authorized signatory block</Label>
+                  <Textarea
+                    rows={3}
+                    value={invoiceDraft.signatory_block || ''}
+                    onChange={(e) => setInvoiceDraft((p) => ({ ...p, signatory_block: e.target.value }))}
+                    className="bg-background font-mono text-xs"
+                  />
+                </div>
+              </div>
+              <Button
+                onClick={handleSaveInvoiceSettings}
+                disabled={savingInvoice || loadingInvoice}
+                className="gradient-primary border-0 text-primary-foreground"
+              >
+                {savingInvoice ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                Save invoice format
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         {isMasterAdmin && (
           <Card className="border-border shadow-card">
