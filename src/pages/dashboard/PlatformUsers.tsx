@@ -90,6 +90,7 @@ export default function PlatformUsers() {
     gym_id: '',
   });
   const [showPw, setShowPw] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [emailCheckStatus, setEmailCheckStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
   const [otpCode, setOtpCode] = useState('');
   const [otpVerified, setOtpVerified] = useState(false);
@@ -177,6 +178,7 @@ export default function PlatformUsers() {
     setOtpCode('');
     setOtpVerified(false);
     setOtpCooldown(0);
+    setConfirmPassword('');
     setAddOpen(true);
   };
 
@@ -413,7 +415,8 @@ export default function PlatformUsers() {
   const canSubmitAdd =
     addForm.name.trim().length > 0 &&
     addForm.email.trim().length > 0 &&
-    addForm.password.length >= 8 &&
+    /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/.test(addForm.password) &&
+    addForm.password === confirmPassword &&
     otpVerified &&
     (addForm.role === 'gym_admin'
       ? addForm.gym_name.trim().length > 0
@@ -1119,14 +1122,15 @@ export default function PlatformUsers() {
                   </Label>
                   <div className="relative">
                     <Input
-                      type={showPw ? 'text' : 'password'}
-                      value={addForm.password}
-                      onChange={(e) => setAddForm((f) => ({ ...f, password: e.target.value }))}
-                      placeholder="At least 8 characters"
-                      minLength={8}
-                      required
-                      className="pr-10"
-                    />
+  type={showPw ? 'text' : 'password'}
+  value={addForm.password}
+  onChange={(e) =>
+    setAddForm((f) => ({
+      ...f,
+      password: e.target.value,
+    }))
+  }
+/>
                     <button
                       type="button"
                       onClick={() => setShowPw((v) => !v)}
@@ -1137,9 +1141,42 @@ export default function PlatformUsers() {
                     </button>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Tip: Share this password with the user. They can change it later from Profile.
-                  </p>
-                </div>
+  Tip: Share this password with the user. They can change it later from Profile.
+</p>
+
+<p className="text-xs text-muted-foreground mt-2">
+  Password must contain:
+  <br />
+  ✓ One Uppercase Letter
+  <br />
+  ✓ One Lowercase Letter
+  <br />
+  ✓ One Number
+  <br />
+  ✓ One Special Character (@#$%&)
+  <br />
+  ✓ Minimum 8 Characters
+</p>
+
+<div className="space-y-2">
+  <Label>Confirm Password</Label>
+
+  <Input
+    type={showPw ? 'text' : 'password'}
+    value={confirmPassword}
+    onChange={(e) => setConfirmPassword(e.target.value)}
+    placeholder="Confirm Password"
+  />
+
+  {confirmPassword &&
+    addForm.password !== confirmPassword && (
+      <p className="text-red-500 text-xs">
+        Passwords do not match
+      </p>
+    )}
+</div>
+
+</div>
 
                 <div className="space-y-2">
                   <Label>Role</Label>
