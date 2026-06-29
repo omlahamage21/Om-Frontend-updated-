@@ -1,17 +1,17 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+﻿import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Eye, EyeOff, MapPin, Navigation, Loader2, ArrowRight, Building2, CheckCircle, XCircle, Lock, Search, X } from 'lucide-react';
+import { Eye, EyeOff, MapPin, Navigation, Loader2, ArrowRight, Building2, CheckCircle, XCircle, Lock, Search, Mail, ShieldCheck } from 'lucide-react';
 import gymPointLogo from '@/assets/gympoint-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
 import { authService, gymService } from '@/services/endpoints';
 import { getApiBaseUrl } from '@/config/api';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'sonner';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import leafletIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import leafletIcon from 'leaflet/dist/images/marker-icon.png';
 import leafletShadow from 'leaflet/dist/images/marker-shadow.png';
@@ -44,16 +44,27 @@ function isPasswordValid(password: string): boolean {
 
 export default function Register() {
   const [form, setForm] = useState({
-    name: '', email: '', password: '', role: 'gym_admin' as 'gym_admin' | 'trainer' | 'member',
+    name: '', email: '', password: '', confirmPassword: '', role: 'gym_admin' as 'gym_admin' | 'trainer' | 'member',
     gym_name: '', gym_location: '', gym_id: '',
     phone: '',
     lat: 0, lng: 0,
   });
   const [showPw, setShowPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
   const [emailCheckStatus, setEmailCheckStatus] = useState<EmailCheckStatus>('idle');
-  
+
+  // ── OTP flow state ────────────────────────────────────────────────────────
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [otpValue, setOtpValue] = useState('');
+  const [countdown, setCountdown] = useState(0);
+  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // ─────────────────────────────────────────────────────────────────────────
+
   // Gym search functionality
   const [gymsList, setGymsList] = useState<Array<{ id: string; name: string; city?: string | null; address?: string | null; logo_url?: string | null }>>([]);
   const [gymsLoading, setGymsLoading] = useState(false);
@@ -71,6 +82,13 @@ export default function Register() {
   useEffect(() => {
     if (isAuthenticated) navigate('/dashboard', { replace: true });
   }, [isAuthenticated, navigate]);
+
+  // Cleanup countdown on unmount
+  useEffect(() => {
+    return () => {
+      if (countdownRef.current) clearInterval(countdownRef.current);
+    };
+  }, []);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -118,6 +136,19 @@ export default function Register() {
     };
   }, [form.email, checkEmailAvailability]);
 
+  // When the email field changes, reset OTP state so user must re-verify
+  useEffect(() => {
+    setOtpSent(false);
+    setOtpVerified(false);
+    setOtpValue('');
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current);
+      countdownRef.current = null;
+    }
+    setCountdown(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.email]);
+
   const showGymDropdown = form.role === 'trainer' || form.role === 'member';
 
   // Load gyms from database
@@ -158,6 +189,90 @@ export default function Register() {
     toast.success('Gym selected', { description: `You're joining ${gym.name}` });
   };
 
+
+  // ── OTP handlers ─────────────────────────────────────────────────────────
+
+  const startCountdown = (seconds = 60) => {
+    setCountdown(seconds);
+    if (countdownRef.current) clearInterval(countdownRef.current);
+    countdownRef.current = setInterval(() => {
+      setCountdown((c) => {
+        if (c <= 1) {
+          if (countdownRef.current) clearInterval(countdownRef.current);
+          countdownRef.current = null;
+          return 0;
+        }
+        return c - 1;
+      });
+    }, 1000);
+  };
+
+  const handleSendOtp = async () => {
+    const email = form.email.trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast.error('Invalid email', { description: 'Please enter a valid email address first.' });
+      return;
+    }
+    if (emailCheckStatus === 'taken') {
+      toast.error('Email already registered', { description: 'Please use a different email.' });
+      return;
+    }
+    setSendingOtp(true);
+    try {
+      await authService.sendRegistrationOtp({ email });
+      setOtpSent(true);
+      setOtpValue('');
+      startCountdown(60);
+      toast.success('OTP sent!', { description: `A 6-digit code was sent to ${email}` });
+    } catch (err: unknown) {
+      toast.error('Failed to send OTP', { description: getApiErrorMessage(err, 'Please try again.') });
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    const email = form.email.trim().toLowerCase();
+    if (!otpValue || otpValue.length !== 6) {
+      toast.error('Invalid OTP', { description: 'Please enter the 6-digit code.' });
+      return;
+    }
+    setVerifyingOtp(true);
+    try {
+      await authService.verifyRegistrationOtp({ email, otp: otpValue });
+      setOtpVerified(true);
+      setOtpSent(false);
+      if (countdownRef.current) {
+        clearInterval(countdownRef.current);
+        countdownRef.current = null;
+      }
+      setCountdown(0);
+      toast.success('Email verified!', { description: 'Your email has been verified successfully.' });
+    } catch (err: unknown) {
+      toast.error('Verification failed', { description: getApiErrorMessage(err, 'Incorrect or expired OTP.') });
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (countdown > 0) return;
+    const email = form.email.trim().toLowerCase();
+    setSendingOtp(true);
+    try {
+      await authService.resendRegistrationOtp({ email });
+      setOtpValue('');
+      startCountdown(60);
+      toast.success('OTP resent!', { description: `A new code was sent to ${email}` });
+    } catch (err: unknown) {
+      toast.error('Failed to resend OTP', { description: getApiErrorMessage(err, 'Please try again.') });
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  // ─────────────────────────────────────────────────────────────────────────
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -171,10 +286,27 @@ export default function Register() {
       return;
     }
 
+    if (!otpVerified) {
+      toast.error('Email not verified', { description: 'Please verify your email with an OTP before creating your account.' });
+      return;
+    }
+
+
     if (!isPasswordValid(form.password)) {
       toast.error('Weak password', { description: 'Password must meet all requirements.' });
       return;
     }
+
+    if (!form.confirmPassword) {
+      toast.error('Confirm password required', { description: 'Please confirm your password.' });
+      return;
+    }
+
+    if (form.password !== form.confirmPassword) {
+      toast.error('Passwords do not match', { description: 'Password and Confirm Password must be identical.' });
+      return;
+    }
+
 
     if (showGymDropdown && !form.gym_id) {
       toast.error('Select a gym', { description: 'Please choose the gym you are associated with.' });
@@ -201,10 +333,10 @@ export default function Register() {
       toast.success('Account created!', {
         description:
           form.role === 'gym_admin'
-            ? 'We sent a 6-digit verification code. Your gym will be marked “Pending verification” until approved by the Master Admin.'
-            : 'We sent a 6-digit verification code to your email.',
+            ? 'Your gym will be marked "Pending verification" until approved by the Master Admin. Please sign in.'
+            : 'Account created successfully. Please sign in.',
       });
-      navigate(`/verify-email?email=${encodeURIComponent(form.email)}`);
+      navigate('/login');
     } catch (err: unknown) {
       toast.error('Registration failed', { description: getApiErrorMessage(err, 'Please try again.') });
     } finally {
@@ -281,6 +413,11 @@ export default function Register() {
   const pwChecks = getPasswordChecks(form.password);
   const strength = getPasswordStrength(form.password);
 
+  // Confirm password match state (derived — computed on every render, no extra state needed)
+  const confirmPasswordValue = form.confirmPassword;
+  const passwordsMatch = confirmPasswordValue.length > 0 && confirmPasswordValue === form.password;
+  const passwordsMismatch = confirmPasswordValue.length > 0 && confirmPasswordValue !== form.password;
+
   return (
     <div className="min-h-screen lg:h-screen flex overflow-hidden">
       <div className="hidden lg:flex lg:w-[45%] h-full gradient-hero items-center justify-center relative overflow-hidden">
@@ -326,6 +463,7 @@ export default function Register() {
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   required
                   className={`bg-card pr-10 ${emailCheckStatus === 'taken' ? 'border-destructive focus-visible:ring-destructive' : ''}`}
+                  disabled={otpVerified}
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-5 h-5">
                   {emailCheckStatus === 'checking' && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
@@ -336,6 +474,114 @@ export default function Register() {
               {emailCheckStatus === 'available' && <p className="text-xs text-green-600 dark:text-green-500">Email is available</p>}
               {emailCheckStatus === 'taken' && <p className="text-xs text-destructive">This email is already registered</p>}
             </motion.div>
+
+            {/* ── OTP Flow UI ─────────────────────────────────────── */}
+            <AnimatePresence mode="wait">
+              {!otpVerified ? (
+                <motion.div
+                  key="otp-pending"
+                  className="space-y-3"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {!otpSent ? (
+                    /* Send OTP button */
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full h-10 border-primary/40 text-primary hover:bg-primary/5"
+                      onClick={handleSendOtp}
+                      disabled={
+                        sendingOtp ||
+                        !form.email.trim() ||
+                        emailCheckStatus === 'taken' ||
+                        emailCheckStatus === 'checking'
+                      }
+                    >
+                      {sendingOtp ? (
+                        <span className="flex items-center gap-2">
+                          <Loader2 className="w-4 h-4 animate-spin" /> Sending OTP...
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-2">
+                          <Mail className="w-4 h-4" /> Send OTP
+                        </span>
+                      )}
+                    </Button>
+                  ) : (
+                    /* OTP input + verify */
+                    <div className="space-y-3">
+                      <div className="space-y-2">
+                        <Label className="flex items-center gap-2">
+                          <ShieldCheck className="w-4 h-4 text-primary" /> Enter OTP
+                        </Label>
+                        <div className="flex gap-2">
+                          <Input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            placeholder="_ _ _ _ _ _"
+                            value={otpValue}
+                            onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            className="bg-card tracking-[0.4em] text-center font-mono text-lg"
+                            disabled={verifyingOtp}
+                          />
+                          <Button
+                            type="button"
+                            className="shrink-0 gradient-primary border-0 text-primary-foreground"
+                            onClick={handleVerifyOtp}
+                            disabled={verifyingOtp || otpValue.length !== 6}
+                          >
+                            {verifyingOtp ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              'Verify OTP'
+                            )}
+                          </Button>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Code sent to <strong>{form.email}</strong>. Valid for 10 minutes.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleResendOtp}
+                          disabled={countdown > 0 || sendingOtp}
+                          className={`text-xs font-medium transition-colors ${
+                            countdown > 0 || sendingOtp
+                              ? 'text-muted-foreground cursor-not-allowed'
+                              : 'text-primary hover:underline cursor-pointer'
+                          }`}
+                        >
+                          {sendingOtp
+                            ? 'Sending...'
+                            : countdown > 0
+                            ? `Resend in ${countdown}s`
+                            : 'Resend OTP'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              ) : (
+                /* Email verified badge */
+                <motion.div
+                  key="otp-verified"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="flex items-center gap-2 p-3 rounded-lg bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800"
+                >
+                  <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-500 shrink-0" />
+                  <span className="text-sm font-medium text-green-700 dark:text-green-400">
+                    Email Verified
+                  </span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            {/* ───────────────────────────────────────────────────── */}
 
             <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }}>
               <Label>Mobile number</Label>
@@ -403,6 +649,61 @@ export default function Register() {
                   </li>
                 </ul>
               </div>
+            </motion.div>
+
+            <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }}>
+              <Label htmlFor="confirmPassword" className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-muted-foreground" /> Confirm Password
+              </Label>
+              <div className="relative">
+                <Input
+                  id="confirmPassword"
+                  type={showConfirmPw ? 'text' : 'password'}
+                  placeholder="Re-enter your password"
+                  value={form.confirmPassword}
+                  onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+                  autoComplete="new-password"
+                  aria-invalid={passwordsMismatch}
+                  aria-describedby={passwordsMismatch ? 'confirm-pw-error' : passwordsMatch ? 'confirm-pw-success' : undefined}
+                  className={`bg-card pr-10 transition-colors ${
+                    passwordsMatch
+                      ? 'border-green-500 focus-visible:ring-green-500/30'
+                      : passwordsMismatch
+                      ? 'border-destructive focus-visible:ring-destructive/30'
+                      : ''
+                  }`}
+                />
+                {/* Show/hide toggle — independent from Password field */}
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPw((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label={showConfirmPw ? 'Hide confirm password' : 'Show confirm password'}
+                >
+                  {showConfirmPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+                {/* Match / mismatch icon inside field (left of eye button) */}
+                {(passwordsMatch || passwordsMismatch) && (
+                  <span className="absolute right-9 top-1/2 -translate-y-1/2 flex items-center">
+                    {passwordsMatch ? (
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-destructive" />
+                    )}
+                  </span>
+                )}
+              </div>
+              {/* Real-time feedback messages */}
+              {passwordsMatch && (
+                <p id="confirm-pw-success" className="text-xs text-green-600 dark:text-green-500 flex items-center gap-1">
+                  <CheckCircle className="w-3 h-3" /> Passwords match
+                </p>
+              )}
+              {passwordsMismatch && (
+                <p id="confirm-pw-error" role="alert" className="text-xs text-destructive flex items-center gap-1">
+                  <XCircle className="w-3 h-3" /> Passwords do not match
+                </p>
+              )}
             </motion.div>
 
             <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
@@ -684,7 +985,7 @@ export default function Register() {
               <Button
                 type="submit"
                 className="w-full gradient-primary border-0 text-primary-foreground h-12 text-base shadow-lg hover:shadow-neon transition-all duration-300"
-                disabled={loading || emailCheckStatus === 'taken' || emailCheckStatus === 'checking'}
+                disabled={loading || !otpVerified || !passwordsMatch || emailCheckStatus === 'taken' || emailCheckStatus === 'checking'}
               >
                 {loading ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Creating...</span> : <span className="flex items-center gap-2">Create Account <ArrowRight className="w-4 h-4" /></span>}
               </Button>

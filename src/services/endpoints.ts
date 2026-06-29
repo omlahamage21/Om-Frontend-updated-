@@ -56,6 +56,12 @@ export const authService = {
   getProfile: () => api.get<User>('/profile'),
   completeOnboarding: (data: { role: string; gym_name?: string; gym_location?: string; gym_id?: string; phone?: string | null }) =>
     api.patch<{ user: User }>('/auth/onboarding', data),
+  sendRegistrationOtp: (data: { email: string }) =>
+    api.post<{ detail: string }>('/send-registration-otp', data),
+  verifyRegistrationOtp: (data: { email: string; otp: string }) =>
+    api.post<{ detail: string }>('/verify-registration-otp', data),
+  resendRegistrationOtp: (data: { email: string }) =>
+    api.post<{ detail: string }>('/resend-registration-otp', data),
 };
 
 export const profileService = {
